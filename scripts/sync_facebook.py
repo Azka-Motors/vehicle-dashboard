@@ -49,13 +49,27 @@ def dollars(cents):
     return None if cents is None else round(cents / 100)
 
 
+def public_image(item):
+    """First public http(s) photo URL; Muse-internal ./blobs paths dropped."""
+    candidates = [item.get("photoUrl"), item.get("imageUrl"), item.get("photo"),
+                  item.get("image"), item.get("thumbnailUrl"), item.get("thumbnail")]
+    for key in ("photos", "images"):
+        value = item.get(key)
+        if isinstance(value, list):
+            candidates.extend(
+                v.get("url") or v.get("photoUrl") if isinstance(v, dict) else v
+                for v in value)
+    for candidate in candidates:
+        if candidate and str(candidate).startswith(("http://", "https://")):
+            return str(candidate)
+    return None
+
+
 def convert(item):
     url = item.get("url") or ""
     m = re.search(r"/marketplace/item/(\d+)", url)
     lid = "fb-" + m.group(1) if m else "fb-" + hashlib.sha1(url.encode()).hexdigest()[:16]
-    image = item.get("imageUrl")
-    if image and not str(image).startswith("http"):
-        image = None  # Muse-internal blob paths do not load on GitHub Pages
+    image = public_image(item)  # photoUrl first; internal blob paths dropped
     price = dollars(item.get("priceCents"))
     flags = []
     if item.get("status") == "unchecked":
@@ -139,7 +153,8 @@ def main(argv):
     }
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2) + "\n")
-    print(f"Wrote {out}: {len(listings)} Facebook car(s), {with_phone} with phone.")
+    with_photo = sum(1 for x in listings if x["imageUrl"])
+    print(f"Wrote {out}: {len(listings)} Facebook car(s), {with_phone} with phone, {with_photo} with photo.")
 
 
 if __name__ == "__main__":
