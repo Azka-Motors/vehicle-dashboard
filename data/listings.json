@@ -1,0 +1,138 @@
+{
+  "generatedAt": "2026-12-18T05:25:47+00:00",
+  "startedAt": "2026-12-18T05:25:10+00:00",
+  "base": "South Fulton, GA 30349",
+  "radiusMiles": 600,
+  "note": "Only real listings returned by the sources below. No seller is messaged and nothing is bid on, ever.",
+  "listings": [],
+  "top3HighTrim": [],
+  "coverage": [
+    {
+      "source": "Craigslist",
+      "status": "blocked",
+      "listingsKept": 0,
+      "rawFound": 0,
+      "queriesRun": 1,
+      "pagesLoaded": 0,
+      "note": "HTTP 403 (site blocks automated reads); Stopped early: Craigslist is blocking this network",
+      "checkedAt": "2026-12-18T05:25:47+00:00"
+    },
+    {
+      "source": "OfferUp",
+      "status": "checked",
+      "listingsKept": 0,
+      "rawFound": 161,
+      "queriesRun": 16,
+      "pagesLoaded": 16,
+      "note": "Location is IP-based; results distance-filtered by city/state",
+      "checkedAt": "2026-12-18T05:25:47+00:00"
+    },
+    {
+      "source": "eBay Motors",
+      "status": "blocked",
+      "listingsKept": 0,
+      "rawFound": 0,
+      "queriesRun": 2,
+      "pagesLoaded": 0,
+      "note": "HTTP 403 (site blocks automated reads); Stopped early: source is blocking this network",
+      "checkedAt": "2026-12-18T05:25:47+00:00"
+    },
+    {
+      "source": "Copart",
+      "status": "blocked",
+      "listingsKept": 0,
+      "rawFound": 0,
+      "queriesRun": 2,
+      "pagesLoaded": 0,
+      "note": "Bot wall / captcha page returned; Stopped early: source is blocking this network",
+      "checkedAt": "2026-12-18T05:25:47+00:00"
+    },
+    {
+      "source": "IAA",
+      "status": "blocked",
+      "listingsKept": 0,
+      "rawFound": 0,
+      "queriesRun": 2,
+      "pagesLoaded": 0,
+      "note": "Bot wall / captcha page returned; Stopped early: source is blocking this network",
+      "checkedAt": "2026-12-18T05:25:47+00:00"
+    },
+    {
+      "source": "Cars.com",
+      "status": "blocked",
+      "listingsKept": 0,
+      "rawFound": 0,
+      "queriesRun": 2,
+      "pagesLoaded": 0,
+      "note": "HTTP 403 (site blocks automated reads); Stopped early: source is blocking this network",
+      "checkedAt": "2026-12-18T05:25:47+00:00"
+    },
+    {
+      "source": "Autotrader",
+      "status": "blocked",
+      "listingsKept": 0,
+      "rawFound": 0,
+      "queriesRun": 2,
+      "pagesLoaded": 0,
+      "note": "Bot wall / captcha page returned; Stopped early: source is blocking this network",
+      "checkedAt": "2026-12-18T05:25:47+00:00"
+    },
+    {
+      "source": "CarGurus",
+      "status": "blocked",
+      "listingsKept": 0,
+      "rawFound": 0,
+      "queriesRun": 2,
+      "pagesLoaded": 0,
+      "note": "HTTP 403 (site blocks automated reads); Stopped early: source is blocking this network",
+      "checkedAt": "2026-12-18T05:25:47+00:00"
+    },
+    {
+      "source": "Facebook Marketplace",
+      "status": "manual",
+      "listingsKept": 0,
+      "rawFound": 0,
+      "queriesRun": 0,
+      "pagesLoaded": 0,
+      "note": "Needs Pashtunzai's logged-in session, so it is never scraped here. Use the one-tap Facebook search links.",
+      "checkedAt": "2026-12-18T05:25:47+00:00"
+    }
+  ],
+  "facebookLinks": [
+    {
+      "category": "prius-2010-2016",
+      "label": "Facebook: Prius salvage / problem (2010-2016)",
+      "url": "https://www.facebook.com/marketplace/search/?query=toyota+prius+salvage&latitude=33.606313&longitude=-84.534249&radius=600&sortBy=creation_time_descend&maxPrice=3000"
+    },
+    {
+      "category": "prius-2010-2016",
+      "label": "Facebook: Prius v / Prius c problem cars",
+      "url": "https://www.facebook.com/marketplace/search/?query=prius+v+salvage&latitude=33.606313&longitude=-84.534249&radius=600&sortBy=creation_time_descend&maxPrice=3000"
+    },
+    {
+      "category": "prius-2017-2026",
+      "label": "Facebook: Prius 2017+ salvage / problem",
+      "url": "https://www.facebook.com/marketplace/search/?query=toyota+prius+salvage+2019&latitude=33.606313&longitude=-84.534249&radius=600&sortBy=creation_time_descend&maxPrice=8000"
+    },
+    {
+      "category": "prius-high-trim",
+      "label": "Facebook: Prius Prime Advanced / Limited",
+      "url": "https://www.facebook.com/marketplace/search/?query=prius+prime+advanced&latitude=33.606313&longitude=-84.534249&radius=600&sortBy=creation_time_descend"
+    },
+    {
+      "category": "prius-high-trim",
+      "label": "Facebook: Prius Four Touring / XLE / Limited",
+      "url": "https://www.facebook.com/marketplace/search/?query=prius+four+touring&latitude=33.606313&longitude=-84.534249&radius=600&sortBy=creation_time_descend"
+    },
+    {
+      "category": "4runner",
+      "label": "Facebook: 4Runner 4x4 (2006+)",
+      "url": "https://www.facebook.com/marketplace/search/?query=toyota+4runner+4x4&latitude=33.606313&longitude=-84.534249&radius=600&sortBy=creation_time_descend"
+    },
+    {
+      "category": "lx570",
+      "label": "Facebook: Lexus LX 570 accident / salvage",
+      "url": "https://www.facebook.com/marketplace/search/?query=lexus+lx+570+salvage&latitude=33.606313&longitude=-84.534249&radius=600&sortBy=creation_time_descend"
+    }
+  ]
+}
