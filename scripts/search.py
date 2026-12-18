@@ -17,6 +17,7 @@ Honesty rules baked in:
 
 Python standard library only. Run:  python3 scripts/search.py
 """
+import concurrent.futures
 import hashlib
 import html
 import json
@@ -37,7 +38,7 @@ OUT = ROOT / "data" / "listings.json"
 BASE_LAT, BASE_LON = 33.606313, -84.534249  # South Fulton, GA 30349
 RADIUS_MILES = 600
 USER_AGENT = "Mozilla/5.0 (compatible; StandaloneVehicleDashboard/1.0; personal use)"
-TIMEOUT = 25
+TIMEOUT = 12  # per-request; sources also run in parallel (see main)
 
 # ---------------------------------------------------------------- queries
 # (category hint, query text). Hints only steer the search; final category
@@ -224,6 +225,50 @@ def parse_city_state(text):
     if m:
         return m.group(1).strip(), m.group(2)
     return None, None
+
+
+_PLACEHOLDER_PHONES = {
+    "1234567890", "0123456789", "9876543210", "5555555555",
+    "0000000000", "1111111111", "9999999999",
+}
+
+
+def extract_phone(text):
+    """Seller phone publicly shown in listing text, normalized
+    '470-836-6431', or None. Never invents: bare 10-digit runs need a
+    call/text context, placeholders and 555-01xx numbers are rejected."""
+    if not text:
+        return None
+    candidates = []
+    # Separated forms: (470) 836-6431 / 470-836-6431 / 470.836.6431 / +1 ...
+    for m in re.finditer(
+            r"(?:\+?1[\s.\-]?)?\(?([2-9]\d{2})\)?[\s.\-](\d{3})[\s.\-](\d{4})\b",
+            text):
+        candidates.append("".join(m.groups()))
+    # Spaced-out digits sellers use to dodge filters: 4 7 0 8 3 6 6 4 3 1
+    for m in re.finditer(r"\b(?:\d[\s.\-]){9}\d\b", text):
+        candidates.append(re.sub(r"\D", "", m.group(0)))
+    # Bare 10 digits only with call/text/phone context nearby.
+    for m in re.finditer(
+            r"(?:call|text|phone|tel|contact|reach me|whatsapp)[^\d]{0,20}"
+            r"(?:1)?([2-9]\d{9})\b", text, re.I):
+        candidates.append(m.group(1))
+    for digits in candidates:
+        if len(digits) == 11 and digits.startswith("1"):
+            digits = digits[1:]
+        if len(digits) != 10:
+            continue
+        area, exch, line = digits[:3], digits[3:6], digits[6:]
+        if area[0] in "01" or exch[0] in "01":
+            continue
+        if digits in _PLACEHOLDER_PHONES:
+            continue
+        if exch == "555" and line.startswith("01"):
+            continue  # fictional 555-01xx range
+        if len(set(digits)) <= 2:
+            continue
+        return f"{area}-{exch}-{line}"
+    return None
 
 
 # ---------------------------------------------------------------- classify
@@ -421,6 +466,7 @@ def classify(raw):
         "damage": damage_note(text),
         "source": raw.get("source"),
         "sellerType": raw.get("sellerType") or "Not stated",
+        "phone": extract_phone(raw.get("phone") or "") or extract_phone(text),
         "sellerRating": raw.get("sellerRating"),
         "listedAt": raw.get("listedAt"),
         "url": raw["url"],
@@ -548,62 +594,127 @@ OFFERUP_EXTRA_QUERIES = [
 ]
 
 
+def _offerup_query(q):
+    """One OfferUp search page -> (raw listings, ok bool)."""
+    url = "https://offerup.com/search?" + urllib.parse.urlencode(
+        {"q": q, "radius": "500"})
+    try:
+        status, text = fetch(url)
+        if status != 200:
+            return [], False
+        m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>',
+                      text, re.S)
+        if not m:
+            return [], False
+        data = json.loads(html.unescape(m.group(1)))
+        tiles = (data.get("props", {}).get("pageProps", {})
+                 .get("searchFeedResponse", {}).get("looseTiles", []))
+    except Exception:  # noqa: BLE001
+        return [], False
+    out = []
+    for tile in tiles:
+        listing = tile.get("listing")
+        if not listing:
+            continue
+        city, state = parse_city_state(listing.get("locationName") or "")
+        out.append({
+            "title": listing.get("title") or "",
+            "description": listing.get("conditionText") or "",
+            "price": money(listing.get("price")),
+            "url": f"https://offerup.com/item/detail/{listing.get('listingId')}",
+            "imageUrl": (listing.get("image") or {}).get("url"),
+            "source": "OfferUp", "city": city, "state": state,
+            "mileage": listing.get("vehicleMiles"),
+            "listedAt": None,
+            "sellerType": "OfferUp seller (type not shown in feed)",
+        })
+    return out, True
+
+
 def search_offerup():
-    """OfferUp public search pages (embedded JSON). Location is IP-based,
-    so results are distance-filtered later by city/state."""
+    """OfferUp public search pages (embedded JSON), 4 queries at a time
+    so 30 queries stay fast without hammering. Location is IP-based,
+    so results are distance-filtered later by city/state. Detail pages
+    return 403 to this network, so phones only come from title/feed
+    text when the seller put one there."""
     res = SourceResult("OfferUp")
     queries = list(dict.fromkeys([q for _h, q in QUERIES] + OFFERUP_EXTRA_QUERIES))
-    fail_streak = 0
-    for q in queries:
-        url = "https://offerup.com/search?" + urllib.parse.urlencode(
-            {"q": q, "radius": "500"})
-        res.queries_run += 1
+    res.queries_run = len(queries)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        for raw, ok in pool.map(_offerup_query, queries):
+            if ok:
+                res.pages_ok += 1
+                res.raw.extend(raw)
+    if res.pages_ok == 0:
+        res.errors.append("Site blocks automatic search")
+        res.errors.append("Use the tap-to-search buttons on the dashboard")
+    else:
+        res.errors.append("Searched automatically; cars outside 600 miles "
+                          "(and not Florida) are dropped")
+    return res
+
+
+def search_truecar():
+    """TrueCar public model pages carry schema.org Vehicle JSON-LD with
+    real price/mileage/photo/seller. Dealer listings: classify() still
+    applies his rules, and high-trim private-seller tab excludes them."""
+    res = SourceResult("TrueCar")
+    pages = ["toyota/prius", "toyota/4runner", "lexus/lx-570"]
+    res.queries_run = len(pages)
+
+    def one(slug):
+        url = (f"https://www.truecar.com/used-cars-for-sale/listings/{slug}"
+               "/location-atlanta-ga/?searchRadius=500")
         try:
             status, text = fetch(url)
             if status != 200:
-                res.errors.append("Site blocks automatic search")
-                fail_streak += 1
-                if fail_streak >= 3 and res.pages_ok == 0:
-                    break
+                return [], False
+        except Exception:  # noqa: BLE001
+            return [], False
+        out = []
+        for m in re.finditer(r'application/ld\+json">(.*?)</script>', text, re.S):
+            try:
+                data = json.loads(m.group(1))
+            except (ValueError, TypeError):
                 continue
-            m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>',
-                          text, re.S)
-            if not m:
-                res.errors.append("Site blocks automatic search")
-                fail_streak += 1
-                if fail_streak >= 3 and res.pages_ok == 0:
-                    break
-                continue
-            data = json.loads(html.unescape(m.group(1)))
-            tiles = (data.get("props", {}).get("pageProps", {})
-                     .get("searchFeedResponse", {}).get("looseTiles", []))
+            for node in data.get("@graph", []):
+                items = (node.get("mainEntity", {})
+                         .get("itemListElement", []))
+                for entry in items:
+                    v = entry.get("item", {})
+                    if v.get("@type") != "Vehicle":
+                        continue
+                    offer = v.get("offers") or {}
+                    drive = (v.get("driveWheelConfiguration") or {}).get("name") or ""
+                    seller = offer.get("seller") or ""
+                    out.append({
+                        "title": v.get("name") or "",
+                        "description": f"{drive} {seller}".strip(),
+                        "price": money(offer.get("price")),
+                        "url": offer.get("url") or "",
+                        "imageUrl": v.get("image"),
+                        "source": "TrueCar", "city": None, "state": None,
+                        "mileage": (v.get("mileageFromOdometer") or {}).get("value"),
+                        "listedAt": None,
+                        "sellerType": f"Dealer on TrueCar ({seller})" if seller
+                                      else "Dealer on TrueCar",
+                    })
+        return out, bool(out)
+
+    for slug in pages:
+        raw, ok = one(slug)
+        if not ok:
+            time.sleep(2)
+            raw, ok = one(slug)  # one polite retry; burst load can trip blocks
+        if ok:
             res.pages_ok += 1
-            fail_streak = 0
-            for tile in tiles:
-                listing = tile.get("listing")
-                if not listing:
-                    continue
-                city, state = parse_city_state(listing.get("locationName") or "")
-                res.raw.append({
-                    "title": listing.get("title") or "",
-                    "description": listing.get("conditionText") or "",
-                    "price": money(listing.get("price")),
-                    "url": f"https://offerup.com/item/detail/{listing.get('listingId')}",
-                    "imageUrl": (listing.get("image") or {}).get("url"),
-                    "source": "OfferUp", "city": city, "state": state,
-                    "mileage": listing.get("vehicleMiles"),
-                    "listedAt": None,
-                    "sellerType": "OfferUp seller (type not shown in feed)",
-                })
-        except Exception as exc:  # noqa: BLE001
-            note_error(res, exc)
-            fail_streak += 1
-            if fail_streak >= 3 and res.pages_ok == 0:
-                break
+            res.raw.extend(raw)
+        elif res.pages_ok == 0:
+            break
         time.sleep(0.5)
-    if res.pages_ok:
-        res.errors.append("Searched automatically; cars outside 600 miles "
-                          "(and not Florida) are dropped")
+    if res.pages_ok == 0:
+        res.errors.append("Site blocks automatic search")
+        res.errors.append("Use the tap-to-search buttons on the dashboard")
     return res
 
 
@@ -639,12 +750,16 @@ def generic_page_search(name, url_template, link_pattern):
                     res.errors.append("Use the tap-to-search buttons on the dashboard")
                     break
                 continue
-            blocked_streak = 0
             links = re.findall(link_pattern, text)
             if not links:
+                # JS shell / soft block: no real listings in the HTML.
                 res.errors.append("Site blocks automatic search")
+                blocked_streak += 1
+                if blocked_streak >= 2 and res.pages_ok == 0:
+                    res.errors.append("Use the tap-to-search buttons on the dashboard")
+                    break
                 continue
-            res.pages_ok += 1
+            added = 0
             for href, label in links[:40]:
                 full = urllib.parse.urljoin(url, html.unescape(href))
                 label = clean(label)
@@ -660,6 +775,10 @@ def generic_page_search(name, url_template, link_pattern):
                     "city": None, "state": None, "listedAt": None,
                     "sellerType": f"{name} seller (not verified private)",
                 })
+                added += 1
+            if added:
+                res.pages_ok += 1
+                blocked_streak = 0
         except Exception as exc:  # noqa: BLE001
             note_error(res, exc)
             blocked_streak += 1
@@ -699,37 +818,45 @@ def facebook_links():
 # ---------------------------------------------------------------- main
 def main():
     started = now_iso()
-    results = []
+    t0 = time.monotonic()
 
-    results.append(search_craigslist())
-    results.append(search_offerup())
-    results.append(generic_page_search(
-        "eBay Motors",
-        "https://www.ebay.com/sch/Cars-Trucks/6001/i.html?_nkw={q}&_sop=10",
-        r'href="(https://www\.ebay\.com/itm/[^"]+)"[^>]*>(.*?)</a>'))
-    results.append(generic_page_search(
-        "Copart",
-        "https://www.copart.com/lotSearchResults/?free=true&query={q}",
-        r'href="(/lot/[^"]+)"[^>]*>(.*?)</a>'))
-    results.append(generic_page_search(
-        "IAA",
-        "https://www.iaai.com/Search?Keyword={q}",
-        r'href="(/VehicleDetail/[^"]+|/vehicledetail/[^"]+)"[^>]*>(.*?)</a>'))
-    results.append(generic_page_search(
-        "Cars.com",
-        "https://www.cars.com/shopping/results/?stock_type=used&zip=30349"
-        "&maximum_distance=500&keyword={q}",
-        r'href="(/vehicledetail/[^"]+)"[^>]*>(.*?)</a>'))
-    results.append(generic_page_search(
-        "Autotrader",
-        "https://www.autotrader.com/cars-for-sale/all-cars/atlanta-ga"
-        "?zip=30349&searchRadius=500&keywordPhrases={q}",
-        r'href="(/cars-for-sale/vehicledetails/[^"]+)"[^>]*>(.*?)</a>'))
-    results.append(generic_page_search(
-        "CarGurus",
-        "https://www.cargurus.com/Cars/inventorylisting/"
-        "viewDetailsFilterViewInventoryListing.action?zip=30349&distance=500",
-        r'href="(/Cars/inventorylisting/[^"]+)"[^>]*>(.*?)</a>'))
+    # Every source at once: a slow/blocked site cannot hold up the rest.
+    # Blocked sources early-stop after 1-2 probes inside their function.
+    jobs = [
+        search_craigslist,
+        search_offerup,
+        search_truecar,
+        lambda: generic_page_search(
+            "eBay Motors",
+            "https://www.ebay.com/sch/Cars-Trucks/6001/i.html?_nkw={q}&_sop=10",
+            r'href="(https://www\.ebay\.com/itm/[^"]+)"[^>]*>(.*?)</a>'),
+        lambda: generic_page_search(
+            "Copart",
+            "https://www.copart.com/lotSearchResults/?free=true&query={q}",
+            r'href="(/lot/[^"]+)"[^>]*>(.*?)</a>'),
+        lambda: generic_page_search(
+            "IAA",
+            "https://www.iaai.com/Search?Keyword={q}",
+            r'href="(/VehicleDetail/[^"]+|/vehicledetail/[^"]+)"[^>]*>(.*?)</a>'),
+        lambda: generic_page_search(
+            "Cars.com",
+            "https://www.cars.com/shopping/results/?stock_type=used&zip=30349"
+            "&maximum_distance=500&keyword={q}",
+            r'href="(/vehicledetail/[^"]+)"[^>]*>(.*?)</a>'),
+        lambda: generic_page_search(
+            "Autotrader",
+            "https://www.autotrader.com/cars-for-sale/all-cars/atlanta-ga"
+            "?zip=30349&searchRadius=500&keywordPhrases={q}",
+            r'href="(/cars-for-sale/vehicledetails/[^"]+)"[^>]*>(.*?)</a>'),
+        lambda: generic_page_search(
+            "CarGurus",
+            "https://www.cargurus.com/Cars/inventorylisting/"
+            "viewDetailsFilterViewInventoryListing.action?zip=30349&distance=500",
+            r'href="(/Cars/inventorylisting/[^"]+)"[^>]*>(.*?)</a>'),
+    ]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+        results = list(pool.map(lambda fn: fn(), jobs))
+    elapsed = round(time.monotonic() - t0, 1)
 
     listings = []
     seen = set()
@@ -763,8 +890,9 @@ def main():
         "source": "Facebook Marketplace",
         "status": "manual",
         "listingsKept": 0, "rawFound": 0, "queriesRun": 0, "pagesLoaded": 0,
-        "note": ("Needs your own Facebook login, so it is never searched "
-                 "automatically. Use the blue Facebook buttons."),
+        "note": ("Needs your own Facebook login, so Facebook ads and any phone "
+                 "numbers in them cannot be fetched automatically. "
+                 "Use the blue Facebook buttons and open the ad."),
         "checkedAt": now_iso(),
     })
 
@@ -773,6 +901,7 @@ def main():
         "startedAt": started,
         "base": "South Fulton, GA 30349",
         "radiusMiles": RADIUS_MILES,
+        "searchSeconds": elapsed,
         "note": ("Only real listings returned by the sources below. "
                  "No seller is messaged and nothing is bid on, ever."),
         "listings": listings,
@@ -783,7 +912,7 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
-    print(f"Wrote {OUT} with {len(listings)} listings")
+    print(f"Wrote {OUT} with {len(listings)} listings in {elapsed}s")
     for c in coverage:
         print(f"  {c['source']:<22} {c['status']:<10} kept={c['listingsKept']} "
               f"raw={c['rawFound']} pages={c['pagesLoaded']}/{c['queriesRun']} "
