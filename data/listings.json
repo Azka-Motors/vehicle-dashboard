@@ -1,10 +1,161 @@
 {
-  "generatedAt": "2026-12-18T05:25:47+00:00",
-  "startedAt": "2026-12-18T05:25:10+00:00",
+  "generatedAt": "2026-12-18T06:05:01+00:00",
+  "startedAt": "2026-12-18T06:04:38+00:00",
   "base": "South Fulton, GA 30349",
   "radiusMiles": 600,
   "note": "Only real listings returned by the sources below. No seller is messaged and nothing is bid on, ever.",
-  "listings": [],
+  "listings": [
+    {
+      "id": "8bfc0a3295b5daa9",
+      "category": "4runner",
+      "title": "2007 4runner $3000 or OBO",
+      "year": 2007,
+      "price": 3000,
+      "priceLabel": "$3,000",
+      "mileage": 321000,
+      "city": "Potawatami Pk",
+      "state": "IN",
+      "distanceMiles": 446,
+      "distanceApprox": true,
+      "florida": false,
+      "titleStatus": "Title not stated",
+      "damage": "No problem stated in listing text",
+      "source": "OfferUp",
+      "sellerType": "OfferUp seller (type not shown in feed)",
+      "sellerRating": null,
+      "listedAt": null,
+      "url": "https://offerup.com/item/detail/b0afc719-7e0c-38c3-a3d3-6094c9d1cb39",
+      "imageUrl": "https://images.offerup.com/sFu58lVfNZWQDAfV5RaDzyvaCjA=/444x250/ada8/ada87fe07cfb4d52bba8d703ab63ec95.jpg",
+      "catch": "Title not stated \u2014 ask before traveling; V6/4x4 not proven",
+      "profitScore": 65,
+      "suggestedOffer": 2450,
+      "aboveGuidance": false,
+      "drivetrain": "Drivetrain UNCONFIRMED \u2014 verify V6 4x4 before paying",
+      "flags": [
+        "unconfirmed-drivetrain"
+      ]
+    },
+    {
+      "id": "85ca6e211943764d",
+      "category": "prius-2010-2016",
+      "title": "2010 Toyota Prius",
+      "year": 2010,
+      "price": 2500,
+      "priceLabel": "$2,500",
+      "mileage": 1,
+      "city": "Phoenix",
+      "state": "IL",
+      "distanceMiles": 511,
+      "distanceApprox": true,
+      "florida": false,
+      "titleStatus": "Title not stated",
+      "damage": "No problem stated in listing text",
+      "source": "OfferUp",
+      "sellerType": "OfferUp seller (type not shown in feed)",
+      "sellerRating": null,
+      "listedAt": null,
+      "url": "https://offerup.com/item/detail/2fe2336f-ac60-34cb-9753-f9795928ec7c",
+      "imageUrl": "https://images.offerup.com/pOYeCUz0TbgtE-SiiN56Jsw5yYk=/333x250/0751/0751cd75c994433d8cddb3475262e51e.jpg",
+      "catch": "Title not stated \u2014 ask before traveling",
+      "profitScore": 62,
+      "suggestedOffer": 2050,
+      "aboveGuidance": false,
+      "drivetrain": null,
+      "flags": [
+        "cheap \u2014 problem not stated, ask why so cheap"
+      ]
+    },
+    {
+      "id": "096e151be9d21bbc",
+      "category": "prius-2010-2016",
+      "title": "2013 Toyota Prius",
+      "year": 2013,
+      "price": 2900,
+      "priceLabel": "$2,900",
+      "mileage": 1,
+      "city": "Phoenix",
+      "state": "IL",
+      "distanceMiles": 511,
+      "distanceApprox": true,
+      "florida": false,
+      "titleStatus": "Title not stated",
+      "damage": "No problem stated in listing text",
+      "source": "OfferUp",
+      "sellerType": "OfferUp seller (type not shown in feed)",
+      "sellerRating": null,
+      "listedAt": null,
+      "url": "https://offerup.com/item/detail/73b43b04-ac1e-3da9-8455-ff51fd325c27",
+      "imageUrl": "https://images.offerup.com/Yu0-7u-y1YNmgQ8RrkNqy6zeZpw=/333x250/c184/c184e729d5b64e6e8db84b68e8de21dd.jpg",
+      "catch": "Title not stated \u2014 ask before traveling",
+      "profitScore": 59,
+      "suggestedOffer": 2400,
+      "aboveGuidance": false,
+      "drivetrain": null,
+      "flags": [
+        "cheap \u2014 problem not stated, ask why so cheap"
+      ]
+    },
+    {
+      "id": "7b0906d71f001af3",
+      "category": "4runner",
+      "title": "2006 Toyota 4Runner",
+      "year": 2006,
+      "price": 5800,
+      "priceLabel": "$5,800",
+      "mileage": 208000,
+      "city": "Chicago",
+      "state": "IL",
+      "distanceMiles": 596,
+      "distanceApprox": false,
+      "florida": false,
+      "titleStatus": "Title not stated",
+      "damage": "No problem stated in listing text",
+      "source": "OfferUp",
+      "sellerType": "OfferUp seller (type not shown in feed)",
+      "sellerRating": null,
+      "listedAt": null,
+      "url": "https://offerup.com/item/detail/ef6a2aec-533a-3b56-a545-82a6a21378f7",
+      "imageUrl": "https://images.offerup.com/0C_-gRuZVIYmWEcU04yvZoDctPw=/250x250/db67/db67c181136e4d3197b1376f75d04bfe.jpg",
+      "catch": "Title not stated \u2014 ask before traveling; V6/4x4 not proven",
+      "profitScore": 50,
+      "suggestedOffer": 4750,
+      "aboveGuidance": false,
+      "drivetrain": "Drivetrain UNCONFIRMED \u2014 verify V6 4x4 before paying",
+      "flags": [
+        "unconfirmed-drivetrain"
+      ]
+    },
+    {
+      "id": "e190c407c4e49a33",
+      "category": "prius-2010-2016",
+      "title": "2010 Toyota Prius",
+      "year": 2010,
+      "price": 2900,
+      "priceLabel": "$2,900",
+      "mileage": 244000,
+      "city": "Chicago",
+      "state": "IL",
+      "distanceMiles": 596,
+      "distanceApprox": false,
+      "florida": false,
+      "titleStatus": "Title not stated",
+      "damage": "No problem stated in listing text",
+      "source": "OfferUp",
+      "sellerType": "OfferUp seller (type not shown in feed)",
+      "sellerRating": null,
+      "listedAt": null,
+      "url": "https://offerup.com/item/detail/7014a538-2466-3de3-b4ac-f7f5af05408a",
+      "imageUrl": "https://images.offerup.com/5VrP3kkE1se3nO33dJXf-csTesg=/250x250/9b1f/9b1f3f2d05a241bfaa073d0f710c0936.jpg",
+      "catch": "Title not stated \u2014 ask before traveling",
+      "profitScore": 48,
+      "suggestedOffer": 2400,
+      "aboveGuidance": false,
+      "drivetrain": null,
+      "flags": [
+        "cheap \u2014 problem not stated, ask why so cheap"
+      ]
+    }
+  ],
   "top3HighTrim": [],
   "coverage": [
     {
@@ -15,17 +166,17 @@
       "queriesRun": 1,
       "pagesLoaded": 0,
       "note": "HTTP 403 (site blocks automated reads); Stopped early: Craigslist is blocking this network",
-      "checkedAt": "2026-12-18T05:25:47+00:00"
+      "checkedAt": "2026-12-18T06:05:01+00:00"
     },
     {
       "source": "OfferUp",
       "status": "checked",
-      "listingsKept": 0,
-      "rawFound": 161,
+      "listingsKept": 5,
+      "rawFound": 153,
       "queriesRun": 16,
       "pagesLoaded": 16,
       "note": "Location is IP-based; results distance-filtered by city/state",
-      "checkedAt": "2026-12-18T05:25:47+00:00"
+      "checkedAt": "2026-12-18T06:05:01+00:00"
     },
     {
       "source": "eBay Motors",
@@ -35,7 +186,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "HTTP 403 (site blocks automated reads); Stopped early: source is blocking this network",
-      "checkedAt": "2026-12-18T05:25:47+00:00"
+      "checkedAt": "2026-12-18T06:05:01+00:00"
     },
     {
       "source": "Copart",
@@ -45,7 +196,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Bot wall / captcha page returned; Stopped early: source is blocking this network",
-      "checkedAt": "2026-12-18T05:25:47+00:00"
+      "checkedAt": "2026-12-18T06:05:01+00:00"
     },
     {
       "source": "IAA",
@@ -55,7 +206,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Bot wall / captcha page returned; Stopped early: source is blocking this network",
-      "checkedAt": "2026-12-18T05:25:47+00:00"
+      "checkedAt": "2026-12-18T06:05:01+00:00"
     },
     {
       "source": "Cars.com",
@@ -65,7 +216,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "HTTP 403 (site blocks automated reads); Stopped early: source is blocking this network",
-      "checkedAt": "2026-12-18T05:25:47+00:00"
+      "checkedAt": "2026-12-18T06:05:01+00:00"
     },
     {
       "source": "Autotrader",
@@ -75,7 +226,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Bot wall / captcha page returned; Stopped early: source is blocking this network",
-      "checkedAt": "2026-12-18T05:25:47+00:00"
+      "checkedAt": "2026-12-18T06:05:01+00:00"
     },
     {
       "source": "CarGurus",
@@ -85,7 +236,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "HTTP 403 (site blocks automated reads); Stopped early: source is blocking this network",
-      "checkedAt": "2026-12-18T05:25:47+00:00"
+      "checkedAt": "2026-12-18T06:05:01+00:00"
     },
     {
       "source": "Facebook Marketplace",
@@ -95,7 +246,7 @@
       "queriesRun": 0,
       "pagesLoaded": 0,
       "note": "Needs Pashtunzai's logged-in session, so it is never scraped here. Use the one-tap Facebook search links.",
-      "checkedAt": "2026-12-18T05:25:47+00:00"
+      "checkedAt": "2026-12-18T06:05:01+00:00"
     }
   ],
   "facebookLinks": [
