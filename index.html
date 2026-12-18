@@ -62,6 +62,17 @@
         font-weight:700; cursor:pointer}
   .modelchip.active{background:var(--accent); color:#04150b; border-color:var(--accent); font-weight:900}
   .modelchip .n{opacity:.75; font-size:12px}
+  .salebar{padding:8px 0 0}
+  .salehead{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap}
+  .salehead b{font-size:15.5px}
+  .salehead span{color:var(--muted); font-size:12.5px}
+  .salebtns{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:8px 0 2px}
+  @media(max-width:560px){ .salebtns{grid-template-columns:1fr} }
+  .salebtn{min-height:52px; border:1px solid var(--line); background:var(--panel);
+           color:var(--text); padding:11px 12px; border-radius:13px; font-size:14.5px;
+           font-weight:800; cursor:pointer}
+  .salebtn.active{background:var(--accent); color:#04150b; border-color:var(--accent); font-weight:900}
+  .salebtn .n{opacity:.75; font-size:12.5px; font-weight:700}
   .sortbar{padding:2px 0 0}
   .sorthead{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap}
   .sorthead b{font-size:15.5px}
@@ -222,6 +233,16 @@
       <div class="modelhead"><b id="modelTitle"></b>
         <span>Optional — leave on “All” to see every one, newest first.</span></div>
       <div class="modelchips" id="modelChips"></div>
+    </div>
+
+    <div class="salebar" aria-label="Choose auction or non-auction vehicles">
+      <div class="salehead"><b>Auction or non-auction?</b>
+        <span>Copart/IAA vs Facebook Marketplace and other sellers. Remembered on this device.</span></div>
+      <div class="salebtns" id="saleBtns">
+        <button class="salebtn" data-sale="all" aria-pressed="true">All vehicles <span class="n" data-sale-count="all"></span></button>
+        <button class="salebtn" data-sale="auction" aria-pressed="false">🏷 Auction only <span class="n" data-sale-count="auction"></span></button>
+        <button class="salebtn" data-sale="nonauction" aria-pressed="false">🤝 Non-auction only <span class="n" data-sale-count="nonauction"></span></button>
+      </div>
     </div>
 
     <div class="sortbar" aria-label="Sort cars in this section">
@@ -656,13 +677,15 @@ const fmtMi = n => n == null ? "Mileage not stated" : Number(n).toLocaleString("
    Remembered per device (including the search text), so reopening the
    app shows exactly what Pashtunzai left it on.                      */
 const PRICE_MAX = 15000, DIST_MAX = 1000;
-const FILTER_DEFAULTS = {q:"", hasPhone:false, endingSoon:false,
+const FILTER_DEFAULTS = {q:"", saleType:"all", hasPhone:false, endingSoon:false,
   savedOnly:false, photoOnly:false, underOnly:false,
   source:"all", title:"all", maxPrice:PRICE_MAX, maxDist:DIST_MAX};
 let FILTERS = {...FILTER_DEFAULTS};
 try {
   const savedF = JSON.parse(localStorage.getItem("vd-filters") || "null");
   if (savedF) FILTERS = {...FILTER_DEFAULTS, ...savedF};
+  if (!["all","auction","nonauction"].includes(FILTERS.saleType))
+    FILTERS.saleType = "all";
 } catch(e){ /* defaults */ }
 function saveFilters(){
   try { localStorage.setItem("vd-filters", JSON.stringify(FILTERS)); } catch(e){}
@@ -670,6 +693,7 @@ function saveFilters(){
 function activeFilterCount(){
   let n = 0;
   if (FILTERS.q.trim()) n++;
+  if (FILTERS.saleType !== "all") n++;
   for (const k of ["hasPhone","endingSoon","savedOnly","photoOnly","underOnly"])
     if (FILTERS[k]) n++;
   if (FILTERS.source !== "all") n++;
@@ -685,6 +709,22 @@ function sourceGroup(x){
   if (s.startsWith("iaa")) return "iaa";
   if (s.startsWith("offerup")) return "offerup";
   return "other";
+}
+/* Auction = Copart, IAA/IAAI, SCA, AutoBidMaster, A Better Bid,
+   RideSafely (or any listing carrying an auction flag/date). Everything
+   else — Facebook Marketplace, OfferUp, Craigslist, dealers/private
+   sellers — is non-auction. */
+function isAuction(x){
+  if (!x) return false;
+  if (x.isAuction === true || x.auction === true) return true;
+  if (x.auctionDate) return true;
+  const text = [x.source, x.sourceName, x.url, ...(x.flags || [])]
+    .join(" ").toLowerCase();
+  return /copart|\biaa\b|iaai|\bsca\b|autobidmaster|a better bid|ridesafely|salvageautosauction|auction/.test(text);
+}
+function saleMatches(x){
+  return FILTERS.saleType === "all"
+    || (FILTERS.saleType === "auction") === isAuction(x);
 }
 function titleGroup(x){
   const t = String(x.titleStatus || "").toLowerCase();
@@ -786,7 +826,7 @@ function priceDrop(x){
     ? h.prev : null;
 }
 
-function visibleListings(){
+function visibleListings(opts){
   const saved = store.saved, hidden = store.hidden;
   const q = FILTERS.q.trim().toLowerCase();
   let rows = DATA.listings.filter(x => !hidden.has(x.id));
@@ -799,6 +839,7 @@ function visibleListings(){
     if (f.key !== "all") rows = rows.filter(f.test);
   }
   else if (activeTab !== "all") rows = rows.filter(x => x.category === activeTab);
+  if (!(opts && opts.ignoreSale)) rows = rows.filter(saleMatches);
   if (FILTERS.savedOnly) rows = rows.filter(x => saved.has(x.id));
   if (FILTERS.underOnly) rows = rows.filter(x => !x.aboveGuidance && x.price != null);
   if (FILTERS.photoOnly) rows = rows.filter(x => x.imageUrl);
@@ -932,7 +973,7 @@ function card(x, hero){
    filters do not apply here. */
 function renderLatest(){
   const hidden = store.hidden;
-  const rows = DATA.listings.filter(x => !hidden.has(x.id))
+  const rows = DATA.listings.filter(x => !hidden.has(x.id) && saleMatches(x))
     .sort((a,b) => {
       const ta = listedTime(a), tb = listedTime(b);
       if (ta != null || tb != null)
@@ -959,7 +1000,7 @@ function renderLatest(){
 }
 
 function renderTop3(){
-  const rows = DATA.top3HighTrim || [];
+  const rows = (DATA.top3HighTrim || []).filter(saleMatches);
   if ((activeTab !== "all" && activeTab !== "prius-high-trim" && activeTab !== "model-prius") || !rows.length){
     $("top3").innerHTML = ""; return;
   }
@@ -1039,6 +1080,20 @@ function renderSortBar(count){
 }
 
 function renderFilterBar(shown){
+  const saleRows = visibleListings({ignoreSale:true});
+  const saleCounts = {
+    all: saleRows.length,
+    auction: saleRows.filter(isAuction).length,
+  };
+  saleCounts.nonauction = saleCounts.all - saleCounts.auction;
+  document.querySelectorAll("[data-sale]").forEach(b => {
+    const on = FILTERS.saleType === b.dataset.sale;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on);
+  });
+  document.querySelectorAll("[data-sale-count]").forEach(el => {
+    el.textContent = "(" + (saleCounts[el.dataset.saleCount] || 0) + ")";
+  });
   document.querySelectorAll("[data-chip]").forEach(b => {
     const on = !!FILTERS[b.dataset.chip];
     b.classList.toggle("active", on);
@@ -1245,6 +1300,11 @@ $("searchBtn").addEventListener("click", () => loadData(true));
 $("q").addEventListener("input", () => {
   FILTERS.q = $("q").value; saveFilters(); render();
 });
+document.querySelectorAll("[data-sale]").forEach(b =>
+  b.addEventListener("click", () => {
+    FILTERS.saleType = b.dataset.sale;
+    saveFilters(); render();
+  }));
 document.querySelectorAll("[data-chip]").forEach(b =>
   b.addEventListener("click", () => {
     FILTERS[b.dataset.chip] = !FILTERS[b.dataset.chip];

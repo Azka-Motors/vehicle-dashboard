@@ -127,6 +127,13 @@ You need a free GitHub account. Nothing here costs money.
   Sort (newest / distance / price / profit / year) is remembered per
   section; the search text and all filters are remembered on that
   device too.
+- **Auction or non-auction:** prominent **All vehicles** /
+  **🏷 Auction only** (Copart, IAA, SCA, AutoBidMaster, A Better Bid,
+  RideSafely, or any listing with an auction flag/date) /
+  **🤝 Non-auction only** (Facebook Marketplace, OfferUp, Craigslist,
+  dealers/private sellers) buttons with counts for the current tab.
+  The choice works inside every model tab together with the smart
+  filters and is remembered on that device.
 - **Smart filters:** one-tap chips for **📞 Has phone**,
   **🏷 Auction ending ≤3 days**, Saved only, With photo and Within
   price guidance, plus **⚙ More filters** for source
