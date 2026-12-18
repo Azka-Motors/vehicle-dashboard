@@ -1,6 +1,6 @@
-# Vehicle Dashboard — standalone (works without Muse)
+# Vehicles Search Dashboard — standalone (works without Muse)
 
-This is Pashtunzai's own copy of the Vehicle Dashboard. Once it is hosted
+This is Pashtunzai's own copy of the Vehicles Search Dashboard. Once it is hosted
 (free, on GitHub Pages), it keeps looking for his cars every 30 minutes by
 itself, and he opens it from an icon on his phone home screen. Muse is not
 needed for it to run.

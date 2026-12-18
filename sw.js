@@ -1,8 +1,8 @@
-// Vehicle Dashboard service worker.
+// Vehicles Search Dashboard service worker.
 // App shell is cached so the dashboard opens instantly (and offline).
 // data/listings.json is always fetched fresh first, falling back to the
 // last saved copy when there is no connection.
-const CACHE = "vehicle-dashboard-v19";
+const CACHE = "vehicle-dashboard-v20";
 const SHELL = [
   "./",
   "./index.html",
