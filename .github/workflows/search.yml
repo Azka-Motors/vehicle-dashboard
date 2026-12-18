@@ -1,0 +1,48 @@
+name: Search cars
+
+# Runs the vehicle search every 30 minutes and saves fresh results into
+# data/listings.json. Also runnable by hand from the Actions tab
+# (workflow_dispatch), which is what the dashboard's Search button can
+# trigger later if a token is added. No secrets are needed for the
+# scheduled runs: the search only reads public pages, never logs in,
+# never messages sellers, and never bids.
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vehicle-search
+  cancel-in-progress: false
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Get the dashboard files
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Search for cars (public sources only)
+        run: python3 scripts/search.py
+
+      - name: Save fresh results back to the repo
+        run: |
+          git config user.name "vehicle-dashboard-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/listings.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Update vehicle listings $(date -u +%FT%TZ)"
+            git push
+          fi
