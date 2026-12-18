@@ -1,0 +1,770 @@
+#!/usr/bin/env python3
+"""
+Standalone Vehicle Dashboard search.
+
+Queries only public pages/feeds that do not need Pashtunzai's login or
+cookies, and writes data/listings.json for the PWA in index.html.
+
+Honesty rules baked in:
+- Never invents a listing, photo, price, or availability. A source that
+  blocks bots (403 / captcha / JS-only shell) is reported as "blocked"
+  in coverage, with the reason.
+- Facebook Marketplace needs his logged-in session, so it is NOT scraped.
+  The output carries one-tap Facebook search links instead and marks
+  Facebook "manual".
+- Never messages a seller and never bids. Read-only GET requests only.
+
+Python standard library only. Run:  python3 scripts/search.py
+"""
+import hashlib
+import html
+import json
+import math
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "data" / "listings.json"
+
+BASE_LAT, BASE_LON = 33.606313, -84.534249  # South Fulton, GA 30349
+RADIUS_MILES = 600
+USER_AGENT = "Mozilla/5.0 (compatible; StandaloneVehicleDashboard/1.0; personal use)"
+TIMEOUT = 25
+
+# ---------------------------------------------------------------- queries
+# (category hint, query text). Hints only steer the search; final category
+# is decided from the listing text itself in classify().
+QUERIES = [
+    ("prius-2010-2016", "toyota prius"),
+    ("prius-2010-2016", "toyota prius salvage"),
+    ("prius-2010-2016", "toyota prius needs work"),
+    ("prius-2010-2016", "prius v salvage"),
+    ("prius-2010-2016", "prius c salvage"),
+    ("prius-2017-2026", "toyota prius salvage 2018"),
+    ("prius-2017-2026", "prius prime salvage"),
+    ("prius-high-trim", "prius prime advanced"),
+    ("prius-high-trim", "prius prime limited"),
+    ("prius-high-trim", "prius four touring"),
+    ("prius-high-trim", "prius xle salvage"),
+    ("4runner", "toyota 4runner"),
+    ("4runner", "toyota 4runner 4x4"),
+    ("4runner", "4runner salvage"),
+    ("lx570", "lexus lx 570 salvage"),
+    ("lx570", "lx570 accident"),
+]
+
+# Craigslist city subdomains within ~600 mi of South Fulton + all Florida.
+CRAIGSLIST_CITIES = [
+    "atlanta", "savannah", "macon", "augusta", "columbusga", "athensga",
+    "birmingham", "huntsville", "montgomery", "mobile",
+    "nashville", "knoxville", "chattanooga", "memphis",
+    "charlotte", "raleigh", "greensboro", "asheville", "wilmington",
+    "greenville", "columbia", "charleston",
+    "jacksonville", "orlando", "tampa", "miami", "fortmyers", "daytona",
+    "gainesville", "tallahassee", "pensacola", "sarasota", "westpalmbeach",
+    "louisville", "lexington", "cincinnati", "indianapolis", "stlouis",
+    "richmond", "norfolk", "washingtondc", "baltimore",
+]
+
+# Approximate city coordinates for distance math (city, state) -> (lat, lon).
+CITY_COORDS = {
+    ("Atlanta", "GA"): (33.749, -84.388), ("Savannah", "GA"): (32.081, -81.091),
+    ("Macon", "GA"): (32.841, -83.632), ("Augusta", "GA"): (33.474, -81.975),
+    ("Columbus", "GA"): (32.461, -84.988), ("Athens", "GA"): (33.951, -83.358),
+    ("Birmingham", "AL"): (33.521, -86.802), ("Huntsville", "AL"): (34.730, -86.586),
+    ("Montgomery", "AL"): (32.377, -86.300), ("Mobile", "AL"): (30.695, -88.039),
+    ("Nashville", "TN"): (36.163, -86.782), ("Knoxville", "TN"): (35.960, -83.921),
+    ("Chattanooga", "TN"): (35.046, -85.309), ("Memphis", "TN"): (35.150, -90.049),
+    ("Charlotte", "NC"): (35.227, -80.843), ("Raleigh", "NC"): (35.780, -78.639),
+    ("Greensboro", "NC"): (36.073, -79.792), ("Asheville", "NC"): (35.595, -82.321),
+    ("Wilmington", "NC"): (34.226, -77.945),
+    ("Greenville", "SC"): (34.852, -82.394), ("Columbia", "SC"): (34.001, -81.035),
+    ("Charleston", "SC"): (32.776, -79.931),
+    ("Jacksonville", "FL"): (30.332, -81.656), ("Orlando", "FL"): (28.538, -81.379),
+    ("Tampa", "FL"): (27.951, -82.458), ("Miami", "FL"): (25.762, -80.192),
+    ("Fort Myers", "FL"): (26.640, -81.872), ("Daytona Beach", "FL"): (29.210, -81.022),
+    ("Gainesville", "FL"): (29.652, -82.325), ("Tallahassee", "FL"): (30.438, -84.281),
+    ("Pensacola", "FL"): (30.421, -87.217), ("Sarasota", "FL"): (27.337, -82.531),
+    ("West Palm Beach", "FL"): (26.705, -80.036), ("Kissimmee", "FL"): (28.292, -81.408),
+    ("Homestead", "FL"): (25.468, -80.477), ("Largo", "FL"): (27.909, -82.788),
+    ("Louisville", "KY"): (38.252, -85.758), ("Lexington", "KY"): (38.041, -84.504),
+    ("Cincinnati", "OH"): (39.103, -84.512), ("Indianapolis", "IN"): (39.768, -86.158),
+    ("St. Louis", "MO"): (38.627, -90.199), ("Saint Louis", "MO"): (38.627, -90.199),
+    ("Richmond", "VA"): (37.541, -77.436), ("Norfolk", "VA"): (36.851, -76.286),
+    ("Washington", "DC"): (38.907, -77.037), ("Baltimore", "MD"): (39.290, -76.612),
+    ("Chicago", "IL"): (41.878, -87.630), ("Dallas", "TX"): (32.777, -96.797),
+    ("Houston", "TX"): (29.760, -95.370), ("Denver", "CO"): (39.739, -104.990),
+    ("Killeen", "TX"): (31.117, -97.728), ("Lewisville", "TX"): (33.046, -96.994),
+}
+
+STATE_CENTERS = {  # fallback when only the state is known (rough, flagged)
+    "GA": (32.7, -83.4), "FL": (28.6, -81.7), "AL": (32.8, -86.8),
+    "TN": (35.9, -86.4), "SC": (33.9, -80.9), "NC": (35.5, -79.4),
+    "KY": (37.8, -84.9), "VA": (37.5, -78.7), "MD": (39.0, -76.8),
+    "OH": (40.3, -82.8), "IN": (39.9, -86.3), "IL": (40.0, -89.2),
+    "MO": (38.4, -92.5), "TX": (31.5, -99.3), "CO": (39.0, -105.5),
+}
+
+HIGH_TRIMS = ["prime advanced", "prime limited", "prime xle", "prime xse",
+              "four touring", "prius four", "prius xle", "prius limited"]
+
+PROBLEM_WORDS = [
+    "salvage", "rebuilt", "accident", "wreck", "wrecked", "damaged", "damage",
+    "no title", "lost title", "bill of sale", "parts only", "part out",
+    "parting out", "mechanic special", "needs work", "needs repair",
+    "needs battery", "hybrid battery", "head gasket", "won't start",
+    "wont start", "does not run", "doesn't run", "not running", "non-running",
+    "non running", "check engine", "warning light", "flood", "water damage",
+    "as-is", "as is", "tow", "project car", "blown", "overheated",
+    "electrical issue", "electrical problem", "airbag", "totaled", "totalled",
+]
+
+PARTS_WORDS = [
+    "door only", "hood only", "bumper only", "engine only", "motor only",
+    "transmission only", "wheels only", "tires only", "rims only",
+    "mirror only", "headlight only", "tail light only", "taillight only",
+    "seats only", "battery pack only", "hybrid battery only", "fender only",
+    "for parts - door", "parting out -", "parts -", "oem part",
+    "floor mats", "key fob", "manual book", "owners manual",
+]
+
+BAIT_WORDS = [
+    "down payment", "downpayment", "enganche", "inicial", "financing",
+    "financiamiento", "monthly payment", "buy here pay here", "bhph",
+    "no credit check", "lease", "rental",
+]
+
+DEALER_WORDS = ["dealer", "dealership", "auto sales", "motors llc", "car lot",
+                "we finance", "stock#", "stock #", "vin available at"]
+
+
+# ---------------------------------------------------------------- helpers
+def now_iso():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def fetch(url, accept="text/html,application/xhtml+xml,application/rss+xml,*/*"):
+    """One read-only GET. Returns (status, text) or raises."""
+    req = urllib.request.Request(url, headers={
+        "User-Agent": USER_AGENT, "Accept": accept,
+        "Accept-Language": "en-US,en;q=0.9",
+    })
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+        raw = resp.read(2_500_000)
+        return resp.status, raw.decode("utf-8", "ignore")
+
+
+def clean(text):
+    if not text:
+        return ""
+    text = re.sub(r"<[^>]+>", " ", html.unescape(str(text)))
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def money(value):
+    if value is None:
+        return None
+    if isinstance(value, (int, float)):
+        return int(value)
+    m = re.search(r"\$?\s*([\d,]{2,})", str(value))
+    if not m:
+        return None
+    try:
+        return int(m.group(1).replace(",", ""))
+    except ValueError:
+        return None
+
+
+def extract_year(text):
+    m = re.search(r"\b(19[9]\d|20[0-2]\d)\b", text or "")
+    return int(m.group(1)) if m else None
+
+
+def extract_mileage(text):
+    m = re.search(r"([\d,]{2,})\s*(?:k\s*)?(?:miles|mi\b|mileage)", (text or "").lower())
+    if m:
+        n = int(m.group(1).replace(",", ""))
+        return n * 1000 if n < 1000 else n
+    m = re.search(r"\b(\d{2,3})k\s*(?:miles|mi)?\b", (text or "").lower())
+    if m:
+        return int(m.group(1)) * 1000
+    return None
+
+
+def haversine_miles(lat, lon):
+    r = 3958.8
+    p1, p2 = math.radians(BASE_LAT), math.radians(lat)
+    dp = math.radians(lat - BASE_LAT)
+    dl = math.radians(lon - BASE_LON)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return round(2 * r * math.asin(math.sqrt(a)))
+
+
+def distance_for(city, state):
+    """(miles or None, approximate bool)"""
+    if city and state and (city, state) in CITY_COORDS:
+        lat, lon = CITY_COORDS[(city, state)]
+        return haversine_miles(lat, lon), False
+    if state and state in STATE_CENTERS:
+        lat, lon = STATE_CENTERS[state]
+        return haversine_miles(lat, lon), True
+    return None, True
+
+
+def parse_city_state(text):
+    m = re.search(r"([A-Z][A-Za-z .'-]{1,30}),\s*([A-Z]{2})\b", text or "")
+    if m:
+        return m.group(1).strip(), m.group(2)
+    return None, None
+
+
+# ---------------------------------------------------------------- classify
+def title_status(text):
+    t = text.lower()
+    if "no title" in t or "lost title" in t or "bill of sale" in t:
+        return "No title / bill of sale"
+    if "rebuilt" in t:
+        return "Rebuilt title"
+    if "salvage" in t:
+        return "Salvage title"
+    if "clean title" in t:
+        return "Clean title (seller claim)"
+    return "Title not stated"
+
+
+def damage_note(text):
+    t = text.lower()
+    hits = [w for w in PROBLEM_WORDS if w in t]
+    return ", ".join(hits[:4]) if hits else "No problem stated in listing text"
+
+
+def classify(raw):
+    """
+    raw: dict with title, description, price, url, imageUrl, source,
+         city, state, mileage, listedAt, sellerType
+    Returns a finished listing dict, or None if it does not match
+    Pashtunzai's rules.
+    """
+    title = clean(raw.get("title"))
+    desc = clean(raw.get("description"))
+    text = f"{title} {desc}"
+    t = text.lower()
+    if not title or not raw.get("url"):
+        return None
+
+    # Exclude individual parts (whole part-out cars stay, flagged).
+    whole_car = any(w in t for w in ("whole car", "complete car", "entire car",
+                                     "sell whole", "selling whole"))
+    if any(w in t for w in PARTS_WORDS) and not whole_car:
+        return None
+    if re.search(r"\b(door|hood|bumper|mirror|headlight|wheel|tire|rim|seat|fender)s?\b", title.lower()) \
+            and not re.search(r"\b(19|20)\d\d\b", title):
+        return None
+
+    # Exclude dealer down-payment / financing bait everywhere.
+    if any(w in t for w in BAIT_WORDS):
+        return None
+    if re.search(r"\$\s*[\d,]+\s*down\b", t):
+        return None
+
+    year = extract_year(title) or extract_year(desc)
+    price = raw.get("price")
+    if price is not None and price <= 100:
+        price_label = f"${price} placeholder — real price unknown, ask seller"
+        real_price = None
+    elif price:
+        price_label = f"${price:,}"
+        real_price = price
+    else:
+        price_label = "Price not stated"
+        real_price = None
+
+    is_prius = "prius" in t
+    is_4runner = "4runner" in t or "4 runner" in t
+    is_lx = bool(re.search(r"\blx\s?570\b", t))
+    problem = any(w in t for w in PROBLEM_WORDS)
+    category = None
+    flags = []
+    drivetrain = None
+
+    if is_lx:
+        if not year or year < 2010:
+            return None
+        if not any(w in t for w in ("accident", "salvage", "wreck", "damaged",
+                                    "damage", "rebuilt", "totaled", "flood")):
+            return None  # LX 570 tab is accident cars only
+        category = "lx570"
+    elif is_4runner:
+        if not year or year < 2006:
+            return None
+        if "v8" in t or "4x2" in t or "2wd" in t or "rwd" in t:
+            return None  # V6 4x4 only
+        if any(w in t for w in ("4x4", "4wd", "4-wheel", "4 wheel", "awd")):
+            drivetrain = "4x4 stated in listing"
+        else:
+            drivetrain = "Drivetrain UNCONFIRMED — verify V6 4x4 before paying"
+            flags.append("unconfirmed-drivetrain")
+            if real_price and real_price > 7000:
+                return None  # unconfirmed + expensive = skip
+        category = "4runner"
+    elif is_prius:
+        if not year or year < 2010:
+            return None
+        high_trim = year >= 2017 and any(h in t for h in HIGH_TRIMS)
+        seller = (raw.get("sellerType") or "").lower()
+        private = ("owner" in seller or "private" in seller
+                   or "for sale by owner" in t or "private seller" in t
+                   or "private party" in t)
+        dealerish = any(w in t for w in DEALER_WORDS) or "dealer" in seller
+        if high_trim and private and not dealerish:
+            category = "prius-high-trim"
+        elif 2010 <= year <= 2016 and problem:
+            category = "prius-2010-2016"
+        elif year >= 2017 and problem:
+            category = "prius-2017-2026"
+        elif 2010 <= year <= 2015 and real_price and real_price <= 3000:
+            # Cheap enough to matter even though no problem is stated in
+            # the short feed text; flagged so he knows to ask why.
+            category = "prius-2010-2016"
+            flags.append("cheap — problem not stated, ask why so cheap")
+        elif year >= 2016 and real_price and real_price <= 8000:
+            category = "prius-2017-2026" if year >= 2017 else "prius-2010-2016"
+            flags.append("cheap — problem not stated, ask why so cheap")
+        else:
+            return None
+    else:
+        return None
+
+    if any(w in t for w in ("part out", "parting out", "parts only")):
+        flags.append("part-out listing — confirm whole car + whole-car price")
+
+    # Price guidance flags (never silently drop above-guidance problem cars,
+    # but flag them so he sees it first).
+    above = False
+    if real_price and is_prius:
+        cap = 8000 if (year and year >= 2016) else 3000
+        if real_price > cap:
+            above = True
+            flags.append(f"above guidance (Prius cap ${cap:,})")
+
+    city, state = raw.get("city"), raw.get("state")
+    if not city:
+        city, state = parse_city_state(text)
+    dist, approx = distance_for(city, state)
+    florida = state == "FL"
+    if dist is not None and dist > RADIUS_MILES and not florida \
+            and category != "prius-high-trim":
+        return None  # outside 600-mi focus (high-trim search is nationwide)
+
+    mileage = raw.get("mileage") or extract_mileage(text)
+
+    # Transparent profit score 0-100: cheaper vs guidance + newer + lower
+    # miles score higher; title risk and distance pull it down.
+    score = None
+    offer = None
+    if real_price:
+        cap = 8000 if (is_prius and year and year >= 2016) else \
+            3000 if is_prius else 7000
+        score = 55
+        score += max(-25, min(30, round((cap - real_price) / max(cap, 1) * 40)))
+        if year:
+            score += max(-10, min(12, (year - 2012)))
+        if mileage:
+            score += 8 if mileage < 150000 else -8 if mileage > 280000 else 0
+        ts = title_status(text)
+        if "No title" in ts:
+            score -= 12
+        elif "Salvage" in ts:
+            score -= 6
+        if dist and dist > 450:
+            score -= 6
+        score = max(1, min(99, score))
+        offer = max(300, int(round(real_price * 0.82 / 50.0)) * 50)
+
+    catch_bits = []
+    ts = title_status(text)
+    if ts != "Title not stated":
+        catch_bits.append(ts)
+    else:
+        catch_bits.append("Title not stated — ask before traveling")
+    if "unconfirmed-drivetrain" in flags:
+        catch_bits.append("V6/4x4 not proven")
+    if above:
+        catch_bits.append("Above his price guidance")
+    if real_price is None:
+        catch_bits.append("Real price unknown")
+    if florida and dist and dist > RADIUS_MILES:
+        catch_bits.append("Florida, past 600-mi circle")
+
+    return {
+        "id": hashlib.sha1(raw["url"].encode()).hexdigest()[:16],
+        "category": category,
+        "title": title,
+        "year": year,
+        "price": real_price,
+        "priceLabel": price_label,
+        "mileage": mileage,
+        "city": city,
+        "state": state,
+        "distanceMiles": dist,
+        "distanceApprox": approx if dist is not None else None,
+        "florida": florida,
+        "titleStatus": ts,
+        "damage": damage_note(text),
+        "source": raw.get("source"),
+        "sellerType": raw.get("sellerType") or "Not stated",
+        "sellerRating": raw.get("sellerRating"),
+        "listedAt": raw.get("listedAt"),
+        "url": raw["url"],
+        "imageUrl": raw.get("imageUrl"),
+        "catch": "; ".join(catch_bits),
+        "profitScore": score,
+        "suggestedOffer": offer,
+        "aboveGuidance": above,
+        "drivetrain": drivetrain,
+        "flags": flags,
+    }
+
+
+# ---------------------------------------------------------------- sources
+class SourceResult:
+    def __init__(self, name):
+        self.name = name
+        self.raw = []
+        self.errors = []
+        self.queries_run = 0
+        self.pages_ok = 0
+
+    def coverage(self, kept):
+        if self.pages_ok == 0 and self.errors:
+            status = "blocked"
+        elif self.pages_ok > 0:
+            status = "checked"
+        else:
+            status = "not-checked"
+        note = "; ".join(sorted(set(self.errors))[:3])
+        return {
+            "source": self.name,
+            "status": status,
+            "listingsKept": kept,
+            "rawFound": len(self.raw),
+            "queriesRun": self.queries_run,
+            "pagesLoaded": self.pages_ok,
+            "note": note or ("Loaded OK" if self.pages_ok else "Not run"),
+            "checkedAt": now_iso(),
+        }
+
+
+def note_error(res, exc):
+    if isinstance(exc, urllib.error.HTTPError):
+        res.errors.append(f"HTTP {exc.code} (site blocks automated reads)")
+    else:
+        res.errors.append(f"{type(exc).__name__}: {str(exc)[:90]}")
+
+
+def search_craigslist():
+    """Craigslist RSS feeds (owner + all cars), city by city."""
+    res = SourceResult("Craigslist")
+    # Fewer, broader queries per city to stay polite.
+    city_queries = ["prius salvage", "prius needs work", "4runner 4x4",
+                    "lx 570 salvage", "prius prime"]
+    for city in CRAIGSLIST_CITIES:
+        for q in city_queries:
+            url = (f"https://{city}.craigslist.org/search/cta?"
+                   + urllib.parse.urlencode({"query": q, "format": "rss"}))
+            res.queries_run += 1
+            try:
+                status, text = fetch(url, accept="application/rss+xml,*/*")
+                if status != 200 or "<item" not in text:
+                    res.errors.append(f"HTTP {status} / empty feed")
+                    continue
+                res.pages_ok += 1
+                res.raw.extend(parse_rss(text, "Craigslist", city))
+            except Exception as exc:  # noqa: BLE001
+                note_error(res, exc)
+                if isinstance(exc, urllib.error.HTTPError) and exc.code in (403, 429):
+                    # Blocked for this IP; hammering more cities won't help.
+                    res.errors.append("Stopped early: Craigslist is blocking this network")
+                    return res
+            time.sleep(0.4)
+    return res
+
+
+def parse_rss(text, source, city_hint=None):
+    out = []
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError:
+        return out
+    ns = {"enc": "http://purl.oclc.org/ooxml/"}
+    for item in root.iter("item"):
+        def grab(tag):
+            el = item.find(tag)
+            return clean(el.text) if el is not None and el.text else ""
+        title = grab("title")
+        link = grab("link")
+        desc = grab("description")
+        date = grab("{http://purl.org/dc/elements/1.1/}date") or grab("pubDate")
+        image = None
+        for el in item.iter():
+            if el.tag.endswith("enclosure") and el.get("resource"):
+                image = el.get("resource")
+                break
+            if el.tag.endswith("content") and el.get("url"):
+                image = el.get("url")
+                break
+        price = None
+        m = re.search(r"\$\s*([\d,]+)", title)
+        if m:
+            price = int(m.group(1).replace(",", ""))
+        city, state = parse_city_state(desc) or (None, None)
+        out.append({
+            "title": re.sub(r"\s*-\s*\$[\d,]+\s*$", "", title),
+            "description": desc, "price": price, "url": link,
+            "imageUrl": image, "source": source, "city": city,
+            "state": state, "listedAt": date or None,
+            "sellerType": "Craigslist (owner/dealer not separated in feed)",
+            "_cityHint": city_hint,
+        })
+    return out
+
+
+def search_offerup():
+    """OfferUp public search pages (embedded JSON). Location is IP-based,
+    so results are distance-filtered later by city/state."""
+    res = SourceResult("OfferUp")
+    for _hint, q in QUERIES:
+        url = "https://offerup.com/search?" + urllib.parse.urlencode(
+            {"q": q, "radius": "500"})
+        res.queries_run += 1
+        try:
+            status, text = fetch(url)
+            if status != 200:
+                res.errors.append(f"HTTP {status}")
+                continue
+            m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>',
+                          text, re.S)
+            if not m:
+                res.errors.append("Page loaded but no listing data embedded")
+                continue
+            data = json.loads(html.unescape(m.group(1)))
+            tiles = (data.get("props", {}).get("pageProps", {})
+                     .get("searchFeedResponse", {}).get("looseTiles", []))
+            res.pages_ok += 1
+            for tile in tiles:
+                listing = tile.get("listing")
+                if not listing:
+                    continue
+                city, state = parse_city_state(listing.get("locationName") or "")
+                res.raw.append({
+                    "title": listing.get("title") or "",
+                    "description": listing.get("conditionText") or "",
+                    "price": money(listing.get("price")),
+                    "url": f"https://offerup.com/item/detail/{listing.get('listingId')}",
+                    "imageUrl": (listing.get("image") or {}).get("url"),
+                    "source": "OfferUp", "city": city, "state": state,
+                    "mileage": listing.get("vehicleMiles"),
+                    "listedAt": None,
+                    "sellerType": "OfferUp seller (type not shown in feed)",
+                })
+        except Exception as exc:  # noqa: BLE001
+            note_error(res, exc)
+        time.sleep(0.5)
+    if res.pages_ok:
+        res.errors.append("Location is IP-based; results distance-filtered by city/state")
+    return res
+
+
+def generic_page_search(name, url_template, link_pattern):
+    """
+    For eBay Motors / Copart / IAA / Cars.com / Autotrader / CarGurus:
+    load the public search page, and only keep listing links that are
+    really in the returned HTML. Bot walls and JS-only shells yield
+    zero listings and an honest 'blocked' coverage entry. No captcha
+    solving, no login, no cookies.
+    """
+    res = SourceResult(name)
+    blocked_streak = 0
+    for _hint, q in QUERIES:
+        url = url_template.format(q=urllib.parse.quote_plus(q))
+        res.queries_run += 1
+        try:
+            status, text = fetch(url)
+            low = text.lower()
+            if status != 200:
+                res.errors.append(f"HTTP {status} (site blocks automated reads)")
+                blocked_streak += 1
+                if blocked_streak >= 2 and res.pages_ok == 0:
+                    res.errors.append("Stopped early: source is blocking this network")
+                    break
+                continue
+            if any(w in low for w in ("captcha", "incapsula", "akamai-block",
+                                      "page unavailable", "access denied",
+                                      "verify you are human", "are you a robot")):
+                res.errors.append("Bot wall / captcha page returned")
+                blocked_streak += 1
+                if blocked_streak >= 2 and res.pages_ok == 0:
+                    res.errors.append("Stopped early: source is blocking this network")
+                    break
+                continue
+            blocked_streak = 0
+            links = re.findall(link_pattern, text)
+            if not links:
+                res.errors.append("Page loaded but listings need JavaScript/login (none in HTML)")
+                continue
+            res.pages_ok += 1
+            for href, label in links[:40]:
+                full = urllib.parse.urljoin(url, html.unescape(href))
+                label = clean(label)
+                if len(label) < 8:
+                    continue
+                price = None
+                m = re.search(r"\$\s*([\d,]{3,})", label)
+                if m:
+                    price = int(m.group(1).replace(",", ""))
+                res.raw.append({
+                    "title": label, "description": "", "price": price,
+                    "url": full, "imageUrl": None, "source": name,
+                    "city": None, "state": None, "listedAt": None,
+                    "sellerType": f"{name} seller (not verified private)",
+                })
+        except Exception as exc:  # noqa: BLE001
+            note_error(res, exc)
+            blocked_streak += 1
+            if blocked_streak >= 2 and res.pages_ok == 0:
+                res.errors.append("Stopped early: source is blocking this network")
+                break
+        time.sleep(0.5)
+    return res
+
+
+def facebook_links():
+    base = "https://www.facebook.com/marketplace/search/?"
+    def link(query, max_price=None):
+        params = {"query": query, "latitude": BASE_LAT, "longitude": BASE_LON,
+                  "radius": 600, "sortBy": "creation_time_descend"}
+        if max_price:
+            params["maxPrice"] = max_price
+        return base + urllib.parse.urlencode(params)
+    return [
+        {"category": "prius-2010-2016", "label": "Facebook: Prius salvage / problem (2010-2016)",
+         "url": link("toyota prius salvage", 3000)},
+        {"category": "prius-2010-2016", "label": "Facebook: Prius v / Prius c problem cars",
+         "url": link("prius v salvage", 3000)},
+        {"category": "prius-2017-2026", "label": "Facebook: Prius 2017+ salvage / problem",
+         "url": link("toyota prius salvage 2019", 8000)},
+        {"category": "prius-high-trim", "label": "Facebook: Prius Prime Advanced / Limited",
+         "url": link("prius prime advanced")},
+        {"category": "prius-high-trim", "label": "Facebook: Prius Four Touring / XLE / Limited",
+         "url": link("prius four touring")},
+        {"category": "4runner", "label": "Facebook: 4Runner 4x4 (2006+)",
+         "url": link("toyota 4runner 4x4")},
+        {"category": "lx570", "label": "Facebook: Lexus LX 570 accident / salvage",
+         "url": link("lexus lx 570 salvage")},
+    ]
+
+
+# ---------------------------------------------------------------- main
+def main():
+    started = now_iso()
+    results = []
+
+    results.append(search_craigslist())
+    results.append(search_offerup())
+    results.append(generic_page_search(
+        "eBay Motors",
+        "https://www.ebay.com/sch/Cars-Trucks/6001/i.html?_nkw={q}&_sop=10",
+        r'href="(https://www\.ebay\.com/itm/[^"]+)"[^>]*>(.*?)</a>'))
+    results.append(generic_page_search(
+        "Copart",
+        "https://www.copart.com/lotSearchResults/?free=true&query={q}",
+        r'href="(/lot/[^"]+)"[^>]*>(.*?)</a>'))
+    results.append(generic_page_search(
+        "IAA",
+        "https://www.iaai.com/Search?Keyword={q}",
+        r'href="(/VehicleDetail/[^"]+|/vehicledetail/[^"]+)"[^>]*>(.*?)</a>'))
+    results.append(generic_page_search(
+        "Cars.com",
+        "https://www.cars.com/shopping/results/?stock_type=used&zip=30349"
+        "&maximum_distance=500&keyword={q}",
+        r'href="(/vehicledetail/[^"]+)"[^>]*>(.*?)</a>'))
+    results.append(generic_page_search(
+        "Autotrader",
+        "https://www.autotrader.com/cars-for-sale/all-cars/atlanta-ga"
+        "?zip=30349&searchRadius=500&keywordPhrases={q}",
+        r'href="(/cars-for-sale/vehicledetails/[^"]+)"[^>]*>(.*?)</a>'))
+    results.append(generic_page_search(
+        "CarGurus",
+        "https://www.cargurus.com/Cars/inventorylisting/"
+        "viewDetailsFilterViewInventoryListing.action?zip=30349&distance=500",
+        r'href="(/Cars/inventorylisting/[^"]+)"[^>]*>(.*?)</a>'))
+
+    listings = []
+    seen = set()
+    kept_by_source = {}
+    for res in results:
+        kept = 0
+        for raw in res.raw:
+            item = classify(raw)
+            if not item:
+                continue
+            key = (item["url"].split("?")[0], item["title"].lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            listings.append(item)
+            kept += 1
+        kept_by_source[res.name] = kept
+
+    listings.sort(key=lambda x: (-(x["profitScore"] or 0),
+                                 x["price"] if x["price"] is not None else 10**9))
+
+    high_trim = [x for x in listings
+                 if x["category"] == "prius-high-trim" and x["price"]]
+    top3 = [{"id": x["id"], "title": x["title"], "price": x["price"],
+             "suggestedOffer": x["suggestedOffer"],
+             "profitScore": x["profitScore"], "url": x["url"]}
+            for x in high_trim[:3]]
+
+    coverage = [res.coverage(kept_by_source.get(res.name, 0)) for res in results]
+    coverage.append({
+        "source": "Facebook Marketplace",
+        "status": "manual",
+        "listingsKept": 0, "rawFound": 0, "queriesRun": 0, "pagesLoaded": 0,
+        "note": ("Needs Pashtunzai's logged-in session, so it is never "
+                 "scraped here. Use the one-tap Facebook search links."),
+        "checkedAt": now_iso(),
+    })
+
+    payload = {
+        "generatedAt": now_iso(),
+        "startedAt": started,
+        "base": "South Fulton, GA 30349",
+        "radiusMiles": RADIUS_MILES,
+        "note": ("Only real listings returned by the sources below. "
+                 "No seller is messaged and nothing is bid on, ever."),
+        "listings": listings,
+        "top3HighTrim": top3,
+        "coverage": coverage,
+        "facebookLinks": facebook_links(),
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+    print(f"Wrote {OUT} with {len(listings)} listings")
+    for c in coverage:
+        print(f"  {c['source']:<22} {c['status']:<10} kept={c['listingsKept']} "
+              f"raw={c['rawFound']} pages={c['pagesLoaded']}/{c['queriesRun']} "
+              f"— {c['note']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
