@@ -335,7 +335,7 @@
        Price sits UNDER the title, never beside it: with thumb + price
        on the same line the text column shrank to ~90px and titles
        wrapped word-by-word, price crowding the No-photo box. */
-    section.box.latest{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(262px,100%),1fr));
+    section.box.latest{align-items:start; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(262px,100%),1fr));
       gap:8px; padding:10px 12px; margin:0 0 10px}
     .latest h2{grid-column:1/-1; font-size:16px; margin:0}
     .latest .sub2{grid-column:1/-1; font-size:12px; margin:-4px 0 0}
@@ -1221,7 +1221,7 @@ function displayPrice(x){
   const label = String(x.priceLabel || "").trim();
   if (x.price != null && !label.includes("$"))
     return fmt$(x.price) + (label ? " · " + label : "");
-  if (label.length > 28 && x.price != null) return fmt$(x.price);
+  if (label.length > 28) return x.price != null ? fmt$(x.price) : label.split(/[;·]/)[0].trim().slice(0,28);
   return label || (x.price != null ? fmt$(x.price) : "Price not stated — ask seller");
 }
 /* Normalized US phone or null; never double the country code. */
