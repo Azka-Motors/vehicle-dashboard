@@ -107,11 +107,30 @@ def lot_number(item, url):
     return m.group(1) if m else None
 
 
+def official_auction_url(src, lot, url):
+    """Actual bidding-site lot page for Copart/IAA when the lot/stock
+    number is known. Copart: copart.com/lot/<lot>. IAA (verified
+    format): iaai.com/VehicleDetail/<stock>~US. Mirror pages
+    (salvageautosauction, autobidmaster, usaauto.lt, ...) are kept
+    only as a secondary link, never the primary."""
+    if not lot or not str(lot).isdigit():
+        return None
+    s = str(src or "").lower()
+    u = str(url or "").lower()
+    if s.startswith("copart") or "copart-" in u or "copart.com" in u:
+        return f"https://www.copart.com/lot/{lot}"
+    if s.startswith("iaa") or "iaai-" in u or "iaai.com" in u:
+        return f"https://www.iaai.com/VehicleDetail/{lot}~US"
+    return None
+
+
 def convert(item):
     url = item.get("url") or ""
     src = source_name(item)
     slug = re.sub(r"[^a-z0-9]+", "-", src.lower()).strip("-") or "muse"
     lot = lot_number(item, url)
+    official = official_auction_url(src, lot, url)
+    mirror = url if official and url and url != official else None
     lid = f"{slug}-" + (lot if lot else hashlib.sha1(url.encode()).hexdigest()[:16])
     is_auction = src.lower().startswith(tuple(a.lower() for a in AUCTION_SOURCES)) or bool(item.get("isAuction"))
     image = public_image(item)  # photoUrl first; internal blob paths dropped
@@ -158,7 +177,11 @@ def convert(item):
         "listedAt": (item.get("firstSeenAt") or item.get("lastSeenAt")
                      or (None if is_auction else item.get("listingDate"))
                      or item.get("listingDate")),
-        "url": url,
+        # Primary link opens the actual bidding site (Copart/IAA)
+        # when the lot is known; mirror kept as secondary details.
+        "url": official or url,
+        "officialUrl": official,
+        "mirrorUrl": mirror,
         "imageUrl": image,
         "catch": item.get("catchText") or item.get("profitNote") or "Verify title, price and availability with seller",
         "profitScore": item.get("profitScore"),
@@ -193,9 +216,9 @@ def main(argv):
             continue
         if str(item.get("status") or "").lower() in ("sold", "removed", "deleted"):
             continue
-        if not str(item.get("url") or "").startswith(("http://", "https://")):
-            continue  # no usable ad link: never show a dead card
         row = convert(item)
+        if not str(row.get("url") or "").startswith(("http://", "https://")):
+            continue  # no usable ad link: never show a dead card
         key = row["url"] or row["id"]
         if not key or key in seen or row["id"] in seen:
             continue
