@@ -1178,6 +1178,7 @@ const store = {
 const SORTS = [
   {key:"newest", label:"🆕 Newest first"},
   {key:"distance", label:"📍 Distance · nearest first"},
+  {key:"nearNew", label:"📍🆕 Nearest + newest together"},
   {key:"priceAsc", label:"💲 Price · lowest first"},
   {key:"priceDesc", label:"💲 Price · highest first"},
   {key:"profit", label:"★ Best profit"},
@@ -1609,6 +1610,15 @@ function visibleListings(opts){
                       || asc(num(a.distanceMiles), num(b.distanceMiles)),
     distance: (a,b) => asc(num(a.distanceMiles), num(b.distanceMiles))
                       || asc(num(a.price), num(b.price)),
+    nearNew: (a,b) => {
+      const score = x => {
+        const d = num(x.distanceMiles), t = listedTime(x);
+        if (d == null && t == null) return null;
+        const ageH = t == null ? 72 : Math.max(0, (Date.now() - t) / 3600000);
+        return (d == null ? 1 : d / 600) + Math.min(ageH, 168) / 72;
+      };
+      return asc(score(a), score(b)) || asc(num(a.distanceMiles), num(b.distanceMiles));
+    },
     newest: (a,b) =>
       desc(listedTime(a), listedTime(b))
       || desc(hadHistory && HISTORY[a.id] ? HISTORY[a.id].first : null,
