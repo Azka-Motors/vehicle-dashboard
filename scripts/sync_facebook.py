@@ -91,6 +91,189 @@ def public_image(item):
 
 AUCTION_SOURCES = ("Copart", "IAA", "SCA", "AutoBidMaster", "A Better Bid", "RideSafely")
 
+# Pashtunzai does not buy from dealers and does not want finance cars.
+# Non-auction listings must look like private sellers; auctions are the
+# only exception. Dealer-heavy marketplaces need explicit private/owner
+# evidence, because an unlabelled Cars.com/Autotrader/CarGurus/TrueCar
+# listing is normally dealer inventory.
+AUCTION_SOURCE_WORDS = ("copart", "iaa", "iaai", "sca", "autobidmaster",
+                        "a better bid", "ridesafely", "salvageautosauction")
+DEALER_MARKETPLACES = ("truecar", "cars.com", "autotrader", "cargurus")
+REPEAT_SELLER_LIMIT = 3  # 3+ distinct non-auction cars = dealer-like
+
+_FINANCE_PATTERNS = [
+    r"\bdown\s*payment\b", r"\bdownpayment\b", r"\benganche\b",
+    r"\binicial\b", r"\bno money down\b", r"\bzero down\b",
+    r"\$\s*[\d,]+\s*(?:down|de enganche|de inicial)\b",
+    r"\bmoney down\b", r"\bfinancing\b", r"\bfinanciamiento\b",
+    r"\bwe finance\b", r"\bin[- ]house financ\w*\b",
+    r"\bfinance (?:available|options?|programs?)\b",
+    r"\bbuy here[, ]+pay here\b", r"\bbhph\b",
+    r"\bmonthly payments?\b", r"\bpayments? as low as\b",
+    r"\beasy payments?\b", r"\btake over payments?\b",
+    r"\$\s*[\d,]+\s*(?:/|per\s+)(?:mo|month|monthly|week|weekly|biweekly)\b",
+    r"\b(?:weekly|biweekly) payments?\b",
+    r"\bno credit(?: check)?\b", r"\bbad credit\b",
+    r"\bcredit (?:approval|approved|problems?|issues?)\b",
+    r"\bguaranteed approval\b", r"\beveryone (?:is )?approved\b",
+    r"\ball credit (?:accepted|welcome)\b", r"\b\d+(?:\.\d+)?\s*%\s*apr\b",
+    r"\blow apr\b", r"\blease (?:special|deal|available|options?)\b",
+    r"\brental car\b", r"\bformer rental\b",
+]
+_DEALER_PATTERNS = [
+    r"\bdealership\b", r"\bdealer\b", r"\bauto sales\b",
+    r"\bcar sales\b", r"\bcar lot\b", r"\bused car lot\b",
+    r"\bauto group\b", r"\bautomotive group\b", r"\bmotors (?:llc|inc)\b",
+    r"\bauto (?:llc|inc)\b", r"\bsales (?:llc|inc)\b",
+    r"\bstock\s*#", r"\bstk\s*#", r"\binventory\s*#",
+    r"\bdealer fees?\b", r"\bdoc fees?\b", r"\bdocumentation fees?\b",
+    r"\bdealer prep\b", r"\bpreparation fees?\b",
+    r"\blicensed dealer\b", r"\bfor sale by dealer\b", r"\bfsbd\b",
+    r"\bcertified pre[- ]owned\b", r"\bcpo\b",
+    r"\bour (?:lot|showroom|inventory|sales team)\b",
+    r"\bvisit (?:our|the) (?:lot|showroom|dealership)\b",
+    r"\btrade[- ]ins? (?:welcome|accepted)\b", r"\bwe (?:take|accept) trades?\b",
+    r"\bsales (?:team|department|manager)\b",
+]
+_PRIVATE_PATTERNS = [
+    r"\bprivate seller\b", r"\bprivate party\b", r"\bfor sale by owner\b",
+    r"\bfsbo\b", r"\bowner seller\b", r"\bselling my\b",
+    r"\bnot a dealer\b", r"\bno dealers?\b",
+]
+_NEGATED_DEALER_FINANCE = [
+    r"\b(?:no|not|never|without)\s+(?:a\s+)?(?:dealer|dealership)\b",
+    r"\bno\s+(?:dealer|doc|documentation|prep|preparation)\s+fees?\b",
+    r"\b(?:no|not|never|without)\s+(?:financing|finance|down payment|monthly payments?)\b",
+    r"\bcash only[,. ]+no financing\b",
+]
+_BENIGN_DEALER_MENTIONS = [
+    r"\bdealer[- ](?:maintained|serviced|installed)\b",
+    r"\bdealer (?:service|services|records?|history|parts?|maintenance)\b",
+    r"\b(?:bought|purchased) (?:it |the car )?from (?:a |the )?dealer\b",
+    r"\bprevious owner bought it from (?:a |the )?dealer\b",
+]
+
+
+def _seller_text(item):
+    keys = ("title", "description", "desc", "sellerType", "seller_type",
+            "sellerName", "seller", "dealerName", "businessName",
+            "priceLabel", "catch", "catchText", "damage", "profitNote",
+            "source", "sourceName")
+    parts = []
+    for key in keys:
+        value = item.get(key)
+        if isinstance(value, dict):
+            value = value.get("name") or value.get("type") or ""
+        if value:
+            parts.append(str(value))
+    flags = item.get("flags")
+    if isinstance(flags, list):
+        parts.extend(str(f) for f in flags)
+    return re.sub(r"\s+", " ", " ".join(parts)).strip().lower()
+
+
+def _is_auction_item(item):
+    if item.get("isAuction") is True or item.get("auction") is True:
+        return True
+    if str(item.get("saleType") or "").lower() == "auction":
+        return True
+    source = str(item.get("sourceName") or item.get("source") or "").lower()
+    url = str(item.get("url") or "").lower()
+    return any(w in source or w in url for w in AUCTION_SOURCE_WORDS)
+
+
+def dealer_finance_reason(item):
+    """Reason a non-auction listing is dealer/finance, or None to keep.
+
+    Explicit negations are honoured: a private seller saying "not a
+    dealer, no dealer fees, cash only no financing" is kept. A dealer
+    service-history mention is not treated as a dealer sale.
+    """
+    if _is_auction_item(item):
+        return None
+    source = str(item.get("sourceName") or item.get("source") or "").lower()
+    seller_type = str(item.get("sellerType") or item.get("seller_type") or "").lower()
+    text = _seller_text(item)
+    for pattern in _NEGATED_DEALER_FINANCE + _BENIGN_DEALER_MENTIONS:
+        text = re.sub(pattern, " ", text)
+    if any(re.search(p, text) for p in _FINANCE_PATTERNS):
+        return "finance/down-payment/monthly-payment listing"
+    if re.search(r"\b(?:dealer|dealership)\b", seller_type):
+        return "dealer seller"
+    if any(re.search(p, text) for p in _DEALER_PATTERNS):
+        return "dealer listing"
+    seller_name = str(item.get("sellerName") or item.get("dealerName")
+                      or item.get("businessName") or "").lower()
+    if re.search(r"\b(?:auto sales|car sales|motors|automotive|auto group|"
+                 r"dealership|dealer)\b.*\b(?:llc|inc|corp|company|co)\b",
+                 seller_name):
+        return "dealer business seller"
+    seller_type_clean = re.sub(
+        r"\bnot (?:verified )?private\b|\bunverified private\b", "", seller_type)
+    explicit_private = (
+        any(word in seller_type_clean for word in ("private", "owner", "fsbo"))
+        or any(re.search(p, text) for p in _PRIVATE_PATTERNS))
+    if any(name in source for name in DEALER_MARKETPLACES) \
+            and not explicit_private:
+        return "dealer-marketplace listing without private-seller proof"
+    return None
+
+
+def _seller_identity_keys(item):
+    keys = []
+    for key in ("sellerId", "seller_id", "sellerProfileUrl", "profileUrl"):
+        value = str(item.get(key) or "").strip().lower()
+        if value:
+            keys.append(f"{key}:{value}")
+    name = str(item.get("sellerName") or item.get("dealerName")
+               or item.get("businessName") or "").strip().lower()
+    name = re.sub(r"[^a-z0-9]+", " ", name).strip()
+    if name and name not in ("private", "private seller", "owner",
+                             "not stated", "offerup seller"):
+        keys.append("name:" + name)
+    phone = valid_phone(item.get("phone"))
+    if phone:
+        keys.append("phone:" + re.sub(r"\D", "", phone))
+    return keys
+
+
+def _vehicle_fingerprint(item):
+    title = re.sub(r"[^a-z0-9]+", " ",
+                   str(item.get("title") or "").lower()).strip()
+    return "|".join([title, str(item.get("price") or ""),
+                     str(item.get("city") or "").lower(),
+                     str(item.get("state") or "").lower()])
+
+
+def filter_dealer_finance(listings):
+    """Drop dealer/finance cars and dealer-like repeat sellers.
+
+    A repeat seller is the same seller id/profile/name/phone attached
+    to 3+ distinct non-auction cars. Auction lots are exempt.
+    Returns (kept, excluded_count).
+    """
+    kept, excluded = [], 0
+    for item in listings:
+        if dealer_finance_reason(item):
+            excluded += 1
+        else:
+            kept.append(item)
+    by_identity = {}
+    for idx, item in enumerate(kept):
+        if _is_auction_item(item):
+            continue
+        for key in _seller_identity_keys(item):
+            by_identity.setdefault(key, {})[_vehicle_fingerprint(item)] = idx
+    repeat_indexes = set()
+    for vehicles in by_identity.values():
+        if len(vehicles) >= REPEAT_SELLER_LIMIT:
+            repeat_indexes.update(vehicles.values())
+    if repeat_indexes:
+        excluded += len(repeat_indexes)
+        kept = [item for idx, item in enumerate(kept)
+                if idx not in repeat_indexes]
+    return kept, excluded
+
 
 def source_name(item):
     return str(item.get("source") or "Muse dashboard").strip()
@@ -170,6 +353,10 @@ def convert(item):
         "isAuction": is_auction,
         "saleType": "auction" if is_auction else "nonauction",
         "sellerType": item.get("sellerType") or "Not stated",
+        "sellerName": item.get("sellerName") or item.get("dealerName")
+                      or item.get("businessName"),
+        "sellerId": item.get("sellerId") or item.get("seller_id"),
+        "sellerProfileUrl": item.get("sellerProfileUrl") or item.get("profileUrl"),
         "phone": valid_phone(item.get("phone")),
         "sellerRating": item.get("sellerRating"),
         # Auction listingDate is often the future SALE date, not when the
@@ -210,15 +397,27 @@ def main(argv):
     out = Path(argv[2]) if len(argv) > 2 else Path(__file__).resolve().parent.parent / "data" / "facebook.json"
     text = sys.stdin.read() if src == "-" else Path(src).read_text()
     items = extract_listings(json.loads(text))
-    listings, seen = [], set()
+    candidates, excluded_dealer_finance = [], 0
     for item in items:
         if not isinstance(item, dict) or item.get("hidden"):
             continue
         if str(item.get("status") or "").lower() in ("sold", "removed", "deleted"):
             continue
+        # Check the original Muse row too: it may carry description /
+        # seller fields that the converted card does not keep.
+        if dealer_finance_reason(item):
+            excluded_dealer_finance += 1
+            continue
         row = convert(item)
         if not str(row.get("url") or "").startswith(("http://", "https://")):
             continue  # no usable ad link: never show a dead card
+        candidates.append(row)
+    # Dealer/finance again on converted rows + dealer-like repeat
+    # sellers (same id/profile/name/phone on 3+ distinct cars).
+    candidates, excluded_repeat = filter_dealer_finance(candidates)
+    excluded_dealer_finance += excluded_repeat
+    listings, seen = [], set()
+    for row in candidates:
         key = row["url"] or row["id"]
         if not key or key in seen or row["id"] in seen:
             continue
@@ -233,18 +432,19 @@ def main(argv):
         rows = by_source[src]
         phones = sum(1 for x in rows if x["phone"])
         if src.startswith("Facebook"):
-            note = f"Synced from Muse · {phones} car(s) with a seller phone number from the ad."
+            note = f"Private sellers synced from Muse · {phones} car(s) with a seller phone number from the ad. Dealer/finance ads excluded."
         elif src.lower().startswith(tuple(a.lower() for a in AUCTION_SOURCES)):
             note = "Auction lots synced from Muse. Seeing is public; bidding is your decision only — fees and tow are extra."
         else:
-            note = f"Synced from Muse · {phones} car(s) with a seller phone number."
+            note = f"Private sellers synced from Muse · {phones} car(s) with a seller phone number. Dealer/finance ads excluded."
         coverage.append({"source": src, "status": "checked", "synced": True,
                          "listingsKept": len(rows), "rawFound": len(rows),
                          "note": note})
     payload = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "source": "All Muse Vehicle Dashboard sources synced (Facebook, Copart, IAA, etc.)",
-        "note": "Cars synced from Muse from every source it checks, with seller phone numbers when posted in the ad. Confirm price, title and availability. No seller is messaged and nothing is bid on.",
+        "excludedDealerFinance": excluded_dealer_finance,
+        "note": "Private sellers and auctions only — dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Confirm price, title and availability. No seller is messaged and nothing is bid on.",
         "listings": listings,
         "coverage": coverage,
     }
@@ -252,7 +452,8 @@ def main(argv):
     out.write_text(json.dumps(payload, indent=2) + "\n")
     with_photo = sum(1 for x in listings if x["imageUrl"])
     counts = ", ".join(f"{k} {len(v)}" for k, v in sorted(by_source.items(), key=lambda kv: -len(kv[1])))
-    print(f"Wrote {out}: {len(listings)} car(s) [{counts}], {with_phone} with phone, {with_photo} with photo.")
+    print(f"Wrote {out}: {len(listings)} car(s) [{counts}], {with_phone} with phone, "
+          f"{with_photo} with photo, {excluded_dealer_finance} dealer/finance excluded.")
 
 
 if __name__ == "__main__":

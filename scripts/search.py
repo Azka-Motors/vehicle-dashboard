@@ -149,6 +149,189 @@ BAIT_WORDS = [
 DEALER_WORDS = ["dealer", "dealership", "auto sales", "motors llc", "car lot",
                 "we finance", "stock#", "stock #", "vin available at"]
 
+# Pashtunzai does not buy from dealers and does not want finance cars.
+# Non-auction listings must look like private sellers; auctions are the
+# only exception. Dealer-heavy marketplaces need explicit private/owner
+# evidence, because an unlabelled Cars.com/Autotrader/CarGurus/TrueCar
+# listing is normally dealer inventory.
+AUCTION_SOURCE_WORDS = ("copart", "iaa", "iaai", "sca", "autobidmaster",
+                        "a better bid", "ridesafely", "salvageautosauction")
+DEALER_MARKETPLACES = ("truecar", "cars.com", "autotrader", "cargurus")
+REPEAT_SELLER_LIMIT = 3  # 3+ distinct non-auction cars = dealer-like
+
+_FINANCE_PATTERNS = [
+    r"\bdown\s*payment\b", r"\bdownpayment\b", r"\benganche\b",
+    r"\binicial\b", r"\bno money down\b", r"\bzero down\b",
+    r"\$\s*[\d,]+\s*(?:down|de enganche|de inicial)\b",
+    r"\bmoney down\b", r"\bfinancing\b", r"\bfinanciamiento\b",
+    r"\bwe finance\b", r"\bin[- ]house financ\w*\b",
+    r"\bfinance (?:available|options?|programs?)\b",
+    r"\bbuy here[, ]+pay here\b", r"\bbhph\b",
+    r"\bmonthly payments?\b", r"\bpayments? as low as\b",
+    r"\beasy payments?\b", r"\btake over payments?\b",
+    r"\$\s*[\d,]+\s*(?:/|per\s+)(?:mo|month|monthly|week|weekly|biweekly)\b",
+    r"\b(?:weekly|biweekly) payments?\b",
+    r"\bno credit(?: check)?\b", r"\bbad credit\b",
+    r"\bcredit (?:approval|approved|problems?|issues?)\b",
+    r"\bguaranteed approval\b", r"\beveryone (?:is )?approved\b",
+    r"\ball credit (?:accepted|welcome)\b", r"\b\d+(?:\.\d+)?\s*%\s*apr\b",
+    r"\blow apr\b", r"\blease (?:special|deal|available|options?)\b",
+    r"\brental car\b", r"\bformer rental\b",
+]
+_DEALER_PATTERNS = [
+    r"\bdealership\b", r"\bdealer\b", r"\bauto sales\b",
+    r"\bcar sales\b", r"\bcar lot\b", r"\bused car lot\b",
+    r"\bauto group\b", r"\bautomotive group\b", r"\bmotors (?:llc|inc)\b",
+    r"\bauto (?:llc|inc)\b", r"\bsales (?:llc|inc)\b",
+    r"\bstock\s*#", r"\bstk\s*#", r"\binventory\s*#",
+    r"\bdealer fees?\b", r"\bdoc fees?\b", r"\bdocumentation fees?\b",
+    r"\bdealer prep\b", r"\bpreparation fees?\b",
+    r"\blicensed dealer\b", r"\bfor sale by dealer\b", r"\bfsbd\b",
+    r"\bcertified pre[- ]owned\b", r"\bcpo\b",
+    r"\bour (?:lot|showroom|inventory|sales team)\b",
+    r"\bvisit (?:our|the) (?:lot|showroom|dealership)\b",
+    r"\btrade[- ]ins? (?:welcome|accepted)\b", r"\bwe (?:take|accept) trades?\b",
+    r"\bsales (?:team|department|manager)\b",
+]
+_PRIVATE_PATTERNS = [
+    r"\bprivate seller\b", r"\bprivate party\b", r"\bfor sale by owner\b",
+    r"\bfsbo\b", r"\bowner seller\b", r"\bselling my\b",
+    r"\bnot a dealer\b", r"\bno dealers?\b",
+]
+_NEGATED_DEALER_FINANCE = [
+    r"\b(?:no|not|never|without)\s+(?:a\s+)?(?:dealer|dealership)\b",
+    r"\bno\s+(?:dealer|doc|documentation|prep|preparation)\s+fees?\b",
+    r"\b(?:no|not|never|without)\s+(?:financing|finance|down payment|monthly payments?)\b",
+    r"\bcash only[,. ]+no financing\b",
+]
+_BENIGN_DEALER_MENTIONS = [
+    r"\bdealer[- ](?:maintained|serviced|installed)\b",
+    r"\bdealer (?:service|services|records?|history|parts?|maintenance)\b",
+    r"\b(?:bought|purchased) (?:it |the car )?from (?:a |the )?dealer\b",
+    r"\bprevious owner bought it from (?:a |the )?dealer\b",
+]
+
+
+def _seller_text(item):
+    keys = ("title", "description", "desc", "sellerType", "seller_type",
+            "sellerName", "seller", "dealerName", "businessName",
+            "priceLabel", "catch", "catchText", "damage", "profitNote",
+            "source", "sourceName")
+    parts = []
+    for key in keys:
+        value = item.get(key)
+        if isinstance(value, dict):
+            value = value.get("name") or value.get("type") or ""
+        if value:
+            parts.append(str(value))
+    flags = item.get("flags")
+    if isinstance(flags, list):
+        parts.extend(str(f) for f in flags)
+    return clean(" ".join(parts)).lower()
+
+
+def _is_auction_item(item):
+    if item.get("isAuction") is True or item.get("auction") is True:
+        return True
+    if str(item.get("saleType") or "").lower() == "auction":
+        return True
+    source = str(item.get("sourceName") or item.get("source") or "").lower()
+    url = str(item.get("url") or "").lower()
+    return any(w in source or w in url for w in AUCTION_SOURCE_WORDS)
+
+
+def dealer_finance_reason(item):
+    """Reason a non-auction listing is dealer/finance, or None to keep.
+
+    Explicit negations are honoured: a private seller saying "not a
+    dealer, no dealer fees, cash only no financing" is kept. A dealer
+    service-history mention is not treated as a dealer sale.
+    """
+    if _is_auction_item(item):
+        return None
+    source = str(item.get("sourceName") or item.get("source") or "").lower()
+    seller_type = str(item.get("sellerType") or item.get("seller_type") or "").lower()
+    text = _seller_text(item)
+    for pattern in _NEGATED_DEALER_FINANCE + _BENIGN_DEALER_MENTIONS:
+        text = re.sub(pattern, " ", text)
+    if any(re.search(p, text) for p in _FINANCE_PATTERNS):
+        return "finance/down-payment/monthly-payment listing"
+    if re.search(r"\b(?:dealer|dealership)\b", seller_type):
+        return "dealer seller"
+    if any(re.search(p, text) for p in _DEALER_PATTERNS):
+        return "dealer listing"
+    seller_name = str(item.get("sellerName") or item.get("dealerName")
+                      or item.get("businessName") or "").lower()
+    if re.search(r"\b(?:auto sales|car sales|motors|automotive|auto group|"
+                 r"dealership|dealer)\b.*\b(?:llc|inc|corp|company|co)\b",
+                 seller_name):
+        return "dealer business seller"
+    seller_type_clean = re.sub(
+        r"\bnot (?:verified )?private\b|\bunverified private\b", "", seller_type)
+    explicit_private = (
+        any(word in seller_type_clean for word in ("private", "owner", "fsbo"))
+        or any(re.search(p, text) for p in _PRIVATE_PATTERNS))
+    if any(name in source for name in DEALER_MARKETPLACES) \
+            and not explicit_private:
+        return "dealer-marketplace listing without private-seller proof"
+    return None
+
+
+def _seller_identity_keys(item):
+    keys = []
+    for key in ("sellerId", "seller_id", "sellerProfileUrl", "profileUrl"):
+        value = str(item.get(key) or "").strip().lower()
+        if value:
+            keys.append(f"{key}:{value}")
+    name = str(item.get("sellerName") or item.get("dealerName")
+               or item.get("businessName") or "").strip().lower()
+    name = re.sub(r"[^a-z0-9]+", " ", name).strip()
+    if name and name not in ("private", "private seller", "owner",
+                             "not stated", "offerup seller"):
+        keys.append("name:" + name)
+    phone = extract_phone(str(item.get("phone") or ""))
+    if phone:
+        keys.append("phone:" + re.sub(r"\D", "", phone))
+    return keys
+
+
+def _vehicle_fingerprint(item):
+    title = re.sub(r"[^a-z0-9]+", " ",
+                   str(item.get("title") or "").lower()).strip()
+    return "|".join([title, str(item.get("price") or ""),
+                     str(item.get("city") or "").lower(),
+                     str(item.get("state") or "").lower()])
+
+
+def filter_dealer_finance(listings):
+    """Drop dealer/finance cars and dealer-like repeat sellers.
+
+    A repeat seller is the same seller id/profile/name/phone attached
+    to 3+ distinct non-auction cars. Auction lots are exempt.
+    Returns (kept, excluded_count).
+    """
+    kept, excluded = [], 0
+    for item in listings:
+        if dealer_finance_reason(item):
+            excluded += 1
+        else:
+            kept.append(item)
+    by_identity = {}
+    for idx, item in enumerate(kept):
+        if _is_auction_item(item):
+            continue
+        for key in _seller_identity_keys(item):
+            by_identity.setdefault(key, {})[_vehicle_fingerprint(item)] = idx
+    repeat_indexes = set()
+    for vehicles in by_identity.values():
+        if len(vehicles) >= REPEAT_SELLER_LIMIT:
+            repeat_indexes.update(vehicles.values())
+    if repeat_indexes:
+        excluded += len(repeat_indexes)
+        kept = [item for idx, item in enumerate(kept)
+                if idx not in repeat_indexes]
+    return kept, excluded
+
 
 # ---------------------------------------------------------------- helpers
 def now_iso():
@@ -317,10 +500,9 @@ def classify(raw):
             and not re.search(r"\b(19|20)\d\d\b", title):
         return None
 
-    # Exclude dealer down-payment / financing bait everywhere.
-    if any(w in t for w in BAIT_WORDS):
-        return None
-    if re.search(r"\$\s*[\d,]+\s*down\b", t):
+    # Private sellers + auctions only: exclude dealers, dealer fees and
+    # every finance/down-payment/monthly-payment/enganche/inicial bait.
+    if dealer_finance_reason(raw):
         return None
 
     year = extract_year(title) or extract_year(desc)
@@ -385,9 +567,8 @@ def classify(raw):
         seller = (raw.get("sellerType") or "").lower()
         private = ("owner" in seller or "private" in seller
                    or "for sale by owner" in t or "private seller" in t
-                   or "private party" in t)
-        dealerish = any(w in t for w in DEALER_WORDS) or "dealer" in seller
-        if high_trim and private and not dealerish:
+                   or "private party" in t or "fsbo" in t)
+        if high_trim and private:
             category = "prius-high-trim"
         elif 2010 <= year <= 2016 and problem:
             category = "prius-2010-2016"
@@ -485,6 +666,10 @@ def classify(raw):
         "damage": damage_note(text),
         "source": raw.get("source"),
         "sellerType": raw.get("sellerType") or "Not stated",
+        "sellerName": raw.get("sellerName") or raw.get("dealerName")
+                      or raw.get("businessName"),
+        "sellerId": raw.get("sellerId") or raw.get("seller_id"),
+        "sellerProfileUrl": raw.get("sellerProfileUrl") or raw.get("profileUrl"),
         "phone": extract_phone(raw.get("phone") or "") or extract_phone(text),
         "sellerRating": raw.get("sellerRating"),
         "listedAt": raw.get("listedAt"),
@@ -533,14 +718,15 @@ def note_error(res, exc):
 
 
 def search_craigslist():
-    """Craigslist RSS feeds (owner + all cars), city by city."""
+    """Craigslist RSS feeds, OWNER listings only (cto), city by city.
+    Dealer postings (ctd) and the all-cars feed (cta) are never used."""
     res = SourceResult("Craigslist")
     # Fewer, broader queries per city to stay polite.
     city_queries = ["prius salvage", "prius needs work", "4runner 4x4",
                     "lx 570 salvage", "prius prime", "lexus ct 200h"]
     for city in CRAIGSLIST_CITIES:
         for q in city_queries:
-            url = (f"https://{city}.craigslist.org/search/cta?"
+            url = (f"https://{city}.craigslist.org/search/cto?"
                    + urllib.parse.urlencode({"query": q, "format": "rss"}))
             res.queries_run += 1
             try:
@@ -604,7 +790,7 @@ def parse_rss(text, source, city_hint=None):
             "description": desc, "price": price, "url": link,
             "imageUrl": image, "source": source, "city": city,
             "state": state, "listedAt": date or None,
-            "sellerType": "Craigslist (owner/dealer not separated in feed)",
+            "sellerType": "Private — Craigslist owner",
             "_cityHint": city_hint,
         })
     return out
@@ -647,6 +833,10 @@ def _offerup_query(q):
         if not listing or not listing.get("listingId"):
             continue
         city, state = parse_city_state(listing.get("locationName") or "")
+        owner = (listing.get("owner") or listing.get("seller")
+                 or listing.get("user") or listing.get("merchant") or {})
+        if not isinstance(owner, dict):
+            owner = {"name": owner}
         out.append({
             "title": listing.get("title") or "",
             "description": listing.get("conditionText") or "",
@@ -657,6 +847,10 @@ def _offerup_query(q):
             "mileage": listing.get("vehicleMiles"),
             "listedAt": None,
             "sellerType": "OfferUp seller (type not shown in feed)",
+            "sellerName": owner.get("name") or owner.get("displayName")
+                          or listing.get("sellerName"),
+            "sellerId": owner.get("id") or owner.get("userId")
+                        or listing.get("sellerId") or listing.get("ownerId"),
         })
     return out, True
 
@@ -686,8 +880,9 @@ def search_offerup():
 
 def search_truecar():
     """TrueCar public model pages carry schema.org Vehicle JSON-LD with
-    real price/mileage/photo/seller. Dealer listings: classify() still
-    applies his rules, and high-trim private-seller tab excludes them."""
+    real price/mileage/photo/seller. These are dealer listings, so
+    classify() excludes them; the function is kept only as a probe and
+    is not run in main()."""
     res = SourceResult("TrueCar")
     pages = ["toyota/prius", "toyota/4runner", "lexus/lx-570", "lexus/ct-200h"]
     res.queries_run = len(pages)
@@ -815,7 +1010,7 @@ def generic_page_search(name, url_template, link_pattern):
                     "title": label, "description": "", "price": price,
                     "url": full, "imageUrl": None, "source": name,
                     "city": None, "state": None, "listedAt": None,
-                    "sellerType": f"{name} seller (not verified private)",
+                    "sellerType": f"{name} seller (seller type not shown)",
                 })
                 added += 1
             if added:
@@ -871,7 +1066,6 @@ def main():
     jobs = [
         search_craigslist,
         search_offerup,
-        search_truecar,
         lambda: generic_page_search(
             "eBay Motors",
             "https://www.ebay.com/sch/Cars-Trucks/6001/i.html?_nkw={q}&_sop=10",
@@ -887,7 +1081,7 @@ def main():
         lambda: generic_page_search(
             "Cars.com",
             "https://www.cars.com/shopping/results/?stock_type=used&zip=30349"
-            "&maximum_distance=500&keyword={q}",
+            "&maximum_distance=500&seller_type[]=private_seller&keyword={q}",
             r'href="(/vehicledetail/[^"]+)"[^>]*>(.*?)</a>'),
         lambda: generic_page_search(
             "Autotrader",
@@ -924,6 +1118,14 @@ def main():
             kept += 1
         kept_by_source[res.name] = kept
 
+    # Cross-listing pass: the same seller id/profile/name/phone on 3+
+    # distinct non-auction cars is dealer-like and all of them go.
+    listings, excluded_dealer_finance = filter_dealer_finance(listings)
+    kept_by_source = {}
+    for item in listings:
+        kept_by_source[item.get("source")] = \
+            kept_by_source.get(item.get("source"), 0) + 1
+
     listings.sort(key=lambda x: (-(x["profitScore"] or 0),
                                  x["price"] if x["price"] is not None else 10**9))
 
@@ -950,8 +1152,10 @@ def main():
         "base": "South Fulton, GA 30349",
         "radiusMiles": RADIUS_MILES,
         "searchSeconds": elapsed,
-        "note": ("Only real listings returned by the sources below. "
-                 "No seller is messaged and nothing is bid on, ever."),
+        "excludedDealerFinance": excluded_dealer_finance,
+        "note": ("Private sellers and auctions only — dealer, dealer-fee "
+                 "and finance/down-payment/monthly-payment listings are "
+                 "excluded. No seller is messaged and nothing is bid on, ever."),
         "listings": listings,
         "top3HighTrim": top3,
         "coverage": coverage,
