@@ -362,9 +362,59 @@
     .headwrap,main{max-width:1560px}
     .grid{grid-template-columns:repeat(auto-fill,minmax(min(265px,100%),1fr))}
   }
+  /* ---- 5-digit PIN lock (convenience lock; see README) ---- */
+  body.locked{overflow:hidden}
+  body.locked header,body.locked main,body.locked footer,body.locked #toTop{display:none}
+  #pinLock{position:fixed; inset:0; z-index:999; display:flex; align-items:center;
+    justify-content:center; padding:20px;
+    background:radial-gradient(900px 500px at 50% -120px,#14402e 0,var(--bg) 60%)}
+  #pinLock[hidden]{display:none}
+  .pincard{width:min(380px,100%); background:var(--panel); border:1px solid var(--line);
+    border-radius:22px; padding:28px 24px; text-align:center; box-shadow:var(--shadow)}
+  .pinicon{font-size:44px; line-height:1}
+  .pincard h2{margin:10px 0 4px; font-size:22px}
+  .pincard p{color:var(--muted); font-size:14px; line-height:1.5; margin:0 0 18px}
+  #pinInput{width:100%; text-align:center; font-size:34px; letter-spacing:14px;
+    padding:14px 8px 14px 22px; border-radius:14px; border:1px solid var(--line);
+    background:var(--panel2); color:var(--text)}
+  #pinInput:focus{outline:2px solid var(--accent); outline-offset:1px}
+  #pinError,#pinChangeError{min-height:20px; color:#fca5a5; font-weight:700;
+    font-size:14px; margin:10px 0}
+  #pinUnlock{width:100%; min-height:54px; border:0; border-radius:14px;
+    background:linear-gradient(180deg,#2ee06f,#16a34a); color:#04150b;
+    font-size:18px; font-weight:900; cursor:pointer}
+  #pinUnlock[disabled]{opacity:.6}
+  .pinremember{display:flex; gap:9px; align-items:center; justify-content:center;
+    margin-top:14px; color:var(--muted); font-size:14px; cursor:pointer}
+  .pinremember input{width:20px; height:20px; accent-color:var(--accent)}
+  @keyframes pinshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}
+    40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  .pincard.shake{animation:pinshake .4s}
+  .pinbtns{display:flex; gap:9px; flex-wrap:wrap; margin-top:12px}
+  .pinbtns button{flex:1 1 160px}
+  .pinform{display:grid; gap:10px; margin-top:14px}
+  .pinform[hidden]{display:none}
+  .pinform label{font-size:13px; color:var(--muted); font-weight:700; display:grid; gap:5px}
+  .pinform input{width:100%; min-height:48px; padding:10px 12px; border-radius:12px;
+    border:1px solid var(--line); background:var(--panel2); color:var(--text); font-size:17px}
+  #pinHashOut{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px}
 </style>
 </head>
 <body>
+<div id="pinLock" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <div class="pincard" id="pinCard">
+    <div class="pinicon">🔒</div>
+    <h2 id="pinTitle">Vehicle Dashboard</h2>
+    <p>Enter the 5-digit code to open Azka Motors cars.</p>
+    <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*"
+           maxlength="5" autocomplete="off" aria-label="5-digit code" placeholder="•••••">
+    <div id="pinError" role="alert"></div>
+    <button id="pinUnlock">Unlock</button>
+    <label class="pinremember"><input type="checkbox" id="pinRemember" checked>
+      Remember this device</label>
+  </div>
+</div>
+<noscript><p style="padding:20px;text-align:center">This dashboard needs JavaScript turned on.</p></noscript>
 <header id="hdr">
   <div class="headwrap">
     <h1>🚗 Vehicle Dashboard</h1>
@@ -477,6 +527,37 @@
     <div id="coverage"></div>
   </section>
 
+  <section class="box" id="pinBox">
+    <h2>🔐 PIN lock</h2>
+    <p class="meta" id="pinStatus" style="margin:0"></p>
+    <div class="pinbtns">
+      <button class="clearbtn" id="pinChangeBtn">Change PIN</button>
+      <button class="clearbtn" id="pinLockBtn">Lock now</button>
+    </div>
+    <div class="pinform" id="pinForm" hidden>
+      <label id="pinCurrentWrap">Current PIN
+        <input id="pinCurrent" type="password" inputmode="numeric" pattern="[0-9]*"
+               maxlength="5" autocomplete="off"></label>
+      <label>New 5-digit PIN
+        <input id="pinNew" type="password" inputmode="numeric" pattern="[0-9]*"
+               maxlength="5" autocomplete="off"></label>
+      <label>Repeat new PIN
+        <input id="pinNew2" type="password" inputmode="numeric" pattern="[0-9]*"
+               maxlength="5" autocomplete="off"></label>
+      <div id="pinChangeError" role="alert"></div>
+      <button class="clearbtn" id="pinSaveBtn">Save new PIN</button>
+      <div id="pinHashWrap" hidden>
+        <p class="meta">✅ New PIN works on this device now. For every device,
+          put this hash in <code>PIN_HASH</code> in index.html and publish the update:</p>
+        <input id="pinHashOut" readonly aria-label="New PIN hash">
+        <button class="clearbtn" id="pinCopyHash" style="margin-top:8px">Copy hash</button>
+      </div>
+    </div>
+    <p class="meta" style="margin-top:12px">Honest note: this is a convenience lock
+      so casual visitors cannot open the page. The car data files are still public
+      on GitHub, so it is not real security for the data itself.</p>
+  </section>
+
   <section class="box install" id="installBox">
     <h2>📱 Use it like an app</h2>
     <p class="meta" id="installText" style="margin:0"></p>
@@ -507,6 +588,196 @@
 
 <script>
 "use strict";
+/* ---------------------------------------------------------- PIN lock
+   5-digit PIN, stored ONLY as a SHA-256 hash (never the plain PIN):
+     PIN_HASH = sha256("azka-vehicle-dashboard-pin-v1:" + PIN)
+   To set/change the shared PIN for every device, replace PIN_HASH with
+   the hash of the new PIN and publish. Compute it with:
+     python3 -c "import hashlib,sys;print(hashlib.sha256(('azka-vehicle-dashboard-pin-v1:'+sys.argv[1]).encode()).hexdigest())" <PIN>
+   or use Change PIN in the page, which shows the new hash to publish.
+   Honest limit: this is a client-side convenience lock only. The repo
+   and data/*.json files are public on GitHub, so anyone can read the
+   data directly or bypass this screen. It keeps casual visitors out of
+   the page; it does not make the data private.                     */
+const PIN_HASH = "e7c3860a4733e7da65576e4fcd246399c7ad8177797b022e2d3716501fe67712";
+const PIN_PREFIX = "azka-vehicle-dashboard-pin-v1:";
+const pinEl = id => document.getElementById(id);
+const isHash = h => /^[0-9a-f]{64}$/.test(String(h || ""));
+function pinOverride(){
+  try {
+    const o = JSON.parse(localStorage.getItem("vd-pin-override") || "null");
+    // A device override only applies while the published PIN_HASH is the
+    // one it replaced; once a new hash is published, the code wins.
+    if (o && o.base === PIN_HASH && isHash(o.hash)) return o.hash;
+  } catch(e){}
+  return null;
+}
+const effectivePinHash = () => pinOverride() || (isHash(PIN_HASH) ? PIN_HASH : null);
+async function pinHashOf(pin){
+  if (!window.crypto || !crypto.subtle)
+    throw new Error("secure-context");
+  const buf = await crypto.subtle.digest("SHA-256",
+    new TextEncoder().encode(PIN_PREFIX + pin));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function hashEq(a, b){
+  if (!a || !b || a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+function pinRemembered(){
+  const eff = effectivePinHash();
+  if (!eff) return true;
+  try {
+    return hashEq(localStorage.getItem("vd-pin-unlock"), eff)
+        || hashEq(sessionStorage.getItem("vd-pin-unlock"), eff);
+  } catch(e){ return false; }
+}
+function showLock(){
+  document.body.classList.add("locked");
+  pinEl("pinLock").hidden = false;
+  pinEl("pinInput").value = "";
+  pinEl("pinError").textContent = "";
+  setTimeout(() => pinEl("pinInput").focus(), 60);
+}
+function hideLock(){
+  document.body.classList.remove("locked");
+  pinEl("pinLock").hidden = true;
+}
+function pinCooldownLeft(){
+  try {
+    const until = Number(localStorage.getItem("vd-pin-cooldown") || 0);
+    return Math.max(0, Math.ceil((until - Date.now()) / 1000));
+  } catch(e){ return 0; }
+}
+async function tryUnlock(){
+  const eff = effectivePinHash();
+  if (!eff){ hideLock(); return true; }
+  const wait = pinCooldownLeft();
+  if (wait > 0){
+    pinEl("pinError").textContent = "Too many wrong tries — wait " + wait + "s.";
+    return false;
+  }
+  const pin = pinEl("pinInput").value.replace(/\D/g, "");
+  if (pin.length !== 5){
+    pinEl("pinError").textContent = "Enter the 5-digit code.";
+    return false;
+  }
+  pinEl("pinUnlock").disabled = true;
+  try {
+    const h = await pinHashOf(pin);
+    if (hashEq(h, eff)){
+      try {
+        localStorage.removeItem("vd-pin-fails");
+        localStorage.removeItem("vd-pin-cooldown");
+        if (pinEl("pinRemember").checked)
+          localStorage.setItem("vd-pin-unlock", eff);
+        else
+          sessionStorage.setItem("vd-pin-unlock", eff);
+      } catch(e){}
+      hideLock();
+      return true;
+    }
+    let fails = 0;
+    try {
+      fails = Number(localStorage.getItem("vd-pin-fails") || 0) + 1;
+      localStorage.setItem("vd-pin-fails", String(fails));
+      if (fails >= 5){
+        localStorage.setItem("vd-pin-cooldown", String(Date.now() + 30000));
+        localStorage.setItem("vd-pin-fails", "0");
+      }
+    } catch(e){}
+    pinEl("pinError").textContent = fails >= 5
+      ? "Wrong code. Locked for 30 seconds." : "Wrong code — try again.";
+    pinEl("pinInput").value = "";
+    const card = pinEl("pinCard");
+    card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+    pinEl("pinInput").focus();
+    return false;
+  } catch(e){
+    pinEl("pinError").textContent =
+      "PIN check needs the secure (https) address of this app.";
+    return false;
+  } finally { pinEl("pinUnlock").disabled = false; }
+}
+function pinStatusText(){
+  const eff = effectivePinHash();
+  if (!eff) return "No PIN is set yet — anyone with the link can open this page. " +
+    "Use Change PIN below to set one on this device, then publish its hash.";
+  return pinOverride()
+    ? "PIN lock is on. This device has a newer PIN than the published one — " +
+      "publish its hash so every device uses the same code."
+    : "PIN lock is on. Anyone who knows the 5-digit code can open this page; " +
+      "devices that entered it are remembered until the PIN changes.";
+}
+function refreshPinBox(){
+  pinEl("pinStatus").textContent = pinStatusText();
+  pinEl("pinCurrentWrap").style.display = effectivePinHash() ? "" : "none";
+  pinEl("pinChangeBtn").textContent = effectivePinHash() ? "Change PIN" : "Set PIN";
+}
+async function saveNewPin(){
+  const err = pinEl("pinChangeError");
+  err.textContent = "";
+  const eff = effectivePinHash();
+  const cur = pinEl("pinCurrent").value.replace(/\D/g, "");
+  const nw = pinEl("pinNew").value.replace(/\D/g, "");
+  const nw2 = pinEl("pinNew2").value.replace(/\D/g, "");
+  if (nw.length !== 5){ err.textContent = "New PIN must be exactly 5 digits."; return; }
+  if (nw !== nw2){ err.textContent = "The two new PINs do not match."; return; }
+  try {
+    if (eff && !hashEq(await pinHashOf(cur), eff)){
+      err.textContent = "Current PIN is wrong."; return;
+    }
+    const h = await pinHashOf(nw);
+    try {
+      localStorage.setItem("vd-pin-override",
+        JSON.stringify({base: PIN_HASH, hash: h}));
+      localStorage.setItem("vd-pin-unlock", h);
+    } catch(e){}
+    pinEl("pinCurrent").value = pinEl("pinNew").value = pinEl("pinNew2").value = "";
+    pinEl("pinHashOut").value = h;
+    pinEl("pinHashWrap").hidden = false;
+    refreshPinBox();
+  } catch(e){
+    err.textContent = "PIN change needs the secure (https) address of this app.";
+  }
+}
+function initPinLock(onUnlocked){
+  refreshPinBox();
+  pinEl("pinUnlock").addEventListener("click", async () => {
+    if (await tryUnlock()) onUnlocked();
+  });
+  pinEl("pinInput").addEventListener("input", async () => {
+    pinEl("pinInput").value = pinEl("pinInput").value.replace(/\D/g, "").slice(0, 5);
+    if (pinEl("pinInput").value.length === 5 && await tryUnlock()) onUnlocked();
+  });
+  pinEl("pinInput").addEventListener("keydown", async e => {
+    if (e.key === "Enter" && await tryUnlock()) onUnlocked();
+  });
+  pinEl("pinChangeBtn").addEventListener("click", () => {
+    pinEl("pinForm").hidden = !pinEl("pinForm").hidden;
+  });
+  pinEl("pinSaveBtn").addEventListener("click", saveNewPin);
+  pinEl("pinCopyHash").addEventListener("click", async () => {
+    const v = pinEl("pinHashOut").value;
+    try { await navigator.clipboard.writeText(v); }
+    catch(e){ pinEl("pinHashOut").select(); document.execCommand("copy"); }
+    pinEl("pinCopyHash").textContent = "Copied ✓";
+    setTimeout(() => pinEl("pinCopyHash").textContent = "Copy hash", 1600);
+  });
+  pinEl("pinLockBtn").addEventListener("click", () => {
+    try {
+      localStorage.removeItem("vd-pin-unlock");
+      sessionStorage.removeItem("vd-pin-unlock");
+    } catch(e){}
+    window.scrollTo(0, 0);
+    showLock();
+  });
+  if (!effectivePinHash() || pinRemembered()){ hideLock(); onUnlocked(); }
+  else showLock();
+}
+
 /* ---------------------------------------------------------- categories
    One definition drives the tabs AND every one-tap search button, so the
    buttons always match the tab Pashtunzai is looking at.            */
@@ -1852,7 +2123,15 @@ document.addEventListener("keydown", (e) => {
 });
 $("toTop").addEventListener("click", () =>
   window.scrollTo({top: 0, behavior: "smooth"}));
-setHeadHeight(); installHint(); loadData(false);
+setHeadHeight(); installHint();
+/* Cars load only after the PIN lock opens (or right away on a
+   remembered device / when no PIN is set). */
+let pinDataStarted = false;
+initPinLock(() => {
+  if (pinDataStarted) return;
+  pinDataStarted = true;
+  loadData(false);
+});
 setInterval(() => { if (DATA.generatedAt) $("status").innerHTML = statusText(); }, 60000);
 
 if ("serviceWorker" in navigator)

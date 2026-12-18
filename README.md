@@ -312,3 +312,37 @@ then upload `data/facebook.json`. No Facebook login is stored anywhere.
   "Buy It Now"; phone numbers are normalized (no doubled +1); only
   http(s) ad/photo links render. Hidden cars can be brought back with
   **Unhide all hidden cars** in More filters.
+
+## PIN lock (5-digit code)
+
+Opening the page asks for a 5-digit PIN. Whoever knows the code can open
+it; ticking **Remember this device** (on by default) means that phone/Mac
+is not asked again until the PIN changes. Wrong codes are denied, and
+5 wrong tries pause unlocking for 30 seconds. **Lock now** in the
+🔐 PIN lock section forgets the device and shows the lock screen again.
+
+The plain PIN is never in the code — only its SHA-256 hash is, as
+`PIN_HASH` near the top of the script in `index.html`:
+
+```
+PIN_HASH = sha256("azka-vehicle-dashboard-pin-v1:" + PIN)
+```
+
+To change the shared PIN for every device: use **Change PIN** in the
+🔐 PIN lock section (current PIN + new PIN twice). The new PIN works on
+that device immediately, and the page shows the new hash — put that hash
+in `PIN_HASH` in `index.html` and publish, so every device uses the same
+code. Or compute a hash yourself:
+
+```bash
+python3 -c "import hashlib,sys;print(hashlib.sha256(('azka-vehicle-dashboard-pin-v1:'+sys.argv[1]).encode()).hexdigest())" <PIN>
+```
+
+**Honest limit:** this is a convenience lock, not real security. The
+GitHub repo and the `data/listings.json` / `data/facebook.json` files are
+public, so anyone can read the car data directly, view the page source,
+or bypass the lock screen. A 5-digit code is also easy to guess/brute
+force. It keeps casual visitors who only have the link from opening the
+page. Making the data truly private would need private hosting with
+real sign-in (for example Cloudflare Access or a private server), which
+the free public GitHub Pages setup does not provide.
