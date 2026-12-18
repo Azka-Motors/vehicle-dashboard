@@ -280,7 +280,7 @@
   <div class="headwrap">
     <h1>🚗 Vehicle Dashboard</h1>
     <div class="sub">Azka Motors · problem Prius · 4Runner V6 4x4 · LX 570 accident<br>
-      South Fulton, GA 30349 · 600 miles + all Florida · searches itself every 30 minutes</div>
+      South Fulton, GA 30349 · 600 miles + all Florida · private sellers + auctions only — no dealers, no finance</div>
     <button id="searchBtn">🔎 Search Cars Now</button>
     <div id="status">Loading latest cars…</div>
   </div>
@@ -297,7 +297,7 @@
 
     <div class="salebar" aria-label="Choose auction or non-auction vehicles">
       <div class="salehead"><b>Auction or non-auction?</b>
-        <span>Copart/IAA vs Facebook Marketplace and other sellers. Remembered on this device.</span></div>
+        <span>Copart/IAA vs private sellers. Dealers and finance listings are excluded. Remembered on this device.</span></div>
       <div class="salebtns" id="saleBtns">
         <button class="salebtn" data-sale="all" aria-pressed="true" aria-label="All vehicles">All <span class="n" data-sale-count="all"></span></button>
         <button class="salebtn" data-sale="auction" aria-pressed="false" aria-label="Auction only, Copart and IAA">🏷 Auction <span class="n" data-sale-count="auction"></span></button>
@@ -339,7 +339,6 @@
               <option value="craigslist">Craigslist</option>
               <option value="ebay">eBay Motors</option>
               <option value="cargurus">CarGurus</option>
-              <option value="truecar">TrueCar</option>
               <option value="other">Other</option>
             </select></label>
           <label>Title
@@ -663,12 +662,12 @@ function tapLinks(cat){
     const p = new URLSearchParams({query:cat.q, sort:"date",
       min_auto_year:y0, max_auto_year:y1});
     if (cap) p.set("max_price", cap);
-    add("Craigslist", `Craigslist ${name}: ${cat.q}`,
-        `https://${city}.craigslist.org/search/cta?` + p);
+    add("Craigslist", `Craigslist owner-only ${name}: ${cat.q}`,
+        `https://${city}.craigslist.org/search/cto?` + p);
   }
   // eBay Motors — Cars & Trucks, newest first, near 30349
   {
-    const p = new URLSearchParams({_nkw:cat.q, _sop:10, _stpos:ZIP, _sadis:600});
+    const p = new URLSearchParams({_nkw:cat.q + " -dealer -financing -downpayment", _sop:10, _stpos:ZIP, _sadis:600});
     if (cap){ p.set("_udhi", cap); p.set("_mPrRngCbx", 1); }
     add("eBay Motors", `eBay Motors: ${cat.q}`,
         "https://www.ebay.com/sch/Cars-Trucks/6001/i.html?" + p);
@@ -684,8 +683,9 @@ function tapLinks(cat){
       maximum_distance:500, year_min:y0, year_max:y1,
       keyword:cat.q.split(" ").slice(-1)[0], sort:"listed_at_desc"});
     p.append("makes[]", cat.make); p.append("models[]", cat.modelSlug || "toyota-prius");
+    p.append("seller_type[]", "private_seller");
     if (cap) p.set("list_price_max", cap);
-    add("Cars.com", `Cars.com near Atlanta: ${cat.label}`,
+    add("Cars.com", `Cars.com private sellers near Atlanta: ${cat.label}`,
         "https://www.cars.com/shopping/results/?" + p);
   }
   // Autotrader — Atlanta, 500 mi, newest listed first
@@ -693,7 +693,7 @@ function tapLinks(cat){
     const p = new URLSearchParams({zip:ZIP, searchRadius:500,
       startYear:y0, endYear:y1, keywordPhrases:cat.q, sortBy:"datelistedDESC"});
     if (cap) p.set("maxPrice", cap);
-    add("Autotrader", `Autotrader near Atlanta: ${cat.q}`,
+    add("Autotrader", `Autotrader near Atlanta (set Private Seller filter): ${cat.q}`,
         "https://www.autotrader.com/cars-for-sale/all-cars/atlanta-ga?" + p);
   }
   // CarGurus — 500 mi of 30349, newest listings first (AGE_IN_DAYS asc)
@@ -702,7 +702,7 @@ function tapLinks(cat){
       sortType:"AGE_IN_DAYS", sortDirection:"ASC"});
     if (cat.cg) p.set("makeModelTrimPaths", "m7,m7/" + cat.cg.split("/")[1]);
     if (cap) p.set("maxPrice", cap);
-    add("CarGurus", `CarGurus near Atlanta: ${cat.label}`,
+    add("CarGurus", `CarGurus near Atlanta (set Private Seller filter): ${cat.label}`,
         "https://www.cargurus.com/search?" + p);
   }
   // OfferUp — also searched automatically, button for a live look
@@ -792,7 +792,7 @@ try {
   if (savedF) FILTERS = {...FILTER_DEFAULTS, ...savedF};
   if (!["all","auction","nonauction"].includes(FILTERS.saleType))
     FILTERS.saleType = "all";
-  if (!["all","facebook","copart","iaa","offerup","craigslist","ebay","cargurus","truecar","other"].includes(FILTERS.source))
+  if (!["all","facebook","copart","iaa","offerup","craigslist","ebay","cargurus","other"].includes(FILTERS.source))
     FILTERS.source = "all";
   if (!["all","clean","salvage","rebuilt","notitle","unknown"].includes(FILTERS.title))
     FILTERS.title = "all";
@@ -826,12 +826,11 @@ function sourceGroup(x){
   if (s.startsWith("craigslist")) return "craigslist";
   if (s.startsWith("ebay")) return "ebay";
   if (s.startsWith("cargurus")) return "cargurus";
-  if (s.startsWith("truecar")) return "truecar";
   return "other";
 }
 /* Auction = Copart, IAA/IAAI, SCA, AutoBidMaster, A Better Bid,
    RideSafely (or any listing carrying an auction flag/date). Everything
-   else — Facebook Marketplace, OfferUp, Craigslist, dealers/private
+   else — Facebook Marketplace, OfferUp, Craigslist and other private
    sellers — is non-auction. */
 function isAuction(x){
   if (!x) return false;
@@ -872,6 +871,140 @@ function primaryLabel(x){
 function saleMatches(x){
   return FILTERS.saleType === "all"
     || (FILTERS.saleType === "auction") === isAuction(x);
+}
+/* Private sellers + auctions only. Dealer, dealer-fee and
+   finance/down-payment/monthly-payment/enganche/inicial listings are
+   removed on load, so dealer cars already sitting in an older synced
+   data file disappear as soon as this page version is live. Explicit
+   negations are honoured ("not a dealer, no dealer fees, cash only
+   no financing" stays), and a dealer service-history mention is not
+   treated as a dealer sale. Dealer-heavy marketplaces need explicit
+   private/owner proof; an unlabelled Cars.com/Autotrader/CarGurus/
+   TrueCar listing is normally dealer inventory. */
+const FINANCE_PATTERNS = [
+  /\bdown\s*payment\b/, /\bdownpayment\b/, /\benganche\b/,
+  /\binicial\b/, /\bno money down\b/, /\bzero down\b/,
+  /\$\s*[\d,]+\s*(?:down|de enganche|de inicial)\b/,
+  /\bmoney down\b/, /\bfinancing\b/, /\bfinanciamiento\b/,
+  /\bwe finance\b/, /\bin[- ]house financ\w*\b/,
+  /\bfinance (?:available|options?|programs?)\b/,
+  /\bbuy here[, ]+pay here\b/, /\bbhph\b/,
+  /\bmonthly payments?\b/, /\bpayments? as low as\b/,
+  /\beasy payments?\b/, /\btake over payments?\b/,
+  /\$\s*[\d,]+\s*(?:\/|per\s+)(?:mo|month|monthly|week|weekly|biweekly)\b/,
+  /\b(?:weekly|biweekly) payments?\b/,
+  /\bno credit(?: check)?\b/, /\bbad credit\b/,
+  /\bcredit (?:approval|approved|problems?|issues?)\b/,
+  /\bguaranteed approval\b/, /\beveryone (?:is )?approved\b/,
+  /\ball credit (?:accepted|welcome)\b/, /\b\d+(?:\.\d+)?\s*%\s*apr\b/,
+  /\blow apr\b/, /\blease (?:special|deal|available|options?)\b/,
+  /\brental car\b/, /\bformer rental\b/,
+];
+const DEALER_PATTERNS = [
+  /\bdealership\b/, /\bdealer\b/, /\bauto sales\b/,
+  /\bcar sales\b/, /\bcar lot\b/, /\bused car lot\b/,
+  /\bauto group\b/, /\bautomotive group\b/, /\bmotors (?:llc|inc)\b/,
+  /\bauto (?:llc|inc)\b/, /\bsales (?:llc|inc)\b/,
+  /\bstock\s*#/, /\bstk\s*#/, /\binventory\s*#/,
+  /\bdealer fees?\b/, /\bdoc fees?\b/, /\bdocumentation fees?\b/,
+  /\bdealer prep\b/, /\bpreparation fees?\b/,
+  /\blicensed dealer\b/, /\bfor sale by dealer\b/, /\bfsbd\b/,
+  /\bcertified pre[- ]owned\b/, /\bcpo\b/,
+  /\bour (?:lot|showroom|inventory|sales team)\b/,
+  /\bvisit (?:our|the) (?:lot|showroom|dealership)\b/,
+  /\btrade[- ]ins? (?:welcome|accepted)\b/, /\bwe (?:take|accept) trades?\b/,
+  /\bsales (?:team|department|manager)\b/,
+];
+const PRIVATE_PATTERNS = [
+  /\bprivate seller\b/, /\bprivate party\b/, /\bfor sale by owner\b/,
+  /\bfsbo\b/, /\bowner seller\b/, /\bselling my\b/,
+  /\bnot a dealer\b/, /\bno dealers?\b/,
+];
+const NEGATED_DEALER_FINANCE = [
+  /\b(?:no|not|never|without)\s+(?:a\s+)?(?:dealer|dealership)\b/g,
+  /\bno\s+(?:dealer|doc|documentation|prep|preparation)\s+fees?\b/g,
+  /\b(?:no|not|never|without)\s+(?:financing|finance|down payment|monthly payments?)\b/g,
+  /\bcash only[,. ]+no financing\b/g,
+];
+const BENIGN_DEALER_MENTIONS = [
+  /\bdealer[- ](?:maintained|serviced|installed)\b/g,
+  /\bdealer (?:service|services|records?|history|parts?|maintenance)\b/g,
+  /\b(?:bought|purchased) (?:it |the car )?from (?:a |the )?dealer\b/g,
+  /\bprevious owner bought it from (?:a |the )?dealer\b/g,
+];
+function sellerText(x){
+  const parts = [x.title, x.description, x.desc, x.sellerType, x.seller_type,
+    x.sellerName, x.dealerName, x.businessName, x.priceLabel, x.catch,
+    x.catchText, x.damage, x.profitNote, x.source, x.sourceName,
+    ...(Array.isArray(x.flags) ? x.flags : [])];
+  return parts.filter(Boolean).join(" ").toLowerCase();
+}
+function dealerFinanceReason(x){
+  if (!x || isAuction(x)) return null;
+  const source = String(x.sourceName || x.source || "").toLowerCase();
+  const sellerType = String(x.sellerType || x.seller_type || "").toLowerCase();
+  let text = sellerText(x);
+  for (const p of [...NEGATED_DEALER_FINANCE, ...BENIGN_DEALER_MENTIONS])
+    text = text.replace(p, " ");
+  if (FINANCE_PATTERNS.some(p => p.test(text)))
+    return "finance/down-payment/monthly-payment listing";
+  if (/\b(?:dealer|dealership)\b/.test(sellerType)) return "dealer seller";
+  if (DEALER_PATTERNS.some(p => p.test(text))) return "dealer listing";
+  const sellerName = String(x.sellerName || x.dealerName
+    || x.businessName || "").toLowerCase();
+  if (/\b(?:auto sales|car sales|motors|automotive|auto group|dealership|dealer)\b.*\b(?:llc|inc|corp|company|co)\b/.test(sellerName))
+    return "dealer business seller";
+  const sellerTypeClean = sellerType
+    .replace(/\bnot (?:verified )?private\b|\bunverified private\b/g, "");
+  const explicitPrivate = /private|owner|fsbo/.test(sellerTypeClean)
+    || PRIVATE_PATTERNS.some(p => p.test(text));
+  if (/truecar|cars\.com|autotrader|cargurus/.test(source) && !explicitPrivate)
+    return "dealer-marketplace listing without private-seller proof";
+  return null;
+}
+function sellerIdentityKeys(x){
+  const keys = [];
+  for (const k of ["sellerId","seller_id","sellerProfileUrl","profileUrl"]){
+    const v = String(x[k] || "").trim().toLowerCase();
+    if (v) keys.push(k + ":" + v);
+  }
+  const name = String(x.sellerName || x.dealerName || x.businessName || "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  if (name && !["private","private seller","owner","not stated","offerup seller"].includes(name))
+    keys.push("name:" + name);
+  const phone = phoneDigits(x.phone);
+  if (phone) keys.push("phone:" + phone);
+  return keys;
+}
+function vehicleFingerprint(x){
+  return [String(x.title || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(),
+          x.price ?? "", String(x.city || "").toLowerCase(),
+          String(x.state || "").toLowerCase()].join("|");
+}
+/* Drop dealer/finance cars and dealer-like repeat sellers (same seller
+   id/profile/name/phone on 3+ distinct non-auction cars). Auction lots
+   are exempt. Returns {kept, excluded}. */
+function filterDealerFinance(rows){
+  let excluded = 0;
+  const kept = [];
+  for (const x of rows || []){
+    if (dealerFinanceReason(x)) excluded++;
+    else kept.push(x);
+  }
+  const byIdentity = new Map();
+  kept.forEach((x, idx) => {
+    if (isAuction(x)) return;
+    for (const key of sellerIdentityKeys(x)){
+      if (!byIdentity.has(key)) byIdentity.set(key, new Map());
+      byIdentity.get(key).set(vehicleFingerprint(x), idx);
+    }
+  });
+  const repeat = new Set();
+  for (const vehicles of byIdentity.values())
+    if (vehicles.size >= 3) for (const idx of vehicles.values()) repeat.add(idx);
+  if (!repeat.size) return {kept, excluded};
+  return {kept: kept.filter((_, idx) => !repeat.has(idx)),
+          excluded: excluded + repeat.size};
 }
 function titleGroup(x){
   const t = String(x.titleStatus || "").toLowerCase();
@@ -1216,7 +1349,7 @@ function coverageRows(){
     if (!byName.has(name))
       byName.set(name, {source: name, status: "checked", synced: !!synced[name]});
   const order = ["Facebook Marketplace","Copart","IAA","Craigslist","OfferUp",
-    "eBay Motors","Cars.com","Autotrader","CarGurus","TrueCar"];
+    "eBay Motors","Cars.com","Autotrader","CarGurus"];
   return [...byName.values()]
     .map(c => ({...c, actual: actual[c.source] || 0,
                 syncedCount: synced[c.source] || 0}))
@@ -1229,11 +1362,11 @@ function plainCoverage(c){
   const auto = syncedCars || c.status === "checked";
   let note;
   if (syncedCars && c.source.startsWith("Facebook"))
-    note = "Facebook cars synced from Muse, with seller phone numbers when the seller posted one in the ad. Tap a green Call seller button on a card, or use the blue buttons above for a live Facebook search.";
+    note = "Private-seller Facebook cars synced from Muse, with seller phone numbers when posted in the ad. Dealer/finance ads are excluded. Tap a green Call seller button on a card, or use the blue buttons above for a live Facebook search.";
   else if (syncedCars && /^(Copart|IAA|SCA|AutoBidMaster|A Better Bid|RideSafely)/.test(c.source))
     note = c.source + " auction lots synced from Muse — seeing listings is public, bidding is your decision only. Fees and tow are extra. Tap buttons above open a live auction search.";
   else if (syncedCars)
-    note = c.source + " cars synced from Muse, with seller phone numbers when posted in the ad.";
+    note = c.source + " private-seller cars synced from Muse, with seller phone numbers when posted in the ad. Dealer/finance ads are excluded.";
   else if (c.source === "Facebook Marketplace")
     note = "No Facebook cars synced yet. Use the blue buttons above and open the ad.";
   else if (auto)
@@ -1417,9 +1550,12 @@ function render(){
 }
 
 function statusText(){
+  const excludedTxt = DATA.excludedDealerFinance
+    ? ` · ${DATA.excludedDealerFinance} dealer/finance listing(s) excluded`
+    : " · private sellers + auctions only, no dealers/finance";
   if (!DATA.generatedAt && DATA.facebookSyncedAt)
     return `<b>${DATA.listings.length} car(s)</b> · Muse sync ` +
-      `${new Date(DATA.facebookSyncedAt).toLocaleString()} · automatic search file unavailable right now`;
+      `${new Date(DATA.facebookSyncedAt).toLocaleString()} · automatic search file unavailable right now${excludedTxt}`;
   if (!DATA.generatedAt) return "No automatic search results yet — tap-to-search buttons below work now.";
   const gen = new Date(DATA.generatedAt);
   const mins = Math.max(0, Math.round((Date.now() - gen) / 60000));
@@ -1431,7 +1567,7 @@ function statusText(){
     ? ` · Muse sync (Facebook/Copart/IAA + more) ${new Date(DATA.facebookSyncedAt).toLocaleString()}`
     : "";
   return `<b>${DATA.listings.length} car(s)</b> · last search ${gen.toLocaleString()} ` +
-         `(${mins} min ago) · ${nextTxt}${fbTxt}`;
+         `(${mins} min ago) · ${nextTxt}${fbTxt}${excludedTxt}`;
 }
 
 function dedupeListings(rows){
@@ -1482,6 +1618,9 @@ async function loadData(manual){
     if (!auto && !fb) throw new Error("both data files failed");
     DATA = auto || {listings: [], coverage: [], top3HighTrim: [], generatedAt: null};
     DATA.syncedSources = [];
+    const payloadExcluded =
+      (Number(auto && auto.excludedDealerFinance) || 0) +
+      (Number(fb && fb.excludedDealerFinance) || 0);
     if (fb){
       DATA.listings = dedupeListings([...(fb.listings || []),
                                       ...(DATA.listings || [])]);
@@ -1502,6 +1641,16 @@ async function loadData(manual){
     } else {
       DATA.listings = dedupeListings(DATA.listings || []);
     }
+    // Private sellers + auctions only, enforced again on the page so
+    // dealer/finance cars in older data files never show.
+    const dealerFiltered = filterDealerFinance(DATA.listings);
+    DATA.listings = dealerFiltered.kept;
+    DATA.excludedDealerFinance = dealerFiltered.excluded + payloadExcluded;
+    const keptIds = new Set(DATA.listings.map(x => String(x.id)));
+    const keptUrls = new Set(DATA.listings.map(x => primaryUrl(x)).filter(Boolean));
+    DATA.top3HighTrim = (DATA.top3HighTrim || []).filter(x =>
+      !dealerFinanceReason(x)
+      && (keptIds.has(String(x.id)) || keptUrls.has(primaryUrl(x))));
     updateHistory();
     render();
     $("status").innerHTML = statusText();

@@ -22,6 +22,18 @@ needed for it to run.
 - Base: South Fulton, GA 30349. 600-mile focus, plus all of Florida
   (flagged when past 600 miles)
 
+**Private sellers and auctions only.** Dealer listings, dealer-like
+repeat sellers (same seller id/profile/name/phone on 3+ distinct cars),
+dealer/doc fees, and finance / down-payment / monthly-payment /
+enganche / inicial listings are excluded in the automatic search, in
+the Muse sync, and again on the page itself — so dealer cars already
+sitting in an older data file disappear when the updated page loads.
+Craigslist is searched owner-only, Cars.com private-seller-only, and
+the dealer-only TrueCar probe is not run. Unlabelled listings from
+dealer-heavy marketplaces (Cars.com, Autotrader, CarGurus, TrueCar)
+are kept only with explicit private/owner proof. A private seller
+saying "not a dealer, no dealer fees, cash only no financing" is kept.
+
 It never messages a seller and never bids on anything. Pashtunzai always
 decides and pays himself.
 
@@ -137,8 +149,9 @@ You need a free GitHub account. Nothing here costs money.
 - **Auction or non-auction:** prominent **All vehicles** /
   **🏷 Auction only** (Copart, IAA, SCA, AutoBidMaster, A Better Bid,
   RideSafely, or any listing with an auction flag/date) /
-  **🤝 Non-auction only** (Facebook Marketplace, OfferUp, Craigslist,
-  dealers/private sellers) buttons with counts for the current tab.
+  **🤝 Non-auction only** (Facebook Marketplace, OfferUp, Craigslist
+  owner listings and other private sellers — never dealers or finance
+  listings) buttons with counts for the current tab.
   The choice works inside every model tab together with the smart
   filters and is remembered on that device. Copart/IAA cards open the
   actual bidding site (`copart.com/lot/<lot>`,
@@ -160,8 +173,9 @@ You need a free GitHub account. Nothing here costs money.
   **⧉ Copy link** and **Hide**. A ↑ button jumps back to the top.
   Asking prices only — the app never suggests an offer price.
 - **👆 Tap to search yourself:** websites that block automatic search
-  (Craigslist Atlanta + Florida, eBay Motors, Copart, IAA, Cars.com,
-  Autotrader, CarGurus) and Facebook each get one-tap buttons that open
+  (Craigslist owner-only Atlanta + Florida, eBay Motors, Copart, IAA,
+  Cars.com private sellers, Autotrader, CarGurus) and Facebook each get
+  one-tap buttons that open
   the site already searched for the tab you picked — car type, year
   range, price limit and Atlanta/South Fulton area filled in, newest
   first where the site allows it.
