@@ -87,6 +87,12 @@ You need a free GitHub account. Nothing here costs money.
 4. You now have a green car icon. Tap it any time — it opens full-screen
    like an app, with the big **Search Cars Now** button on top.
 
+**Mac (Safari or Chrome):**
+
+1. Open the dashboard address in Safari → **File → Add to Dock**, or in
+   Chrome click the install icon in the address bar.
+2. It then lives in your Dock like an app. Repeat on each Mac.
+
 **Android (Chrome):**
 
 1. Open the dashboard address in Chrome.
@@ -102,10 +108,19 @@ You need a free GitHub account. Nothing here costs money.
 - **♡ Save** and **Hide** are remembered on that phone only.
 - Search box, sort (profit / price / distance / newest), and filters
   are at the top.
-- The blue **Facebook** buttons open Facebook Marketplace already
-  searched for you (see limitations below).
-- "Which websites were checked?" at the bottom shows honestly which
-  sites answered and which blocked the search.
+- **👆 Tap to search yourself:** websites that block automatic search
+  (Craigslist Atlanta + Florida, eBay Motors, Copart, IAA, Cars.com,
+  Autotrader, CarGurus) and Facebook each get one-tap buttons that open
+  the site already searched for the tab you picked — car type, year
+  range, price limit and Atlanta/South Fulton area filled in, newest
+  first where the site allows it.
+- "Which websites were checked?" uses plain colors: **🟢 green** =
+  searched automatically for you (OfferUp), **🟡 yellow** = tap a
+  button to search yourself.
+- The best car gets a **🏆 Best deal right now** hero card; every card
+  shows price first with title, distance and profit badges. The page
+  shows last-search and next-search times, and an install hint on
+  iPhone/Mac until it is added as an app.
 
 ---
 
@@ -122,9 +137,10 @@ You need a free GitHub account. Nothing here costs money.
     Its location follows the search computer's internet address, so
     results are filtered by the city/state printed on each listing;
     cars outside 600 miles (and not Florida) are dropped.
-  - ⛔ **Craigslist** (RSS), **eBay Motors**, **Cars.com**, **CarGurus** —
-    HTTP 403, they block automated reads from data-center addresses.
-  - ⛔ **Copart**, **IAA**, **Autotrader** — bot-wall / captcha pages.
+  - 🟡 **Craigslist**, **eBay Motors**, **Cars.com**, **CarGurus**,
+    **Copart**, **IAA**, **Autotrader** — these sites block automatic
+    search, so the dashboard gives one-tap pre-searched buttons for
+    each of them instead (per category, with price limits).
   - The script still tries them every run (politely, and it stops early
     when blocked), because blocking can change, and the dashboard shows
     the true status each time. It never solves captchas, never logs in,

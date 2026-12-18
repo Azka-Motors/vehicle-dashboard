@@ -14,95 +14,132 @@
 <meta name="apple-mobile-web-app-title" content="Cars">
 <style>
   :root{
-    --bg:#0e1512; --panel:#16211b; --panel2:#1c2a21; --text:#f2f5f3;
+    --bg:#0c1210; --panel:#151f19; --panel2:#1c2a21; --text:#f2f5f3;
     --muted:#a7b8ad; --accent:#22c55e; --accent-dark:#0b3d2e;
-    --warn:#f59e0b; --bad:#ef4444; --line:#2a3a30; --radius:16px;
+    --warn:#f59e0b; --line:#27382d; --radius:18px;
+    --shadow:0 10px 28px rgba(0,0,0,.35);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
   body{margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-       background:var(--bg); color:var(--text); padding-bottom:40px}
-  header{background:linear-gradient(160deg,var(--accent-dark),#071f17);
-         padding:calc(18px + env(safe-area-inset-top)) 16px 16px; position:sticky; top:0; z-index:20}
-  h1{margin:0; font-size:24px; letter-spacing:.2px}
-  .sub{color:#cfe6d8; font-size:13px; margin-top:4px}
+       background:radial-gradient(1200px 500px at 50% -120px,#14402e 0,var(--bg) 55%);
+       color:var(--text); padding-bottom:48px}
+  header{background:linear-gradient(160deg,rgba(11,61,46,.96),rgba(7,31,23,.96));
+         padding:calc(16px + env(safe-area-inset-top)) 16px 14px;
+         position:sticky; top:0; z-index:30; backdrop-filter:blur(8px);
+         border-bottom:1px solid var(--line)}
+  .headwrap{max-width:1100px; margin:0 auto}
+  h1{margin:0; font-size:25px; letter-spacing:.2px}
+  .sub{color:#cfe6d8; font-size:13px; margin-top:4px; line-height:1.45}
   #searchBtn{display:block; width:100%; margin-top:14px; padding:18px; border:0;
-    border-radius:14px; background:var(--accent); color:#04150b; font-size:20px;
-    font-weight:800; cursor:pointer}
+    border-radius:16px; background:linear-gradient(180deg,#2ee06f,#16a34a);
+    color:#04150b; font-size:21px; font-weight:900; cursor:pointer;
+    box-shadow:0 8px 22px rgba(34,197,94,.35)}
   #searchBtn:active{transform:scale(.99)}
-  #searchBtn[disabled]{opacity:.6}
-  #status{font-size:13px; color:#cfe6d8; margin-top:8px; min-height:18px}
+  #searchBtn[disabled]{opacity:.65}
+  #status{font-size:13px; color:#cfe6d8; margin-top:9px; min-height:18px; line-height:1.5}
+  #status b{color:#fff}
   main{max-width:1100px; margin:0 auto; padding:14px}
-  .tabs{display:flex; gap:8px; overflow-x:auto; padding:4px 0 10px; scrollbar-width:none}
+  .tabbar{position:sticky; top:var(--headh,150px); z-index:25;
+          background:rgba(12,18,16,.94); backdrop-filter:blur(8px);
+          margin:0 -14px; padding:8px 14px 4px}
+  .tabs{display:flex; gap:8px; overflow-x:auto; padding:2px 0 8px; scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
   .tab{flex:0 0 auto; border:1px solid var(--line); background:var(--panel);
-       color:var(--text); padding:10px 14px; border-radius:999px; font-size:14px; cursor:pointer}
-  .tab.active{background:var(--accent); color:#04150b; font-weight:700; border-color:var(--accent)}
-  .tab .n{opacity:.75; font-size:12px}
-  .controls{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px}
-  .controls input,.controls select{flex:1 1 150px; padding:12px; border-radius:12px;
+       color:var(--text); padding:11px 15px; border-radius:999px; font-size:14px; cursor:pointer}
+  .tab.active{background:var(--accent); color:#04150b; font-weight:800; border-color:var(--accent)}
+  .tab .n{opacity:.75; font-size:12px; font-weight:700}
+  .controls{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 14px}
+  .controls input,.controls select{flex:1 1 150px; padding:13px; border-radius:13px;
     border:1px solid var(--line); background:var(--panel); color:var(--text); font-size:15px}
-  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(305px,1fr)); gap:16px}
   .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
-        overflow:hidden; display:flex; flex-direction:column}
-  .card img{width:100%; height:190px; object-fit:cover; background:#0a0f0c; display:block}
-  .noimg{height:190px; display:flex; align-items:center; justify-content:center;
+        overflow:hidden; display:flex; flex-direction:column; box-shadow:var(--shadow)}
+  .card.hero{grid-column:1/-1; border:2px solid var(--accent)}
+  @media(min-width:760px){ .card.hero{flex-direction:row} .card.hero .ph{flex:1.15} .card.hero .body{flex:1} }
+  .ph{position:relative}
+  .card img{width:100%; height:200px; object-fit:cover; background:#0a0f0c; display:block}
+  .card.hero img{height:100%; min-height:240px}
+  .noimg{height:200px; display:flex; align-items:center; justify-content:center;
          color:var(--muted); background:var(--panel2); font-size:14px; text-align:center; padding:12px}
-  .body{padding:14px; display:flex; flex-direction:column; gap:6px; flex:1}
-  .price{font-size:28px; font-weight:900; color:var(--accent); line-height:1}
+  .heroTag{position:absolute; top:12px; left:12px; background:var(--accent); color:#04150b;
+           font-weight:900; font-size:13px; padding:7px 12px; border-radius:999px;
+           box-shadow:var(--shadow)}
+  .body{padding:15px; display:flex; flex-direction:column; gap:7px; flex:1}
+  .price{font-size:30px; font-weight:900; color:var(--accent); line-height:1}
   .price.above{color:var(--warn)}
-  .title{font-size:17px; font-weight:700}
-  .meta{font-size:13.5px; color:var(--muted); line-height:1.45}
-  .meta b{color:var(--text); font-weight:600}
+  .title{font-size:17.5px; font-weight:750; line-height:1.3}
+  .meta{font-size:13.5px; color:var(--muted); line-height:1.5}
+  .meta b{color:var(--text); font-weight:650}
   .catch{font-size:13.5px; background:#2a2113; border:1px solid #4a3a17; color:#fcd9a0;
-         padding:9px 11px; border-radius:10px}
+         padding:9px 11px; border-radius:11px; line-height:1.45}
   .badges{display:flex; gap:6px; flex-wrap:wrap}
-  .badge{font-size:11.5px; padding:4px 8px; border-radius:999px; background:var(--panel2);
-         border:1px solid var(--line); color:var(--muted)}
-  .badge.score{background:#123524; color:#7ee2a8; border-color:#1d5c3a; font-weight:700}
+  .badge{font-size:11.5px; padding:5px 9px; border-radius:999px; background:var(--panel2);
+         border:1px solid var(--line); color:var(--muted); font-weight:600}
+  .badge.score{background:#123524; color:#7ee2a8; border-color:#1d5c3a; font-weight:800}
   .badge.warn{background:#3a2a10; color:#fbbf24; border-color:#6b4d15}
-  .actions{display:flex; gap:8px; margin-top:auto; padding-top:8px}
-  .actions a,.actions button{flex:1; text-align:center; padding:12px 6px; border-radius:12px;
-    font-size:14.5px; font-weight:700; cursor:pointer; text-decoration:none}
+  .badge.title{background:#1d2c3f; color:#9fc7f5; border-color:#2c4a6e}
+  .badge.dist{background:#2a1d3f; color:#cdb2f5; border-color:#46306e}
+  .actions{display:flex; gap:8px; margin-top:auto; padding-top:9px}
+  .actions a,.actions button{flex:1; text-align:center; padding:13px 6px; border-radius:13px;
+    font-size:14.5px; font-weight:750; cursor:pointer; text-decoration:none; border:0}
   .open{background:var(--accent); color:#04150b}
   .ghost{background:var(--panel2); color:var(--text); border:1px solid var(--line)}
   .ghost.saved{background:#123524; color:#7ee2a8}
   section.box{background:var(--panel); border:1px solid var(--line);
-              border-radius:var(--radius); padding:16px; margin:16px 0}
-  section.box h2{margin:0 0 10px; font-size:18px}
+              border-radius:var(--radius); padding:17px; margin:18px 0; box-shadow:var(--shadow)}
+  section.box h2{margin:0 0 8px; font-size:19px}
+  section.box h3{margin:16px 0 8px; font-size:15.5px; color:#cfe6d8}
   .top3row{display:flex; justify-content:space-between; gap:10px; padding:10px 0;
            border-top:1px solid var(--line); font-size:14.5px}
   .top3row:first-of-type{border-top:0}
-  .offer{color:var(--accent); font-weight:800; white-space:nowrap}
-  .cov{display:flex; justify-content:space-between; gap:10px; padding:8px 0;
-       border-top:1px solid var(--line); font-size:13.5px}
+  .offer{color:var(--accent); font-weight:850; white-space:nowrap}
+  .legend{display:flex; gap:14px; flex-wrap:wrap; font-size:13.5px; color:var(--muted); margin:6px 0 4px}
+  .dot{display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:6px; vertical-align:-1px}
+  .dot.g{background:var(--accent)} .dot.y{background:var(--warn)}
+  .cov{display:flex; justify-content:space-between; align-items:center; gap:12px;
+       padding:11px 0; border-top:1px solid var(--line); font-size:14px}
   .cov:first-of-type{border-top:0}
-  .cov .note{color:var(--muted); font-size:12.5px}
-  .st-checked{color:var(--accent); font-weight:700}
-  .st-blocked{color:var(--bad); font-weight:700}
-  .st-manual,.st-not-checked{color:var(--warn); font-weight:700}
-  .fblink{display:block; padding:14px; margin:8px 0; border-radius:12px; text-decoration:none;
-          background:#1877f2; color:#fff; font-weight:700; font-size:15px}
-  .empty{text-align:center; color:var(--muted); padding:36px 16px; font-size:15px; line-height:1.6}
-  footer{color:var(--muted); font-size:12.5px; text-align:center; padding:10px 20px; line-height:1.6}
-  details summary{cursor:pointer; font-weight:700; font-size:15px}
-  details p{color:var(--muted); font-size:13.5px; line-height:1.6}
+  .cov .note{color:var(--muted); font-size:12.5px; line-height:1.45; margin-top:2px}
+  .pill{flex:0 0 auto; font-size:12.5px; font-weight:800; padding:7px 12px; border-radius:999px}
+  .pill.auto{background:#123524; color:#7ee2a8; border:1px solid #1d5c3a}
+  .pill.tap{background:#3a2a10; color:#fbbf24; border:1px solid #6b4d15}
+  .tapgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:9px}
+  .tapbtn{display:block; padding:14px; border-radius:13px; text-decoration:none;
+          background:var(--panel2); color:var(--text); font-weight:700; font-size:14.5px;
+          border:1px solid var(--line); line-height:1.35}
+  .tapbtn:active{transform:scale(.99)}
+  .tapbtn small{display:block; color:var(--muted); font-weight:600; font-size:12px; margin-top:3px}
+  .tapbtn.fb{background:#1877f2; color:#fff; border-color:#1877f2}
+  .tapbtn.fb small{color:#d6e7fd}
+  .empty{text-align:center; color:var(--muted); padding:38px 18px; font-size:15px; line-height:1.65;
+         background:var(--panel); border:1px dashed var(--line); border-radius:var(--radius)}
+  .empty b{color:var(--text)}
+  footer{color:var(--muted); font-size:12.5px; text-align:center; padding:10px 20px; line-height:1.65}
+  details summary{cursor:pointer; font-weight:750; font-size:15px}
+  details p{color:var(--muted); font-size:13.5px; line-height:1.65}
   code{background:var(--panel2); padding:2px 6px; border-radius:6px; font-size:12.5px}
+  .install{display:none}
+  .install.show{display:block}
 </style>
 </head>
 <body>
-<header>
-  <h1>🚗 Vehicle Dashboard</h1>
-  <div class="sub">Azka Motors · problem Prius · 4Runner 4x4 · LX 570 accident · South Fulton, GA 30349 · 600 miles + all Florida</div>
-  <button id="searchBtn">🔎 Search Cars Now</button>
-  <div id="status">Loading latest cars…</div>
+<header id="hdr">
+  <div class="headwrap">
+    <h1>🚗 Vehicle Dashboard</h1>
+    <div class="sub">Azka Motors · problem Prius · 4Runner V6 4x4 · LX 570 accident<br>
+      South Fulton, GA 30349 · 600 miles + all Florida · searches itself every 30 minutes</div>
+    <button id="searchBtn">🔎 Search Cars Now</button>
+    <div id="status">Loading latest cars…</div>
+  </div>
 </header>
 
 <main>
-  <div class="tabs" id="tabs"></div>
+  <div class="tabbar"><div class="tabs" id="tabs"></div></div>
 
   <div class="controls">
     <input id="q" type="search" placeholder="Search title, city, source…" autocomplete="off">
-    <select id="sort">
+    <select id="sort" aria-label="Sort cars">
       <option value="profit">Sort: Best profit</option>
       <option value="priceAsc">Sort: Price low → high</option>
       <option value="priceDesc">Sort: Price high → low</option>
@@ -110,7 +147,7 @@
       <option value="newest">Sort: Newest listing</option>
       <option value="yearDesc">Sort: Newest year</option>
     </select>
-    <select id="filter">
+    <select id="filter" aria-label="Filter cars">
       <option value="all">Show: All cars</option>
       <option value="saved">Show: Saved only</option>
       <option value="under">Show: Within price guidance</option>
@@ -122,64 +159,149 @@
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden></div>
 
-  <section class="box">
-    <h2>Facebook Marketplace — tap to search</h2>
-    <p class="meta" style="margin:0 0 6px">Facebook needs your own login, so this page never scrapes it.
-    These buttons open Facebook already searched for you, newest first.</p>
-    <div id="fblinks"></div>
+  <section class="box" id="tapBox">
+    <h2>👆 Tap to search yourself</h2>
+    <p class="meta" style="margin:0">Some websites block automatic search, and Facebook needs
+      your own login. These buttons open each website <b>already searched for you</b> —
+      your car type, price limit and area filled in, newest first where the site allows it.
+      They follow the tab you picked above.</p>
+    <div id="taplinks"></div>
   </section>
 
   <section class="box">
     <h2>Which websites were checked?</h2>
+    <div class="legend">
+      <span><span class="dot g"></span><b style="color:var(--text)">Green</b> = searched automatically for you</span>
+      <span><span class="dot y"></span><b style="color:var(--text)">Yellow</b> = tap a button above to search yourself</span>
+    </div>
     <div id="coverage"></div>
+  </section>
+
+  <section class="box install" id="installBox">
+    <h2>📱 Use it like an app</h2>
+    <p class="meta" id="installText" style="margin:0"></p>
   </section>
 
   <section class="box">
     <details>
       <summary>How the Search button works</summary>
-      <p>The scheduled search (GitHub Actions, every 30 minutes) does the real looking and saves
-      fresh cars into <code>data/listings.json</code>. Tapping <b>Search Cars Now</b> instantly
-      re-loads the newest saved results. If the data is older than about 35 minutes, the button
-      also tells you when the next automatic search is due.</p>
-      <p>Optional later step: if you create a GitHub token and save it in this page's settings
-      (stored only in your phone browser, never in the code), the button can also start a fresh
-      search run immediately. See README.md — it is optional and not needed for normal use.</p>
-      <p>This dashboard never messages a seller and never bids. You always decide and pay yourself.</p>
+      <p>The automatic search runs every 30 minutes on its own and saves fresh cars.
+      Tapping <b>Search Cars Now</b> instantly loads the newest saved results.
+      The yellow websites above block automatic search, so their buttons open the
+      search for you to look at yourself — nothing is scraped, no login or password
+      is used, and no seller is ever messaged and nothing is ever bid on.</p>
+      <p>Optional later step: if you save a GitHub token in this page's storage
+      (only on your phone, never in the code), the button can also start a fresh
+      search run immediately. See README.md — it is optional.</p>
     </details>
   </section>
 </main>
 
 <footer>
   Prices, titles and damage are what the listing said — always verify title, VIN and
-  drivetrain before traveling or paying. Saved/hidden cars stay on this phone only.
+  drivetrain before traveling or paying. Saved/hidden cars stay on this device only.
 </footer>
 
 <script>
 "use strict";
-const CATEGORIES = [
-  ["all", "All cars"],
-  ["prius-2010-2016", "Prius 2010–2016 problem"],
-  ["prius-2017-2026", "Prius 2017–2026 problem"],
-  ["prius-high-trim", "2017+ High-Trim Prius ★"],
-  ["4runner", "4Runner 2006+"],
-  ["lx570", "LX 570 Accident"],
-  ["saved", "♥ Saved"],
+/* ---------------------------------------------------------- categories
+   One definition drives the tabs AND every one-tap search button, so the
+   buttons always match the tab Pashtunzai is looking at.            */
+const ZIP = "30349", LAT = 33.606313, LON = -84.534249;
+const CATS = [
+  {key:"all", label:"All cars"},
+  {key:"prius-2010-2016", label:"Prius 2010–2016 problem",
+   q:"toyota prius salvage", q2:"prius v salvage", years:[2010,2016], cap:3000,
+   make:"toyota", model:"toyota-prius", cg:"m7/d15"},
+  {key:"prius-2017-2026", label:"Prius 2017–2026 problem",
+   q:"toyota prius salvage", q2:"prius prime salvage", years:[2017,2026], cap:8000,
+   make:"toyota", model:"toyota-prius", cg:"m7/d15"},
+  {key:"prius-high-trim", label:"2017+ High-Trim Prius ★",
+   q:"prius prime advanced", q2:"prius four touring", years:[2017,2026], cap:null,
+   make:"toyota", model:"toyota-prius", cg:"m7/d15"},
+  {key:"4runner", label:"4Runner 2006+",
+   q:"toyota 4runner 4x4", q2:"4runner salvage", years:[2006,2026], cap:null,
+   make:"toyota", model:"toyota-4runner", cg:"m7/d290"},
+  {key:"lx570", label:"LX 570 Accident",
+   q:"lexus lx 570 salvage", q2:"lexus lx 570 accident", years:[2010,2026], cap:null,
+   make:"lexus", model:"lexus-lx_570", cg:null},
+  {key:"saved", label:"♥ Saved"},
 ];
-const FB_FALLBACK = [
-  {label:"Facebook: Prius salvage / problem (2010–2016)",
-   url:"https://www.facebook.com/marketplace/search/?query=toyota+prius+salvage&maxPrice=3000&sortBy=creation_time_descend"},
-  {label:"Facebook: Prius v / Prius c problem cars",
-   url:"https://www.facebook.com/marketplace/search/?query=prius+v+salvage&maxPrice=3000&sortBy=creation_time_descend"},
-  {label:"Facebook: Prius 2017+ salvage / problem",
-   url:"https://www.facebook.com/marketplace/search/?query=toyota+prius+salvage+2019&maxPrice=8000&sortBy=creation_time_descend"},
-  {label:"Facebook: Prius Prime Advanced / Limited",
-   url:"https://www.facebook.com/marketplace/search/?query=prius+prime+advanced&sortBy=creation_time_descend"},
-  {label:"Facebook: 4Runner 4x4 (2006+)",
-   url:"https://www.facebook.com/marketplace/search/?query=toyota+4runner+4x4&sortBy=creation_time_descend"},
-  {label:"Facebook: Lexus LX 570 accident / salvage",
-   url:"https://www.facebook.com/marketplace/search/?query=lexus+lx+570+salvage&sortBy=creation_time_descend"},
-];
+const catByKey = k => CATS.find(c => c.key === k);
+const enc = encodeURIComponent;
 
+/* ------------------------------------------- one-tap search URL builders
+   Real public search URLs for each site, pre-filled with the category's
+   keywords, year range, price cap and the South Fulton / Atlanta area,
+   newest first where the site supports it in the URL.               */
+function tapLinks(cat){
+  const [y0, y1] = cat.years, cap = cat.cap;
+  const links = [];
+  const add = (site, label, url, fb) => links.push({site, label, url, fb: !!fb});
+
+  // Facebook Marketplace (manual: needs his login; newest first)
+  for (const q of [cat.q, cat.q2]){
+    const p = new URLSearchParams({query:q, latitude:LAT, longitude:LON,
+      radius:600, sortBy:"creation_time_descend"});
+    if (cap) p.set("maxPrice", cap);
+    add("Facebook Marketplace", `Facebook: ${q}`,
+        "https://www.facebook.com/marketplace/search/?" + p, true);
+  }
+  // Craigslist — Atlanta + Florida (Miami, Orlando, Tampa, Jacksonville)
+  for (const [city, name] of [["atlanta","Atlanta, GA"],["miami","Miami, FL"],
+      ["orlando","Orlando, FL"],["tampa","Tampa, FL"],["jacksonville","Jacksonville, FL"]]){
+    const p = new URLSearchParams({query:cat.q, sort:"date",
+      min_auto_year:y0, max_auto_year:y1});
+    if (cap) p.set("max_price", cap);
+    add("Craigslist", `Craigslist ${name}: ${cat.q}`,
+        `https://${city}.craigslist.org/search/cta?` + p);
+  }
+  // eBay Motors — Cars & Trucks, newest first, near 30349
+  {
+    const p = new URLSearchParams({_nkw:cat.q, _sop:10, _stpos:ZIP, _sadis:600});
+    if (cap){ p.set("_udhi", cap); p.set("_mPrRngCbx", 1); }
+    add("eBay Motors", `eBay Motors: ${cat.q}`,
+        "https://www.ebay.com/sch/Cars-Trucks/6001/i.html?" + p);
+  }
+  // Copart + IAA salvage auctions (keyword search; bid only if he decides)
+  add("Copart", `Copart auction: ${cat.q}`,
+      "https://www.copart.com/lotSearchResults/?free=true&query=" + enc(cat.q));
+  add("IAA", `IAA auction: ${cat.q}`,
+      "https://www.iaai.com/Search?searchkeyword=" + enc(cat.q));
+  // Cars.com — used, 500 mi of 30349, newest listed first
+  {
+    const p = new URLSearchParams({stock_type:"used", zip:ZIP,
+      maximum_distance:500, year_min:y0, year_max:y1,
+      keyword:cat.q.split(" ").slice(-1)[0], sort:"listed_at_desc"});
+    p.append("makes[]", cat.make); p.append("models[]", cat.model);
+    if (cap) p.set("list_price_max", cap);
+    add("Cars.com", `Cars.com near Atlanta: ${cat.label}`,
+        "https://www.cars.com/shopping/results/?" + p);
+  }
+  // Autotrader — Atlanta, 500 mi, newest listed first
+  {
+    const p = new URLSearchParams({zip:ZIP, searchRadius:500,
+      startYear:y0, endYear:y1, keywordPhrases:cat.q, sortBy:"datelistedDESC"});
+    if (cap) p.set("maxPrice", cap);
+    add("Autotrader", `Autotrader near Atlanta: ${cat.q}`,
+        "https://www.autotrader.com/cars-for-sale/all-cars/atlanta-ga?" + p);
+  }
+  // CarGurus — 500 mi of 30349, newest listings first (AGE_IN_DAYS asc)
+  {
+    const p = new URLSearchParams({zip:ZIP, distance:500, minYear:y0, maxYear:y1,
+      sortType:"AGE_IN_DAYS", sortDirection:"ASC"});
+    if (cat.cg) p.set("makeModelTrimPaths", "m7,m7/" + cat.cg.split("/")[1]);
+    if (cap) p.set("maxPrice", cap);
+    add("CarGurus", `CarGurus near Atlanta: ${cat.label}`,
+        "https://www.cargurus.com/search?" + p);
+  }
+  // OfferUp — also searched automatically, button for a live look
+  add("OfferUp", `OfferUp: ${cat.q}`,
+      "https://offerup.com/search?" + new URLSearchParams({q:cat.q, radius:500}));
+  return links;
+}
+
+/* --------------------------------------------------------------- state */
 let DATA = {listings: [], coverage: [], facebookLinks: [], top3HighTrim: [], generatedAt: null};
 let activeTab = "all";
 const store = {
@@ -227,33 +349,36 @@ function renderTabs(){
     counts[x.category] = (counts[x.category]||0) + 1;
     if (saved.has(x.id)) counts.saved = (counts.saved||0) + 1;
   }
-  $("tabs").innerHTML = CATEGORIES.map(([key,label]) =>
-    `<button class="tab ${key===activeTab?"active":""}" data-tab="${key}">
-       ${esc(label)} <span class="n">${counts[key]||0}</span></button>`).join("");
+  $("tabs").innerHTML = CATS.map(c =>
+    `<button class="tab ${c.key===activeTab?"active":""}" data-tab="${c.key}">
+       ${esc(c.label)} <span class="n">${counts[c.key]||0}</span></button>`).join("");
   document.querySelectorAll(".tab").forEach(b =>
     b.addEventListener("click", () => { activeTab = b.dataset.tab; render(); }));
 }
 
-function card(x){
+function card(x, hero){
   const saved = store.saved.has(x.id);
   const place = [x.city, x.state].filter(Boolean).join(", ") || "Location not stated";
-  const dist = x.distanceMiles == null ? "" :
-    ` · ~${x.distanceMiles} mi${x.distanceApprox ? " (approx)" : ""}${x.florida ? " · FL" : ""}`;
+  const dist = x.distanceMiles == null ? null :
+    `~${x.distanceMiles} mi${x.distanceApprox ? " approx" : ""}${x.florida ? " · Florida" : ""}`;
   const img = x.imageUrl
     ? `<img src="${esc(x.imageUrl)}" alt="${esc(x.title)}" loading="lazy"
          onerror="this.outerHTML='<div class=noimg>No photo loaded — open the listing to see it</div>'">`
     : `<div class="noimg">No photo in the feed — open the listing to see it</div>`;
   const badges = [
-    x.profitScore != null ? `<span class="badge score">Profit score ${x.profitScore}/100</span>` : "",
+    x.profitScore != null ? `<span class="badge score">★ Profit ${x.profitScore}/100</span>` : "",
     x.suggestedOffer ? `<span class="badge">Offer idea ${fmt$(x.suggestedOffer)}</span>` : "",
+    `<span class="badge title">${esc(x.titleStatus)}</span>`,
+    dist ? `<span class="badge dist">📍 ${esc(dist)}</span>` : "",
     x.aboveGuidance ? `<span class="badge warn">Above price guidance</span>` : "",
     ...(x.flags||[]).map(f => `<span class="badge warn">${esc(f)}</span>`),
   ].join("");
-  return `<article class="card">${img}<div class="body">
+  return `<article class="card ${hero ? "hero" : ""}">
+    <div class="ph">${img}${hero ? `<span class="heroTag">🏆 Best deal right now</span>` : ""}</div>
+    <div class="body">
     <div class="price ${x.aboveGuidance ? "above" : ""}">${esc(x.priceLabel)}</div>
     <div class="title">${esc(x.title)}</div>
-    <div class="meta"><b>${esc(place)}</b>${esc(dist)}<br>
-      ${esc(fmtMi(x.mileage))} · ${esc(x.titleStatus)}<br>
+    <div class="meta"><b>${esc(place)}</b> · ${esc(fmtMi(x.mileage))}<br>
       Damage/problem: ${esc(x.damage)}<br>
       ${x.drivetrain ? `Drivetrain: <b>${esc(x.drivetrain)}</b><br>` : ""}
       Source: <b>${esc(x.source)}</b> · Seller: ${esc(x.sellerType)}
@@ -271,7 +396,7 @@ function card(x){
 
 function renderTop3(){
   const rows = DATA.top3HighTrim || [];
-  if (activeTab !== "all" && activeTab !== "prius-high-trim" || !rows.length){
+  if ((activeTab !== "all" && activeTab !== "prius-high-trim") || !rows.length){
     $("top3").innerHTML = ""; return;
   }
   $("top3").innerHTML = `<section class="box"><h2>★ Top 3 high-trim Prius — best profit first</h2>` +
@@ -283,30 +408,66 @@ function renderTop3(){
     `</section>`;
 }
 
+/* Plain-language coverage: green = automatic, yellow = tap yourself.
+   Technical wording from older data files is translated, never shown. */
+function plainCoverage(c){
+  const auto = c.status === "checked";
+  let note;
+  if (c.source === "Facebook Marketplace")
+    note = "Needs your own Facebook login, so it is never searched automatically. Use the blue buttons above.";
+  else if (auto)
+    note = `Searched automatically · found ${c.rawFound ?? 0} listing(s), kept ${c.listingsKept} that match your rules.`;
+  else if (c.status === "manual")
+    note = "Tap a button above to search this site yourself.";
+  else
+    note = "This site blocks automatic search. Tap a button above to search it yourself — it opens already filled in.";
+  return {auto, note,
+          pill: auto ? "🟢 Automatic" : "🟡 Tap to search"};
+}
+
 function renderCoverage(){
   const rows = DATA.coverage || [];
-  $("coverage").innerHTML = rows.length ? rows.map(c => `<div class="cov">
-      <div><b>${esc(c.source)}</b> — kept ${c.listingsKept} car(s)
-        <div class="note">${esc(c.note || "")}</div></div>
-      <div class="st-${esc(c.status)}">${esc(c.status)}</div></div>`).join("")
-    : `<p class="meta">No search has run yet.</p>`;
-  const links = (DATA.facebookLinks && DATA.facebookLinks.length)
-    ? DATA.facebookLinks : FB_FALLBACK;
-  $("fblinks").innerHTML = links.map(l =>
-    `<a class="fblink" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} →</a>`).join("");
+  $("coverage").innerHTML = rows.length ? rows.map(c => {
+      const p = plainCoverage(c);
+      return `<div class="cov">
+        <div><b>${esc(c.source)}</b>${c.listingsKept ? ` — ${c.listingsKept} car(s) on this page` : ""}
+          <div class="note">${esc(p.note)}</div></div>
+        <span class="pill ${p.auto ? "auto" : "tap"}">${p.pill}</span></div>`;
+    }).join("")
+    : `<p class="meta">No automatic search has run yet. The tap-to-search buttons above work right now.</p>`;
+}
+
+function renderTapLinks(){
+  const cats = (activeTab === "all" || activeTab === "saved")
+    ? CATS.filter(c => c.q) : [catByKey(activeTab)].filter(c => c && c.q);
+  $("taplinks").innerHTML = cats.map(cat => {
+    const links = tapLinks(cat);
+    const groups = {};
+    for (const l of links) (groups[l.site] = groups[l.site] || []).push(l);
+    return `<h3>${esc(cat.label)}${cat.cap ? ` · up to ${fmt$(cat.cap)}` : ""}</h3>
+      <div class="tapgrid">` + links.map(l =>
+        `<a class="tapbtn ${l.fb ? "fb" : ""}" href="${esc(l.url)}" target="_blank" rel="noopener">
+           ${esc(l.label)} →<small>${esc(l.site)} · opens already searched</small></a>`).join("") +
+      `</div>`;
+  }).join("");
 }
 
 function render(){
-  renderTabs(); renderTop3(); renderCoverage();
+  renderTabs(); renderTop3(); renderCoverage(); renderTapLinks();
   const rows = visibleListings();
-  $("grid").innerHTML = rows.map(card).join("");
+  const heroId = (activeTab === "all" && $("sort").value === "profit" && rows.length)
+    ? rows[0].id : null;
+  $("grid").innerHTML = rows.map(x => card(x, x.id === heroId)).join("");
   const empty = $("empty");
   if (!rows.length){
     empty.hidden = false;
     empty.innerHTML = DATA.listings.length
-      ? "No cars match this tab/filter right now.<br>Try another tab, or tap <b>Search Cars Now</b>."
-      : "No cars saved yet.<br>The automatic search runs every 30 minutes once this is hosted " +
-        "(see README). Meanwhile, use the blue Facebook buttons below — they open live searches.";
+      ? "<b>No cars match this tab/filter right now.</b><br>" +
+        "Try another tab, clear the search box, or use the tap-to-search buttons below."
+      : "<b>No automatic cars yet.</b><br>" +
+        "OfferUp is searched automatically every 30 minutes. The other websites block " +
+        "automatic search, so use the <b>tap-to-search buttons below</b> — each one opens " +
+        "that site already searched for your cars, newest first.";
   } else empty.hidden = true;
   document.querySelectorAll("[data-save]").forEach(b =>
     b.addEventListener("click", () => {
@@ -320,11 +481,16 @@ function render(){
     }));
 }
 
-function ageText(){
-  if (!DATA.generatedAt) return "No search results yet.";
-  const mins = Math.max(0, Math.round((Date.now() - new Date(DATA.generatedAt)) / 60000));
-  const when = new Date(DATA.generatedAt).toLocaleString();
-  return `${DATA.listings.length} car(s) · last search ${when} (${mins} min ago)`;
+function statusText(){
+  if (!DATA.generatedAt) return "No automatic search results yet — tap-to-search buttons below work now.";
+  const gen = new Date(DATA.generatedAt);
+  const mins = Math.max(0, Math.round((Date.now() - gen) / 60000));
+  const next = new Date(gen.getTime() + 30 * 60000);
+  const nextTxt = next > new Date()
+    ? `next automatic search about ${next.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}`
+    : "next automatic search due any minute";
+  return `<b>${DATA.listings.length} car(s)</b> · last search ${gen.toLocaleString()} ` +
+         `(${mins} min ago) · ${nextTxt}`;
 }
 
 async function loadData(manual){
@@ -333,30 +499,24 @@ async function loadData(manual){
   $("status").textContent = manual ? "Searching — loading the newest cars…" : "Loading latest cars…";
   try {
     const r = await fetch("data/listings.json?t=" + Date.now(), {cache: "no-store"});
-    if (!r.ok) throw new Error("HTTP " + r.status);
+    if (!r.ok) throw new Error("load failed");
     DATA = await r.json();
     render();
-    let msg = ageText();
-    const ageMin = DATA.generatedAt
-      ? (Date.now() - new Date(DATA.generatedAt)) / 60000 : 9999;
-    if (manual && ageMin > 35)
-      msg += " · Next automatic search runs within ~30 minutes.";
-    $("status").textContent = msg;
+    $("status").innerHTML = statusText();
     if (manual) maybeTriggerWorkflow();
   } catch(e){
     $("status").textContent =
-      "Could not load data/listings.json yet — the first automatic search may not have run. " +
-      "Facebook buttons below still work.";
+      "Could not load the latest cars yet — the tap-to-search buttons below still work.";
     render();
   } finally { btn.disabled = false; }
 }
 
-/* Optional: if Pashtunzai later saves a GitHub token + repo in this phone's
+/* Optional: if Pashtunzai later saves a GitHub token + repo in this device's
    browser storage (keys vd-gh-token / vd-gh-repo), the Search button also
    starts a fresh GitHub Actions run. No token is ever in the code. */
 async function maybeTriggerWorkflow(){
   const token = localStorage.getItem("vd-gh-token");
-  const repo = localStorage.getItem("vd-gh-repo"); // e.g. "username/vehicle-dashboard"
+  const repo = localStorage.getItem("vd-gh-repo");
   if (!token || !repo) return;
   try {
     const r = await fetch(
@@ -366,13 +526,39 @@ async function maybeTriggerWorkflow(){
                  "Accept": "application/vnd.github+json"},
        body: JSON.stringify({ref: "main"})});
     if (r.ok || r.status === 204)
-      $("status").textContent += " Fresh search started — tap again in ~2 minutes.";
+      $("status").innerHTML += " Fresh search started — tap again in ~2 minutes.";
   } catch(e){ /* silent: scheduled search still runs */ }
 }
 
+/* Install hint, only when not already running as an installed app. */
+function installHint(){
+  const standalone = window.matchMedia("(display-mode: standalone)").matches
+    || window.navigator.standalone;
+  if (standalone) return;
+  const ua = navigator.userAgent;
+  let txt = null;
+  if (/iPhone|iPad/.test(ua))
+    txt = "On this iPhone: open this page in <b>Safari</b>, tap <b>Share</b>, " +
+          "then <b>Add to Home Screen</b>. You get a Cars icon that opens full-screen like an app.";
+  else if (/Macintosh/.test(ua))
+    txt = "On this Mac: in <b>Safari</b> choose <b>File → Add to Dock</b>, " +
+          "or in <b>Chrome</b> click the install icon in the address bar. " +
+          "The dashboard then lives in your Dock like an app.";
+  else if (/Android/.test(ua))
+    txt = "On this phone: tap the browser menu <b>⋮</b>, then <b>Add to Home screen</b> / <b>Install app</b>.";
+  if (txt){ $("installText").innerHTML = txt; $("installBox").classList.add("show"); }
+}
+
+function setHeadHeight(){
+  document.documentElement.style.setProperty(
+    "--headh", $("hdr").offsetHeight + "px");
+}
+window.addEventListener("resize", setHeadHeight);
+
 $("searchBtn").addEventListener("click", () => loadData(true));
 ["q","sort","filter"].forEach(id => $(id).addEventListener("input", render));
-loadData(false);
+setHeadHeight(); installHint(); loadData(false);
+setInterval(() => { if (DATA.generatedAt) $("status").innerHTML = statusText(); }, 60000);
 
 if ("serviceWorker" in navigator)
   navigator.serviceWorker.register("sw.js").catch(() => {});
