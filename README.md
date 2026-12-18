@@ -17,6 +17,8 @@ needed for it to run.
 - Toyota 4Runner 2006 and up — V6 4x4 only; if the listing does not prove
   4x4 it is labeled **UNCONFIRMED**
 - Lexus LX 570 2010 and up — accident cars only
+- Lexus CT 200h 2010 and up (US model years 2011–2017) — any condition,
+  problem cars especially wanted, guidance $4,500 or less
 - Base: South Fulton, GA 30349. 600-mile focus, plus all of Florida
   (flagged when past 600 miles)
 
@@ -103,8 +105,16 @@ You need a free GitHub account. Nothing here costs money.
 
 - **Search Cars Now** loads the newest saved results instantly.
   The automatic search refreshes them every 30 minutes.
-- Tabs switch between Prius 2010–2016, Prius 2017–2026, high-trim Prius,
-  4Runner, LX 570, and your Saved cars.
+- **One tab per model, near the front:** All cars, **Prius — All**,
+  **4Runner — All**, **LX 570 — All** and **Lexus CT 200h — All**
+  (2010 and up; US model years are 2011–2017, shown even when it has
+  0 cars), plus a tab for any other model found in the data
+  (Corolla, GX460, Tesla, …). Inside a model tab, optional chips
+  narrow it — for Prius: All Prius / 2010–2016 / 2017–2026 /
+  High-trim / Prius v / Prius c / Prime — or leave it on All to see
+  every one of that model, newest first. The existing separate tabs
+  (Prius 2010–2016, Prius 2017–2026, high-trim Prius, 4Runner,
+  LX 570) and Saved cars are still there too.
 - **♡ Save** and **Hide** are remembered on that phone only.
 - **Latest listings first:** every section opens sorted **🆕 Newest
   first** (a one-time reset replaces any older remembered sort, then

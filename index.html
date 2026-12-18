@@ -50,6 +50,18 @@
        color:var(--text); padding:11px 16px; border-radius:999px; font-size:14.5px; cursor:pointer}
   .tab.active{background:var(--accent); color:#04150b; font-weight:800; border-color:var(--accent)}
   .tab .n{opacity:.75; font-size:12px; font-weight:700}
+  .modelbar{display:none; padding:0 0 2px}
+  .modelbar.show{display:block}
+  .modelhead{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap}
+  .modelhead b{font-size:15.5px}
+  .modelhead span{color:var(--muted); font-size:12.5px}
+  .modelchips{display:flex; gap:8px; overflow-x:auto; padding:8px 0 2px; scrollbar-width:none}
+  .modelchips::-webkit-scrollbar{display:none}
+  .modelchip{flex:0 0 auto; min-height:48px; border:1px solid var(--line); background:var(--panel);
+        color:var(--text); padding:11px 15px; border-radius:999px; font-size:14.5px;
+        font-weight:700; cursor:pointer}
+  .modelchip.active{background:var(--accent); color:#04150b; border-color:var(--accent); font-weight:900}
+  .modelchip .n{opacity:.75; font-size:12px}
   .sortbar{padding:2px 0 0}
   .sorthead{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap}
   .sorthead b{font-size:15.5px}
@@ -206,6 +218,11 @@
 <main>
   <div class="tools" id="tools">
     <div class="tabs" id="tabs"></div>
+    <div class="modelbar" id="modelBar" aria-label="Filter inside this model">
+      <div class="modelhead"><b id="modelTitle"></b>
+        <span>Optional — leave on “All” to see every one, newest first.</span></div>
+      <div class="modelchips" id="modelChips"></div>
+    </div>
 
     <div class="sortbar" aria-label="Sort cars in this section">
       <div class="sorthead"><b id="sortTitle">Sort this section</b>
@@ -317,24 +334,204 @@
 const ZIP = "30349", LAT = 33.606313, LON = -84.534249;
 const CATS = [
   {key:"all", label:"All cars"},
+  {key:"model-prius", label:"Prius — All", model:"prius",
+   q:"toyota prius", q2:"prius v prius c prius prime", years:[2010,2026], cap:null,
+   make:"toyota", modelSlug:"toyota-prius", cg:"m7/d15"},
+  {key:"model-4runner", label:"4Runner — All", model:"4runner",
+   q:"toyota 4runner 4x4", q2:"4runner salvage", years:[2006,2026], cap:null,
+   make:"toyota", modelSlug:"toyota-4runner", cg:"m7/d290"},
+  {key:"model-lx570", label:"LX 570 — All", model:"lx570",
+   q:"lexus lx 570", q2:"lexus lx 570 salvage", years:[2010,2026], cap:null,
+   make:"lexus", modelSlug:"lexus-lx_570", cg:null},
   {key:"prius-2010-2016", label:"Prius 2010–2016 problem",
    q:"toyota prius salvage", q2:"prius v salvage", years:[2010,2016], cap:3000,
-   make:"toyota", model:"toyota-prius", cg:"m7/d15"},
+   make:"toyota", modelSlug:"toyota-prius", cg:"m7/d15"},
   {key:"prius-2017-2026", label:"Prius 2017–2026 problem",
    q:"toyota prius salvage", q2:"prius prime salvage", years:[2017,2026], cap:8000,
-   make:"toyota", model:"toyota-prius", cg:"m7/d15"},
+   make:"toyota", modelSlug:"toyota-prius", cg:"m7/d15"},
   {key:"prius-high-trim", label:"2017+ High-Trim Prius ★",
    q:"prius prime advanced", q2:"prius four touring", years:[2017,2026], cap:null,
-   make:"toyota", model:"toyota-prius", cg:"m7/d15"},
+   make:"toyota", modelSlug:"toyota-prius", cg:"m7/d15"},
   {key:"4runner", label:"4Runner 2006+",
    q:"toyota 4runner 4x4", q2:"4runner salvage", years:[2006,2026], cap:null,
-   make:"toyota", model:"toyota-4runner", cg:"m7/d290"},
+   make:"toyota", modelSlug:"toyota-4runner", cg:"m7/d290"},
   {key:"lx570", label:"LX 570 Accident",
    q:"lexus lx 570 salvage", q2:"lexus lx 570 accident", years:[2010,2026], cap:null,
-   make:"lexus", model:"lexus-lx_570", cg:null},
+   make:"lexus", modelSlug:"lexus-lx_570", cg:null},
   {key:"saved", label:"♥ Saved"},
 ];
 const catByKey = k => CATS.find(c => c.key === k);
+
+/* ------------------------------------------------ one tab per model
+   Prius / 4Runner / LX 570 tabs are always near the front. Any other
+   model found in the data (Corolla, CT 200h, GX460, Tesla, ...) gets
+   its own "Model — All" tab dynamically. Inside a model tab, optional
+   chips narrow it; "All" shows every one of that model, newest first. */
+const yr = x => { const n = Number(x.year); return isNaN(n) ? null : n; };
+const txt = x => [x.title, x.category, x.damage, x.trim].join(" ").toLowerCase();
+const MODELS = [
+  {key:"prius", label:"Prius", always:true,
+   q:"toyota prius", q2:"prius v prius c prius prime", years:[2010,2026],
+   make:"toyota", modelSlug:"toyota-prius", cg:"m7/d15",
+   match:x => String(x.category||"").startsWith("prius") || /\bprius\b/.test(txt(x)),
+   filters:[
+     {key:"all", label:"All Prius", test:() => true},
+     {key:"p1016", label:"2010–2016", test:x => x.category === "prius-2010-2016" || (yr(x) >= 2010 && yr(x) <= 2016)},
+     {key:"p1726", label:"2017–2026", test:x => x.category === "prius-2017-2026" || (yr(x) >= 2017 && yr(x) <= 2026)},
+     {key:"high", label:"High-trim ★", test:x => x.category === "prius-high-trim"},
+     {key:"v", label:"Prius v", test:x => /prius\s*v\b/.test(txt(x))},
+     {key:"c", label:"Prius c", test:x => /prius\s*c\b/.test(txt(x))},
+     {key:"prime", label:"Prime / Plug-in", test:x => /prius\s*(prime|plug)/.test(txt(x)) || /plug-?in/.test(txt(x))},
+   ]},
+  {key:"4runner", label:"4Runner", always:true,
+   q:"toyota 4runner 4x4", q2:"4runner salvage", years:[2006,2026],
+   make:"toyota", modelSlug:"toyota-4runner", cg:"m7/d290",
+   match:x => x.category === "4runner" || /4\s?runner/.test(txt(x)),
+   filters:[
+     {key:"all", label:"All 4Runner", test:() => true},
+     {key:"y0609", label:"2006–2009", test:x => yr(x) >= 2006 && yr(x) <= 2009},
+     {key:"y10", label:"2010+", test:x => yr(x) >= 2010},
+     {key:"sr5", label:"SR5", test:x => /\bsr5\b/.test(txt(x))},
+     {key:"limited", label:"Limited", test:x => /limited/.test(txt(x))},
+     {key:"trail", label:"Trail / TRD", test:x => /trail|trd/.test(txt(x))},
+     {key:"urban", label:"Urban Runner", test:x => /urban runner/.test(txt(x))},
+   ]},
+  {key:"lx570", label:"LX 570", always:true,
+   q:"lexus lx 570", q2:"lexus lx 570 salvage", years:[2010,2026],
+   make:"lexus", modelSlug:"lexus-lx_570", cg:null,
+   match:x => x.category === "lx570" || /lx\s?570/.test(txt(x)),
+   filters:[
+     {key:"all", label:"All LX 570", test:() => true},
+     {key:"y1015", label:"2010–2015", test:x => yr(x) >= 2010 && yr(x) <= 2015},
+     {key:"y16", label:"2016+", test:x => yr(x) >= 2016},
+     {key:"accident", label:"Accident / salvage", test:x => /salvage|accident|wreck|damage|total/.test(txt(x) + " " + String(x.titleStatus||"").toLowerCase())},
+   ]},
+  {key:"ct200h", label:"Lexus CT 200h", always:true,
+   q:"lexus ct 200h", q2:"ct 200h salvage", years:[2010,2026],
+   make:"lexus", modelSlug:"lexus-ct_200h", cg:null,
+   match:x => /ct\s?200h/.test(txt(x)),
+   filters:[
+     {key:"all", label:"All CT 200h (2010+)", test:() => true},
+     {key:"y1013", label:"2010–2013", test:x => yr(x) >= 2010 && yr(x) <= 2013},
+     {key:"y14", label:"2014+", test:x => yr(x) >= 2014},
+   ]},
+  {key:"corolla", label:"Corolla",
+   q:"toyota corolla", q2:"corolla salvage", years:[2006,2026],
+   make:"toyota", modelSlug:"toyota-corolla", cg:null,
+   match:x => /corolla/.test(txt(x)),
+   filters:[
+     {key:"all", label:"All Corolla", test:() => true},
+     {key:"y0608", label:"2006–2008", test:x => yr(x) >= 2006 && yr(x) <= 2008},
+     {key:"y1015", label:"2010–2015", test:x => yr(x) >= 2010 && yr(x) <= 2015},
+     {key:"y16", label:"2016+", test:x => yr(x) >= 2016},
+   ]},
+  {key:"gx460", label:"GX460",
+   q:"lexus gx 460", q2:"gx460 salvage", years:[2010,2026],
+   make:"lexus", modelSlug:"lexus-gx_460", cg:null,
+   match:x => /gx\s?460/.test(txt(x)),
+   filters:[
+     {key:"all", label:"All GX460", test:() => true},
+     {key:"y1013", label:"2010–2013", test:x => yr(x) >= 2010 && yr(x) <= 2013},
+     {key:"y14", label:"2014+", test:x => yr(x) >= 2014},
+   ]},
+  {key:"tesla", label:"Tesla",
+   q:"tesla", q2:"tesla salvage", years:[2012,2026],
+   make:"tesla", modelSlug:"tesla-model_3", cg:null,
+   match:x => /tesla|model\s*[3yxs]\b/.test(txt(x)),
+   filters:[
+     {key:"all", label:"All Tesla", test:() => true},
+     {key:"m3", label:"Model 3", test:x => /model\s*3/.test(txt(x))},
+     {key:"my", label:"Model Y", test:x => /model\s*y/.test(txt(x))},
+     {key:"ms", label:"Model S", test:x => /model\s*s/.test(txt(x))},
+     {key:"mx", label:"Model X", test:x => /model\s*x/.test(txt(x))},
+   ]},
+  {key:"highlander", label:"Highlander", q:"toyota highlander hybrid", q2:"highlander salvage",
+   years:[2006,2026], make:"toyota", modelSlug:"toyota-highlander", cg:null,
+   match:x => /highlander/.test(txt(x))},
+  {key:"camry", label:"Camry", q:"toyota camry", q2:"camry salvage",
+   years:[2006,2026], make:"toyota", modelSlug:"toyota-camry", cg:null,
+   match:x => /camry/.test(txt(x))},
+  {key:"rav4", label:"RAV4", q:"toyota rav4", q2:"rav4 salvage",
+   years:[2006,2026], make:"toyota", modelSlug:"toyota-rav4", cg:null,
+   match:x => /rav\s?4/.test(txt(x))},
+  {key:"gx470", label:"GX470", q:"lexus gx 470", q2:"gx470 salvage",
+   years:[2003,2009], make:"lexus", modelSlug:"lexus-gx_470", cg:null,
+   match:x => /gx\s?470/.test(txt(x))},
+];
+function modelOf(x){
+  for (const m of MODELS) if (m.match(x)) return m.key;
+  // Unknown category in future data still gets its own model tab.
+  const c = String(x.category || "").trim();
+  return c && !["all","saved"].includes(c) ? "cat:" + c : null;
+}
+function modelDef(key){
+  const known = MODELS.find(m => m.key === key);
+  if (known) return known;
+  if (key && key.startsWith("cat:")){
+    const label = key.slice(4).replace(/[-_]+/g, " ")
+      .replace(/\b\w/g, ch => ch.toUpperCase());
+    return {key, label, q:label.toLowerCase(), q2:label.toLowerCase() + " salvage",
+      years:[2006,2026], make:"toyota", modelSlug:"toyota-prius", cg:null,
+      match:x => modelOf(x) === key};
+  }
+  return null;
+}
+function modelFilters(def){
+  if (def.filters) return def.filters;
+  return [
+    {key:"all", label:"All " + def.label, test:() => true},
+    {key:"y15", label:"2015 & older", test:x => yr(x) != null && yr(x) <= 2015},
+    {key:"y16", label:"2016+", test:x => yr(x) >= 2016},
+  ];
+}
+function modelFilterFor(modelKey){
+  try {
+    const m = JSON.parse(localStorage.getItem("vd-model-filter") || "{}");
+    return m[modelKey] || "all";
+  } catch(e){ return "all"; }
+}
+function setModelFilter(modelKey, key){
+  try {
+    const m = JSON.parse(localStorage.getItem("vd-model-filter") || "{}");
+    m[modelKey] = key;
+    localStorage.setItem("vd-model-filter", JSON.stringify(m));
+  } catch(e){}
+}
+function activeModelDef(){
+  if (!activeTab.startsWith("model-")) return null;
+  return modelDef(activeTab.slice(6));
+}
+/* Tabs in display order: All cars, one tab per model (Prius/4Runner/
+   LX 570 always, others only when present in the data), then the
+   existing separate sections, then Saved. */
+function displayTabs(){
+  const hidden = store.hidden;
+  const present = new Set();
+  for (const x of DATA.listings){
+    if (hidden.has(x.id)) continue;
+    const mk = modelOf(x); if (mk) present.add(mk);
+  }
+  const tabs = [catByKey("all")];
+  for (const m of MODELS)
+    if (m.always || present.has(m.key))
+      tabs.push({key:"model-" + m.key, label:m.label + " — All", model:m.key,
+        q:m.q, q2:m.q2, years:m.years, cap:null,
+        make:m.make, modelSlug:m.modelSlug, cg:m.cg});
+  for (const mk of present)
+    if (!MODELS.some(m => m.key === mk)){
+      const def = modelDef(mk);
+      tabs.push({key:"model-" + mk, label:def.label + " — All", model:mk,
+        q:def.q, q2:def.q2, years:def.years, cap:null,
+        make:def.make, modelSlug:def.modelSlug, cg:def.cg});
+    }
+  for (const c of CATS)
+    if (!["all","saved"].includes(c.key) && !c.key.startsWith("model-")) tabs.push(c);
+  tabs.push(catByKey("saved"));
+  return tabs;
+}
+function tabDef(key){
+  return displayTabs().find(c => c.key === key) || catByKey(key);
+}
 const enc = encodeURIComponent;
 
 /* ------------------------------------------- one-tap search URL builders
@@ -380,7 +577,7 @@ function tapLinks(cat){
     const p = new URLSearchParams({stock_type:"used", zip:ZIP,
       maximum_distance:500, year_min:y0, year_max:y1,
       keyword:cat.q.split(" ").slice(-1)[0], sort:"listed_at_desc"});
-    p.append("makes[]", cat.make); p.append("models[]", cat.model);
+    p.append("makes[]", cat.make); p.append("models[]", cat.modelSlug || "toyota-prius");
     if (cap) p.set("list_price_max", cap);
     add("Cars.com", `Cars.com near Atlanta: ${cat.label}`,
         "https://www.cars.com/shopping/results/?" + p);
@@ -594,6 +791,13 @@ function visibleListings(){
   const q = FILTERS.q.trim().toLowerCase();
   let rows = DATA.listings.filter(x => !hidden.has(x.id));
   if (activeTab === "saved") rows = rows.filter(x => saved.has(x.id));
+  else if (activeTab.startsWith("model-")){
+    const def = activeModelDef();
+    rows = rows.filter(x => modelOf(x) === def.key);
+    const f = modelFilters(def).find(v => v.key === modelFilterFor(def.key))
+              || modelFilters(def)[0];
+    if (f.key !== "all") rows = rows.filter(f.test);
+  }
   else if (activeTab !== "all") rows = rows.filter(x => x.category === activeTab);
   if (FILTERS.savedOnly) rows = rows.filter(x => saved.has(x.id));
   if (FILTERS.underOnly) rows = rows.filter(x => !x.aboveGuidance && x.price != null);
@@ -643,13 +847,31 @@ function renderTabs(){
     if (hidden.has(x.id)) continue;
     counts.all = (counts.all||0) + 1;
     counts[x.category] = (counts[x.category]||0) + 1;
+    const mk = modelOf(x);
+    if (mk) counts["model-" + mk] = (counts["model-" + mk]||0) + 1;
     if (saved.has(x.id)) counts.saved = (counts.saved||0) + 1;
   }
-  $("tabs").innerHTML = CATS.map(c =>
-    `<button class="tab ${c.key===activeTab?"active":""}" data-tab="${c.key}">
+  $("tabs").innerHTML = displayTabs().map(c =>
+    `<button class="tab ${c.key===activeTab?"active":""}" data-tab="${esc(c.key)}">
        ${esc(c.label)} <span class="n">${counts[c.key]||0}</span></button>`).join("");
   document.querySelectorAll(".tab").forEach(b =>
     b.addEventListener("click", () => { activeTab = b.dataset.tab; render(); }));
+  renderModelBar();
+}
+function renderModelBar(){
+  const def = activeModelDef();
+  const bar = $("modelBar");
+  if (!def){ bar.classList.remove("show"); $("modelChips").innerHTML = ""; return; }
+  const hidden = store.hidden;
+  const rows = DATA.listings.filter(x => !hidden.has(x.id) && modelOf(x) === def.key);
+  const cur = modelFilterFor(def.key);
+  $("modelTitle").textContent = def.label + " — All (" + rows.length + " car(s))";
+  $("modelChips").innerHTML = modelFilters(def).map(f =>
+    `<button class="modelchip ${f.key === cur ? "active" : ""}" data-modelfilter="${esc(f.key)}"
+       aria-pressed="${f.key === cur}">${esc(f.label)} <span class="n">${rows.filter(f.test).length}</span></button>`).join("");
+  bar.classList.add("show");
+  document.querySelectorAll("[data-modelfilter]").forEach(b =>
+    b.addEventListener("click", () => { setModelFilter(def.key, b.dataset.modelfilter); render(); }));
 }
 
 function card(x, hero){
@@ -738,7 +960,7 @@ function renderLatest(){
 
 function renderTop3(){
   const rows = DATA.top3HighTrim || [];
-  if ((activeTab !== "all" && activeTab !== "prius-high-trim") || !rows.length){
+  if ((activeTab !== "all" && activeTab !== "prius-high-trim" && activeTab !== "model-prius") || !rows.length){
     $("top3").innerHTML = ""; return;
   }
   $("top3").innerHTML = `<section class="box"><h2>★ Top 3 high-trim Prius — best profit first</h2>` +
@@ -787,7 +1009,8 @@ function renderCoverage(){
 
 function renderTapLinks(){
   const cats = (activeTab === "all" || activeTab === "saved")
-    ? CATS.filter(c => c.q) : [catByKey(activeTab)].filter(c => c && c.q);
+    ? CATS.filter(c => c.q && !c.key.startsWith("model-"))
+    : [tabDef(activeTab)].filter(c => c && c.q);
   $("taplinks").innerHTML = cats.map(cat => {
     const links = tapLinks(cat);
     const groups = {};
@@ -801,7 +1024,7 @@ function renderTapLinks(){
 }
 
 function renderSortBar(count){
-  const cat = catByKey(activeTab);
+  const cat = tabDef(activeTab);
   const cur = sortFor(activeTab);
   $("sortTitle").textContent =
     `Sort “${cat ? cat.label : activeTab}” — ${count} car(s)`;
