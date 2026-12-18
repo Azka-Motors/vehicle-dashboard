@@ -141,8 +141,12 @@ You need a free GitHub account. Nothing here costs money.
   **⇅ Sort · ⚙ Filters** button. Sort, search and all filters open
   in a panel over the cars (they never push the cars down), and the
   bar slims further once you start scrolling, so the cars get
-  almost the whole screen. On larger screens sort/search/filters
-  stay visible as before.
+  almost the whole screen. On Mac/desktop the same idea applies:
+  a compact one-line header with Search on the right, a slim sticky
+  bar (tabs, model chips, Auction toggle, one Sort · Filters button
+  opening an overlay panel), a one-row Latest strip, and a wider,
+  denser card grid — so many more cars are visible on the first
+  screen and while scrolling.
   Sort (newest / distance / price / profit / year) is remembered per
   section; the search text and all filters are remembered on that
   device too.

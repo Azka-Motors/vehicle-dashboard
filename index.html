@@ -273,6 +273,95 @@
     .price{font-size:27px}
     section.box{padding:14px; margin:14px 0}
   }
+  /* ---- Mac / desktop: compact chrome, cars get the screen ---- */
+  @media(min-width:701px){
+    body{padding-bottom:24px}
+    header{padding:10px 16px 9px}
+    .headwrap,main{max-width:1440px}
+    .headwrap{display:grid; grid-template-columns:1fr 270px; column-gap:18px; align-items:center}
+    h1{font-size:21px; grid-column:1}
+    .sub{font-size:12px; margin-top:2px; line-height:1.35; grid-column:1}
+    .sub br{display:none}
+    #searchBtn{grid-column:2; grid-row:1/span 3; margin-top:0; padding:12px 16px;
+      font-size:17px; border-radius:13px}
+    #status{grid-column:1; font-size:12px; margin-top:4px; min-height:0; line-height:1.4}
+    main{padding:10px 16px}
+    /* Slim sticky bar: tabs, model chips, auction toggle + one
+       Sort/Filters button. Sort/search/filters overlay, never push cars. */
+    .tools{display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:10px;
+      margin:-10px -16px 10px; padding:6px 16px 7px}
+    .tabs{grid-column:1/-1; gap:6px; padding:0 0 6px}
+    .tab{min-height:36px; padding:7px 12px; font-size:13.5px}
+    .modelbar{grid-column:1/-1}
+    .modelhead,.salehead,.sorthead{display:none}
+    .modelchips{gap:6px; padding:0 0 6px}
+    .modelchip{min-height:32px; padding:5px 11px; font-size:13px}
+    .salebar{grid-column:1; padding:0; min-width:0}
+    .salebtns{gap:6px; padding:0; max-width:660px}
+    .salebtn{min-height:36px; padding:6px 10px; font-size:13.5px; border-radius:11px}
+    #toolsToggle{display:flex; grid-column:2; align-items:center; justify-content:space-between;
+      gap:10px; min-height:36px; border:1px solid var(--line); background:var(--panel2);
+      color:var(--text); padding:7px 12px; border-radius:11px; font-size:13px;
+      font-weight:800; cursor:pointer; white-space:nowrap}
+    #toolsToggle .chev{color:var(--muted); font-size:12px; font-weight:700}
+    #toolsPanel{display:none}
+    .tools.open #toolsPanel{display:block; position:absolute; left:0; right:0; top:100%;
+      max-height:72dvh; overflow-y:auto; background:rgba(12,18,16,.98);
+      border-bottom:1px solid var(--line); padding:8px 16px 12px;
+      box-shadow:0 18px 32px rgba(0,0,0,.5)}
+    .sortbtns{gap:6px; padding:4px 0 2px}
+    .sortbtn{min-height:36px; padding:6px 11px; font-size:13px}
+    .filterbar{margin-top:6px; display:grid; grid-template-columns:minmax(240px,420px) 1fr;
+      column-gap:14px; align-items:start}
+    .filterbar input[type=search]{min-height:40px; padding:9px 12px; font-size:14.5px}
+    .chips{gap:6px; padding:0}
+    .chip{min-height:36px; padding:6px 11px; font-size:13px}
+    .filterbar details{grid-column:1/-1; margin-top:2px}
+    .filterbar summary{min-height:36px; font-size:13.5px}
+    .filtergrid{grid-template-columns:repeat(4,1fr); gap:10px; padding:2px 0 6px}
+    .filtergrid select{min-height:40px; padding:8px; font-size:14px}
+    .filtergrid input[type=range]{min-height:36px}
+    .clearbtn{min-height:40px; font-size:14px}
+    .tools.compact .tab{min-height:32px; padding:5px 11px}
+    .tools.compact .modelchip{min-height:29px; padding:4px 10px}
+    .tools.compact .salebtn,.tools.compact #toolsToggle{min-height:32px}
+    /* Latest strip: one compact row of mini-cards, not a tall list. */
+    section.box.latest{display:grid; grid-template-columns:repeat(auto-fit,minmax(225px,1fr));
+      gap:8px; padding:10px 12px; margin:0 0 10px}
+    .latest h2{grid-column:1/-1; font-size:16px; margin:0}
+    .latest .sub2{grid-column:1/-1; font-size:12px; margin:-4px 0 0}
+    .latestrow{gap:8px; padding:6px; border:1px solid var(--line); border-radius:12px;
+      background:var(--panel2)}
+    .latestrow img,.latestrow .nothumb{width:56px; height:42px; flex-basis:56px; border-radius:8px}
+    .latestrow .lt b{font-size:13px}
+    .latestrow .lm{font-size:11.5px; line-height:1.35}
+    .latestrow .lp{font-size:15px}
+    /* Denser grid + cards: more cars per Mac screen, still readable. */
+    .grid{grid-template-columns:repeat(auto-fill,minmax(min(255px,100%),1fr)); gap:12px}
+    .card img,.noimg{height:150px}
+    .card.hero img{min-height:190px}
+    .body{padding:11px 12px; gap:5px}
+    .price{font-size:24px}
+    .title{font-size:15.5px; line-height:1.25}
+    .meta{font-size:12.5px; line-height:1.4}
+    .catch{font-size:12.5px; padding:7px 9px; line-height:1.4}
+    .badge{font-size:11px; padding:4px 8px}
+    .badge.new{font-size:12px; padding:5px 10px}
+    .phone{min-height:44px; padding:9px 6px; font-size:15.5px; border-radius:11px}
+    .actions{gap:6px; padding-top:6px}
+    .actions a,.actions button{min-height:42px; padding:8px 5px; font-size:13.5px; border-radius:11px}
+    section.box{padding:13px 15px; margin:13px 0}
+    section.box h2{font-size:17px; margin:0 0 6px}
+    .top3row{padding:6px 0; font-size:13.5px}
+    .cov{padding:7px 0; font-size:13.5px}
+    .tapgrid{gap:8px}
+    .tapbtn{padding:10px 12px; font-size:13.5px}
+    .empty{padding:26px 16px}
+  }
+  @media(min-width:1500px){
+    .headwrap,main{max-width:1560px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(min(265px,100%),1fr))}
+  }
 </style>
 </head>
 <body>
