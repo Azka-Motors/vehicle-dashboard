@@ -346,3 +346,10 @@ force. It keeps casual visitors who only have the link from opening the
 page. Making the data truly private would need private hosting with
 real sign-in (for example Cloudflare Access or a private server), which
 the free public GitHub Pages setup does not provide.
+
+## Theme
+
+Clean, professional automotive theme that follows the device automatically:
+light on a Mac/iPhone in light mode, calm dark in dark mode. Strong price/title
+hierarchy, clear badges and buttons, soft shadows, visible keyboard focus, and
+reduced-motion support. Compact Mac/iPhone layout and the PIN lock are unchanged.
