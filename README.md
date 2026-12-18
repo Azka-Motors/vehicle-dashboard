@@ -119,8 +119,9 @@ You need a free GitHub account. Nothing here costs money.
 - **Latest listings first:** every section opens sorted **🆕 Newest
   first** (a one-time reset replaces any older remembered sort, then
   your future choices are remembered per section). A **🆕 Latest cars**
-  strip at the top always shows the newest 5 listings across all
-  sources with how long ago each was listed, and fresh cars get a big
+  strip at the top shows the newest 5 listings in the tab you are
+  viewing (on the LX 570 tab, only LX 570s) across all sources with
+  how long ago each was listed, and fresh cars get a big
   green **NEW** badge and outline. Future auction dates never count
   as a listing date.
 - On iPhone the sticky bar stays slim while you scroll: compact

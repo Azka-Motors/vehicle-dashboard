@@ -545,9 +545,24 @@ const MODELS = [
    match:x => /gx\s?470/.test(txt(x))},
 ];
 function modelOf(x){
-  for (const m of MODELS) if (m.match(x)) return m.key;
+  /* The synced category is authoritative: a car filed as lx570 is an
+     LX 570 even if its damage/trim text mentions another model.
+     Only when the category does not name a known model do we guess
+     from the title/trim (never the damage text, which can mention
+     other cars), most specific models first. */
+  const c = String(x.category || "").trim().toLowerCase();
+  if (c.startsWith("prius")) return "prius";
+  const byCat = MODELS.find(m => m.key === c);
+  if (byCat) return byCat.key;
+  const t = [x.title, x.trim].join(" ").toLowerCase();
+  const order = ["lx570","ct200h","gx460","gx470","4runner","prius",
+                 "corolla","highlander","camry","rav4","tesla"];
+  for (const key of order){
+    const m = MODELS.find(v => v.key === key);
+    if (m && m.match({...x, category:"", damage:"", title:t, trim:""}))
+      return m.key;
+  }
   // Unknown category in future data still gets its own model tab.
-  const c = String(x.category || "").trim();
   return c && !["all","saved"].includes(c) ? "cat:" + c : null;
 }
 function modelDef(key){
@@ -1033,12 +1048,29 @@ function card(x, hero){
     </div></div></article>`;
 }
 
-/* Latest cars: newest 5 across ALL sources, always at the top, so a
-   fresh listing is the first thing seen. Hidden cars excluded; tab and
-   filters do not apply here. */
+/* Latest cars: newest 5 at the top, scoped to the tab being viewed —
+   on the LX 570 tab it shows only the latest LX 570s, never other
+   models (an unscoped strip made model tabs look like they showed
+   the wrong car). Hidden cars excluded; auction toggle applies. */
 function renderLatest(){
-  const hidden = store.hidden;
-  const rows = DATA.listings.filter(x => !hidden.has(x.id) && saleMatches(x))
+  const hidden = store.hidden, saved = store.saved;
+  let pool = DATA.listings.filter(x => !hidden.has(x.id) && saleMatches(x));
+  let scopeLabel = "Latest cars";
+  if (activeTab === "saved"){ pool = pool.filter(x => saved.has(x.id)); scopeLabel = "Latest saved cars"; }
+  else if (activeTab.startsWith("model-")){
+    const def = activeModelDef();
+    pool = pool.filter(x => modelOf(x) === def.key);
+    const f = modelFilters(def).find(v => v.key === modelFilterFor(def.key))
+              || modelFilters(def)[0];
+    if (f.key !== "all") pool = pool.filter(f.test);
+    scopeLabel = "Latest " + def.label;
+  }
+  else if (activeTab !== "all"){
+    pool = pool.filter(x => x.category === activeTab);
+    const cat = tabDef(activeTab);
+    scopeLabel = "Latest — " + (cat ? cat.label : activeTab);
+  }
+  const rows = pool
     .sort((a,b) => {
       const ta = listedTime(a), tb = listedTime(b);
       if (ta != null || tb != null)
@@ -1049,8 +1081,8 @@ function renderLatest(){
     }).slice(0, 5);
   if (!rows.length){ $("latest").innerHTML = ""; return; }
   $("latest").innerHTML = `<section class="box latest">
-    <h2>🆕 Latest cars</h2>
-    <p class="sub2">Newest listings first, across Facebook, Copart, IAA, OfferUp and every synced source.</p>` +
+    <h2>🆕 ${esc(scopeLabel)}</h2>
+    <p class="sub2">Newest listings first in this tab, across Facebook, Copart, IAA, OfferUp and every synced source.</p>` +
     rows.map(x => {
       const place = [x.city, x.state].filter(Boolean).join(", ");
       const ago = timeAgo(x);
