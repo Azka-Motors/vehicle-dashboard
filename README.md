@@ -1,0 +1,204 @@
+# Vehicle Dashboard — standalone (works without Muse)
+
+This is Pashtunzai's own copy of the Vehicle Dashboard. Once it is hosted
+(free, on GitHub Pages), it keeps looking for his cars every 30 minutes by
+itself, and he opens it from an icon on his phone home screen. Muse is not
+needed for it to run.
+
+**What it looks for**
+
+- Prius (all variants: Prius, Prius c, Prius v, Prius Prime) 2010–2016 —
+  accident / problem / salvage / no title, guidance $3,000 or less
+- Prius 2017–2026 — accident / problem / salvage / no title,
+  guidance $8,000 or less (2016 and up)
+- 2017+ high-trim Prius only (Prime Advanced/Limited/XLE/XSE,
+  Prius Four/Four Touring/XLE/Limited), private sellers only,
+  ranked by profit with offer prices for the Top 3
+- Toyota 4Runner 2006 and up — V6 4x4 only; if the listing does not prove
+  4x4 it is labeled **UNCONFIRMED**
+- Lexus LX 570 2010 and up — accident cars only
+- Base: South Fulton, GA 30349. 600-mile focus, plus all of Florida
+  (flagged when past 600 miles)
+
+It never messages a seller and never bids on anything. Pashtunzai always
+decides and pays himself.
+
+---
+
+## Setup (one time, about 15 minutes)
+
+You need a free GitHub account. Nothing here costs money.
+
+### 1. Create the GitHub account and repository
+
+1. Go to <https://github.com> and click **Sign up**. Use your email
+   (for example `Pashtunzai25@gmail.com`), pick a username and password,
+   and verify the email GitHub sends you.
+2. Click the **+** at the top right → **New repository**.
+3. Name it `vehicle-dashboard`. Choose **Public**
+   (GitHub Pages is free for public repositories).
+4. Do **not** tick "Add a README" — the files already include one.
+5. Click **Create repository**.
+
+### 2. Upload these files
+
+1. On the new repository page, click **uploading an existing file**
+   (or **Add file → Upload files**).
+2. Drag in **everything inside this folder** — `index.html`,
+   `manifest.webmanifest`, `sw.js`, `README.md`, and the `data`,
+   `scripts`, `icons`, and `.github` folders.
+   - Important: the `.github` folder must upload too, because it contains
+     the automatic search. If your computer hides folders starting with a
+     dot, use GitHub Desktop or `git` instead (see "Uploading with git"
+     below), which always includes it.
+3. Click **Commit changes**.
+
+### 3. Turn on the automatic search (GitHub Actions)
+
+1. Open the **Actions** tab of the repository.
+2. If GitHub asks, click **I understand my workflows, enable them**.
+3. Click **Search cars** on the left, then **Run workflow** →
+   **Run workflow** to do the first search right away.
+4. After that it runs **by itself every 30 minutes**, day and night,
+   and saves fresh cars into `data/listings.json`. You do not need to
+   keep any computer or phone on.
+   - Note: GitHub sometimes delays scheduled runs by a few minutes,
+     and it pauses schedules in repositories with no activity for
+     60 days. The search commits a file whenever results change, which
+     normally counts as activity. If it ever pauses, open the Actions
+     tab and click **Enable workflow**.
+
+### 4. Turn on the website (GitHub Pages)
+
+1. Open **Settings** → **Pages** (left sidebar).
+2. Under "Build and deployment", Source: **Deploy from a branch**.
+3. Branch: **main**, folder: **/ (root)**. Click **Save**.
+4. Wait 1–2 minutes, refresh the page, and GitHub shows your address,
+   like `https://YOUR-USERNAME.github.io/vehicle-dashboard/`.
+   That is your dashboard. It is yours — it does not use Muse at all.
+
+### 5. Put it on your phone home screen
+
+**iPhone (Safari):**
+
+1. Open your dashboard address in **Safari** (must be Safari, not Chrome).
+2. Tap the **Share** button (square with an arrow).
+3. Tap **Add to Home Screen**, name it `Cars`, tap **Add**.
+4. You now have a green car icon. Tap it any time — it opens full-screen
+   like an app, with the big **Search Cars Now** button on top.
+
+**Android (Chrome):**
+
+1. Open the dashboard address in Chrome.
+2. Tap the **⋮** menu → **Add to Home screen** (or **Install app**).
+3. Tap **Add**.
+
+### 6. Using it
+
+- **Search Cars Now** loads the newest saved results instantly.
+  The automatic search refreshes them every 30 minutes.
+- Tabs switch between Prius 2010–2016, Prius 2017–2026, high-trim Prius,
+  4Runner, LX 570, and your Saved cars.
+- **♡ Save** and **Hide** are remembered on that phone only.
+- Search box, sort (profit / price / distance / newest), and filters
+  are at the top.
+- The blue **Facebook** buttons open Facebook Marketplace already
+  searched for you (see limitations below).
+- "Which websites were checked?" at the bottom shows honestly which
+  sites answered and which blocked the search.
+
+---
+
+## Honest limitations (read this)
+
+- **Facebook Marketplace is manual.** It needs your logged-in account, so
+  this dashboard does **not** scrape it and never uses your password or
+  cookies. Instead you get one-tap Facebook search buttons, newest first.
+  This is the biggest difference from the Muse dashboard, which can read
+  Marketplace through your connected account.
+- **Some sites block automated searches.** Tested on 2026-12-18 from the
+  build machine:
+  - ✅ **OfferUp** — returned real listings (161 raw across 16 searches).
+    Its location follows the search computer's internet address, so
+    results are filtered by the city/state printed on each listing;
+    cars outside 600 miles (and not Florida) are dropped.
+  - ⛔ **Craigslist** (RSS), **eBay Motors**, **Cars.com**, **CarGurus** —
+    HTTP 403, they block automated reads from data-center addresses.
+  - ⛔ **Copart**, **IAA**, **Autotrader** — bot-wall / captcha pages.
+  - The script still tries them every run (politely, and it stops early
+    when blocked), because blocking can change, and the dashboard shows
+    the true status each time. It never solves captchas, never logs in,
+    and never invents a listing to fill the page. An empty tab means
+    "nothing real matched", not "search didn't run".
+- Because of the blocking above, the standalone dashboard will usually
+  show **fewer cars** than the Muse dashboard. Its value is that it is
+  yours and keeps running even if you cannot use Muse.
+- Prices, titles, mileage and damage are copied from the listing text.
+  A seller can lie. Always verify title, VIN, and (for 4Runners) that it
+  is really V6 4x4 before traveling or paying.
+- The profit score and offer price are simple estimates from price vs.
+  guidance, year, mileage, title risk and distance — a sorting helper,
+  not a guarantee.
+- GitHub Pages sites are public: anyone with the link can see the
+  dashboard and the listings file. No passwords, tokens, or private
+  information are in these files. Do not add any.
+
+## Optional: make the Search button start a fresh search immediately
+
+Normally the button loads the latest results from the every-30-minutes
+search. If you later want the button to also *start* a new search run:
+
+1. On GitHub: profile photo → **Settings** → **Developer settings** →
+   **Personal access tokens** → **Fine-grained tokens** → **Generate**.
+   Limit it to only the `vehicle-dashboard` repository, with
+   **Actions: Read and write** permission, and an expiry date.
+2. On your phone, open the dashboard, and in the browser console or a
+   future settings field save two values in the page's local storage:
+   `vd-gh-token` (the token) and `vd-gh-repo`
+   (for example `your-username/vehicle-dashboard`).
+   The token stays in your phone browser only — it is **not** in the
+   code and must never be committed to the repository.
+3. Then **Search Cars Now** also triggers the `search.yml` workflow;
+   fresh cars appear about 2 minutes later.
+
+This is optional. Skip it if it sounds complicated — the scheduled
+search already keeps the dashboard fresh.
+
+## Uploading with git (alternative to drag-and-drop)
+
+```bash
+cd standalone-vehicle-dashboard
+git init
+git add .
+git commit -m "Vehicle Dashboard"
+git branch -M main
+git remote add origin https://github.com/YOUR-USERNAME/vehicle-dashboard.git
+git push -u origin main
+```
+
+## Files in this package
+
+| File | What it does |
+|---|---|
+| `index.html` | The dashboard page (tabs, cards, Search button) |
+| `manifest.webmanifest` | Lets the phone install it as an app |
+| `sw.js` | Service worker: fast opening, last cars available offline |
+| `icons/icon-192.png`, `icons/icon-512.png` | Home-screen icon |
+| `data/listings.json` | Latest search results the page reads |
+| `scripts/search.py` | The search (Python standard library only) |
+| `.github/workflows/search.yml` | Runs the search every 30 minutes |
+| `README.md` | This file |
+
+## Run the search yourself (optional, on a computer)
+
+```bash
+python3 scripts/search.py
+```
+
+It prints which sources answered and rewrites `data/listings.json`.
+No installs needed — Python 3 only. To preview the page locally:
+
+```bash
+python3 -m http.server 8000
+# then open http://localhost:8000
+```
