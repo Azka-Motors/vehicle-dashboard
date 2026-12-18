@@ -842,6 +842,33 @@ function isAuction(x){
   const text = [x.source, x.sourceName, x.url].join(" ").toLowerCase();
   return /copart|\biaa\b|iaai|\bsca\b|autobidmaster|a better bid|ridesafely|salvageautosauction|usaauto\.lt/.test(text);
 }
+/* Primary link for a car. Copart/IAA cards must open the actual
+   bidding site, not a salvage mirror: copart.com/lot/<lot> and
+   iaai.com/VehicleDetail/<stock>~US (verified IAA format). Computed
+   here too so cars synced before this fix link correctly at once;
+   the mirror stays as a secondary "Mirror details" link. */
+function officialUrl(x){
+  const lot = String(x.lotNumber || "").replace(/\D/g, "");
+  if (!lot) return safeUrl(x.officialUrl);
+  const s = String(x.sourceName || x.source || "").toLowerCase();
+  const u = String(x.url || "").toLowerCase();
+  if (s.startsWith("copart") || u.includes("copart-") || u.includes("copart.com"))
+    return "https://www.copart.com/lot/" + lot;
+  if (s.startsWith("iaa") || u.includes("iaai-") || u.includes("iaai.com"))
+    return "https://www.iaai.com/VehicleDetail/" + lot + "~US";
+  return safeUrl(x.officialUrl);
+}
+function primaryUrl(x){ return officialUrl(x) || safeUrl(x.url); }
+function mirrorUrl(x){
+  const m = safeUrl(x.mirrorUrl) || safeUrl(x.url);
+  return m && m !== primaryUrl(x) ? m : null;
+}
+function primaryLabel(x){
+  const s = String(x.sourceName || x.source || "").toLowerCase();
+  if (officialUrl(x) && s.startsWith("copart")) return "Open Copart ↗";
+  if (officialUrl(x) && s.startsWith("iaa")) return "Open IAA ↗";
+  return "Open ad ↗";
+}
 function saleMatches(x){
   return FILTERS.saleType === "all"
     || (FILTERS.saleType === "auction") === isAuction(x);
@@ -1043,7 +1070,7 @@ function card(x, hero){
   const place = [x.city, x.state].filter(Boolean).join(", ") || "Location not stated";
   const dist = x.distanceMiles == null ? null :
     `~${x.distanceMiles} mi${x.distanceApprox ? " approx" : ""}${x.florida ? " · Florida" : ""}`;
-  const imgUrl = safeUrl(x.imageUrl), adUrl = safeUrl(x.url);
+  const imgUrl = safeUrl(x.imageUrl), adUrl = primaryUrl(x), mirUrl = mirrorUrl(x);
   const ph = phoneLabel(x.phone), phDigits = phoneDigits(x.phone);
   const img = imgUrl
     ? `<img src="${esc(imgUrl)}" alt="${esc(x.title)}" loading="lazy" referrerpolicy="no-referrer"
@@ -1081,8 +1108,9 @@ function card(x, hero){
     ${ph ? `<a class="phone" href="tel:+1${phDigits}">📞 Call seller: ${esc(ph)}</a>` : ""}
     ${x.catch ? `<div class="catch">⚠ The catch: ${esc(x.catch)}</div>` : ""}
     <div class="actions">
-      ${adUrl ? `<a class="open" href="${esc(adUrl)}" target="_blank" rel="noopener">Open ad ↗</a>`
+      ${adUrl ? `<a class="open" href="${esc(adUrl)}" target="_blank" rel="noopener">${primaryLabel(x)}</a>`
               : `<button class="ghost" disabled>No ad link</button>`}
+      ${mirUrl ? `<a class="ghost" href="${esc(mirUrl)}" target="_blank" rel="noopener">Mirror details ↗</a>` : ""}
       ${ph
         ? `<a class="callbtn" href="tel:+1${phDigits}">📞 Call</a>`
         : `<button class="ghost ${saved ? "saved" : ""}" data-save="${esc(x.id)}">${saved ? "♥ Saved" : "♡ Save"}</button>`}
@@ -1132,7 +1160,7 @@ function renderLatest(){
     rows.map(x => {
       const place = [x.city, x.state].filter(Boolean).join(", ");
       const ago = timeAgo(x);
-      const adUrl = safeUrl(x.url);
+      const adUrl = primaryUrl(x);
       return `<a class="latestrow" href="${esc(adUrl || "#")}" target="_blank" rel="noopener">
         ${safeUrl(x.imageUrl) ? `<img src="${esc(safeUrl(x.imageUrl))}" alt="" loading="lazy" referrerpolicy="no-referrer"
              onerror="this.outerHTML='<div class=nothumb>No photo</div>'">`
@@ -1150,7 +1178,7 @@ function renderTop3(){
   }
   $("top3").innerHTML = `<section class="box"><h2>★ Top 3 high-trim Prius — best profit first</h2>` +
     rows.map((x,i) => `<div class="top3row">
-      <div><b>#${i+1}</b> <a href="${esc(safeUrl(x.url) || "#")}" target="_blank" rel="noopener"
+      <div><b>#${i+1}</b> <a href="${esc(primaryUrl(x) || "#")}" target="_blank" rel="noopener"
         style="color:var(--text)">${esc(x.title)}</a><br>
         <span class="meta">Asking ${esc(displayPrice(x))} · profit score ${x.profitScore ?? "—"}/100</span></div>
       </div>`).join("") +
@@ -1334,7 +1362,7 @@ async function shareCar(x){
   const place = [x.city, x.state].filter(Boolean).join(", ");
   const text = `${displayPrice(x)} — ${x.title}${place ? " · " + place : ""}` +
                (phoneLabel(x.phone) ? ` · Seller: ${phoneLabel(x.phone)}` : "");
-  const url = safeUrl(x.url);
+  const url = primaryUrl(x);
   if (!url){ toast("No ad link for this car"); return; }
   if (navigator.share){
     try { await navigator.share({title: x.title, text, url}); return; }
@@ -1383,8 +1411,8 @@ function render(){
     b.addEventListener("click", () => { const x = byId(b.dataset.share); if (x) shareCar(x); }));
   document.querySelectorAll("[data-copy]").forEach(b =>
     b.addEventListener("click", async () => {
-      const x = byId(b.dataset.copy); if (!x || !safeUrl(x.url)) { toast("No ad link for this car"); return; }
-      toast(await copyText(safeUrl(x.url)) ? "Link copied" : "Could not copy the link");
+      const x = byId(b.dataset.copy); if (!x || !primaryUrl(x)) { toast("No ad link for this car"); return; }
+      toast(await copyText(primaryUrl(x)) ? "Link copied" : "Could not copy the link");
     }));
 }
 

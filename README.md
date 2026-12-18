@@ -140,7 +140,10 @@ You need a free GitHub account. Nothing here costs money.
   **🤝 Non-auction only** (Facebook Marketplace, OfferUp, Craigslist,
   dealers/private sellers) buttons with counts for the current tab.
   The choice works inside every model tab together with the smart
-  filters and is remembered on that device.
+  filters and is remembered on that device. Copart/IAA cards open the
+  actual bidding site (`copart.com/lot/<lot>`,
+  `iaai.com/VehicleDetail/<stock>~US`); any salvage-mirror page is
+  kept only as a secondary **Mirror details** link.
 - **Smart filters:** one-tap chips for **📞 Has phone**,
   **🏷 Auction ending ≤3 days**, Saved only, With photo and Within
   price guidance, plus **⚙ More filters** for source
