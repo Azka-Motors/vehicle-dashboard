@@ -13,7 +13,7 @@ needed for it to run.
   guidance $8,000 or less (2016 and up)
 - 2017+ high-trim Prius only (Prime Advanced/Limited/XLE/XSE,
   Prius Four/Four Touring/XLE/Limited), private sellers only,
-  ranked by profit with offer prices for the Top 3
+  ranked by profit score; asking prices only, no suggested offers
 - Toyota 4Runner 2006 and up — V6 4x4 only; if the listing does not prove
   4x4 it is labeled **UNCONFIRMED**
 - Lexus LX 570 2010 and up — accident cars only
@@ -152,7 +152,7 @@ You need a free GitHub account. Nothing here costs money.
 - Prices, titles, mileage and damage are copied from the listing text.
   A seller can lie. Always verify title, VIN, and (for 4Runners) that it
   is really V6 4x4 before traveling or paying.
-- The profit score and offer price are simple estimates from price vs.
+- The profit score is a simple estimate from price vs.
   guidance, year, mileage, title risk and distance — a sorting helper,
   not a guarantee.
 - GitHub Pages sites are public: anyone with the link can see the
