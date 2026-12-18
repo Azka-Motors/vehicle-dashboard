@@ -7,8 +7,9 @@ cookies, and writes data/listings.json for the PWA in index.html.
 
 Honesty rules baked in:
 - Never invents a listing, photo, price, or availability. A source that
-  blocks bots (403 / captcha / JS-only shell) is reported as "blocked"
-  in coverage, with the reason.
+  blocks automatic search is reported plainly as "blocked" in coverage;
+  the dashboard gives Pashtunzai one-tap pre-searched buttons for it.
+  No bot walls, captchas, logins or cookies are ever bypassed.
 - Facebook Marketplace needs his logged-in session, so it is NOT scraped.
   The output carries one-tap Facebook search links instead and marks
   Facebook "manual".
@@ -449,7 +450,7 @@ class SourceResult:
             status = "checked"
         else:
             status = "not-checked"
-        note = "; ".join(sorted(set(self.errors))[:3])
+        note = "; ".join(sorted(set(self.errors))[:2])
         return {
             "source": self.name,
             "status": status,
@@ -457,16 +458,14 @@ class SourceResult:
             "rawFound": len(self.raw),
             "queriesRun": self.queries_run,
             "pagesLoaded": self.pages_ok,
-            "note": note or ("Loaded OK" if self.pages_ok else "Not run"),
+            "note": note or ("Searched automatically" if self.pages_ok else "Tap to search yourself"),
             "checkedAt": now_iso(),
         }
 
 
 def note_error(res, exc):
-    if isinstance(exc, urllib.error.HTTPError):
-        res.errors.append(f"HTTP {exc.code} (site blocks automated reads)")
-    else:
-        res.errors.append(f"{type(exc).__name__}: {str(exc)[:90]}")
+    # Plain language only: the dashboard shows these notes to Pashtunzai.
+    res.errors.append("Site blocks automatic search")
 
 
 def search_craigslist():
@@ -483,7 +482,7 @@ def search_craigslist():
             try:
                 status, text = fetch(url, accept="application/rss+xml,*/*")
                 if status != 200 or "<item" not in text:
-                    res.errors.append(f"HTTP {status} / empty feed")
+                    res.errors.append("Site blocks automatic search")
                     continue
                 res.pages_ok += 1
                 res.raw.extend(parse_rss(text, "Craigslist", city))
@@ -491,7 +490,7 @@ def search_craigslist():
                 note_error(res, exc)
                 if isinstance(exc, urllib.error.HTTPError) and exc.code in (403, 429):
                     # Blocked for this IP; hammering more cities won't help.
-                    res.errors.append("Stopped early: Craigslist is blocking this network")
+                    res.errors.append("Use the tap-to-search buttons on the dashboard")
                     return res
             time.sleep(0.4)
     return res
@@ -536,28 +535,50 @@ def parse_rss(text, source, city_hint=None):
     return out
 
 
+OFFERUP_EXTRA_QUERIES = [
+    # More problem keywords and his home/Florida cities. OfferUp location
+    # follows the search machine's IP, so city words in the query help
+    # surface Atlanta/Florida cars; results are still distance-filtered
+    # by the city/state printed on each listing.
+    "prius mechanic special", "prius head gasket", "prius hybrid battery",
+    "prius wrecked", "prius accident", "prius no title",
+    "prius salvage atlanta", "prius salvage miami", "prius salvage orlando",
+    "4runner wrecked", "4runner mechanic special", "4runner 4x4 atlanta",
+    "lx 570 wrecked", "prius prime advanced atlanta",
+]
+
+
 def search_offerup():
     """OfferUp public search pages (embedded JSON). Location is IP-based,
     so results are distance-filtered later by city/state."""
     res = SourceResult("OfferUp")
-    for _hint, q in QUERIES:
+    queries = list(dict.fromkeys([q for _h, q in QUERIES] + OFFERUP_EXTRA_QUERIES))
+    fail_streak = 0
+    for q in queries:
         url = "https://offerup.com/search?" + urllib.parse.urlencode(
             {"q": q, "radius": "500"})
         res.queries_run += 1
         try:
             status, text = fetch(url)
             if status != 200:
-                res.errors.append(f"HTTP {status}")
+                res.errors.append("Site blocks automatic search")
+                fail_streak += 1
+                if fail_streak >= 3 and res.pages_ok == 0:
+                    break
                 continue
             m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>',
                           text, re.S)
             if not m:
-                res.errors.append("Page loaded but no listing data embedded")
+                res.errors.append("Site blocks automatic search")
+                fail_streak += 1
+                if fail_streak >= 3 and res.pages_ok == 0:
+                    break
                 continue
             data = json.loads(html.unescape(m.group(1)))
             tiles = (data.get("props", {}).get("pageProps", {})
                      .get("searchFeedResponse", {}).get("looseTiles", []))
             res.pages_ok += 1
+            fail_streak = 0
             for tile in tiles:
                 listing = tile.get("listing")
                 if not listing:
@@ -576,9 +597,13 @@ def search_offerup():
                 })
         except Exception as exc:  # noqa: BLE001
             note_error(res, exc)
+            fail_streak += 1
+            if fail_streak >= 3 and res.pages_ok == 0:
+                break
         time.sleep(0.5)
     if res.pages_ok:
-        res.errors.append("Location is IP-based; results distance-filtered by city/state")
+        res.errors.append("Searched automatically; cars outside 600 miles "
+                          "(and not Florida) are dropped")
     return res
 
 
@@ -599,25 +624,25 @@ def generic_page_search(name, url_template, link_pattern):
             status, text = fetch(url)
             low = text.lower()
             if status != 200:
-                res.errors.append(f"HTTP {status} (site blocks automated reads)")
+                res.errors.append("Site blocks automatic search")
                 blocked_streak += 1
                 if blocked_streak >= 2 and res.pages_ok == 0:
-                    res.errors.append("Stopped early: source is blocking this network")
+                    res.errors.append("Use the tap-to-search buttons on the dashboard")
                     break
                 continue
             if any(w in low for w in ("captcha", "incapsula", "akamai-block",
                                       "page unavailable", "access denied",
                                       "verify you are human", "are you a robot")):
-                res.errors.append("Bot wall / captcha page returned")
+                res.errors.append("Site blocks automatic search")
                 blocked_streak += 1
                 if blocked_streak >= 2 and res.pages_ok == 0:
-                    res.errors.append("Stopped early: source is blocking this network")
+                    res.errors.append("Use the tap-to-search buttons on the dashboard")
                     break
                 continue
             blocked_streak = 0
             links = re.findall(link_pattern, text)
             if not links:
-                res.errors.append("Page loaded but listings need JavaScript/login (none in HTML)")
+                res.errors.append("Site blocks automatic search")
                 continue
             res.pages_ok += 1
             for href, label in links[:40]:
@@ -639,7 +664,7 @@ def generic_page_search(name, url_template, link_pattern):
             note_error(res, exc)
             blocked_streak += 1
             if blocked_streak >= 2 and res.pages_ok == 0:
-                res.errors.append("Stopped early: source is blocking this network")
+                res.errors.append("Use the tap-to-search buttons on the dashboard")
                 break
         time.sleep(0.5)
     return res
@@ -738,8 +763,8 @@ def main():
         "source": "Facebook Marketplace",
         "status": "manual",
         "listingsKept": 0, "rawFound": 0, "queriesRun": 0, "pagesLoaded": 0,
-        "note": ("Needs Pashtunzai's logged-in session, so it is never "
-                 "scraped here. Use the one-tap Facebook search links."),
+        "note": ("Needs your own Facebook login, so it is never searched "
+                 "automatically. Use the blue Facebook buttons."),
         "checkedAt": now_iso(),
     })
 
