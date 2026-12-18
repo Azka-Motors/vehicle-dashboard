@@ -60,6 +60,9 @@ QUERIES = [
     ("4runner", "4runner salvage"),
     ("lx570", "lexus lx 570 salvage"),
     ("lx570", "lx570 accident"),
+    ("ct200h", "lexus ct 200h"),
+    ("ct200h", "lexus ct200h salvage"),
+    ("ct200h", "ct 200h hybrid needs work"),
 ]
 
 # Craigslist city subdomains within ~600 mi of South Fulton + all Florida.
@@ -335,12 +338,21 @@ def classify(raw):
     is_prius = "prius" in t
     is_4runner = "4runner" in t or "4 runner" in t
     is_lx = bool(re.search(r"\blx\s?570\b", t))
+    is_ct = bool(re.search(r"\bct\s?200h\b", t))
     problem = any(w in t for w in PROBLEM_WORDS)
     category = None
     flags = []
     drivetrain = None
 
-    if is_lx:
+    if is_ct:
+        # Lexus CT 200h, 2010 and up (US model years 2011-2017).
+        # Any condition; problem cars especially wanted, guidance $4,500.
+        if not year or year < 2010:
+            return None
+        category = "ct200h"
+        if not problem and real_price and real_price > 4500:
+            flags.append("above guidance (CT 200h cap $4,500)")
+    elif is_lx:
         if not year or year < 2010:
             return None
         if not any(w in t for w in ("accident", "salvage", "wreck", "damaged",
@@ -394,11 +406,14 @@ def classify(raw):
     # Price guidance flags (never silently drop above-guidance problem cars,
     # but flag them so he sees it first).
     above = False
-    if real_price and is_prius:
-        cap = 8000 if (year and year >= 2016) else 3000
+    if real_price and (is_prius or is_ct):
+        cap = 4500 if is_ct else 8000 if (year and year >= 2016) else 3000
         if real_price > cap:
             above = True
-            flags.append(f"above guidance (Prius cap ${cap:,})")
+            label = "CT 200h" if is_ct else "Prius"
+            flag = f"above guidance ({label} cap ${cap:,})"
+            if flag not in flags:
+                flags.append(flag)
 
     city, state = raw.get("city"), raw.get("state")
     if not city:
@@ -415,7 +430,7 @@ def classify(raw):
     # miles score higher; title risk and distance pull it down.
     score = None
     if real_price:
-        cap = 8000 if (is_prius and year and year >= 2016) else \
+        cap = 4500 if is_ct else 8000 if (is_prius and year and year >= 2016) else \
             3000 if is_prius else 7000
         score = 55
         score += max(-25, min(30, round((cap - real_price) / max(cap, 1) * 40)))
@@ -516,7 +531,7 @@ def search_craigslist():
     res = SourceResult("Craigslist")
     # Fewer, broader queries per city to stay polite.
     city_queries = ["prius salvage", "prius needs work", "4runner 4x4",
-                    "lx 570 salvage", "prius prime"]
+                    "lx 570 salvage", "prius prime", "lexus ct 200h"]
     for city in CRAIGSLIST_CITIES:
         for q in city_queries:
             url = (f"https://{city}.craigslist.org/search/cta?"
@@ -588,6 +603,7 @@ OFFERUP_EXTRA_QUERIES = [
     "prius salvage atlanta", "prius salvage miami", "prius salvage orlando",
     "4runner wrecked", "4runner mechanic special", "4runner 4x4 atlanta",
     "lx 570 wrecked", "prius prime advanced atlanta",
+    "lexus ct 200h salvage", "ct 200h hybrid battery", "lexus ct200h atlanta",
 ]
 
 
@@ -656,7 +672,7 @@ def search_truecar():
     real price/mileage/photo/seller. Dealer listings: classify() still
     applies his rules, and high-trim private-seller tab excludes them."""
     res = SourceResult("TrueCar")
-    pages = ["toyota/prius", "toyota/4runner", "lexus/lx-570"]
+    pages = ["toyota/prius", "toyota/4runner", "lexus/lx-570", "lexus/ct-200h"]
     res.queries_run = len(pages)
 
     def one(slug):
@@ -809,6 +825,10 @@ def facebook_links():
          "url": link("toyota 4runner 4x4")},
         {"category": "lx570", "label": "Facebook: Lexus LX 570 accident / salvage",
          "url": link("lexus lx 570 salvage")},
+        {"category": "ct200h", "label": "Facebook: Lexus CT 200h (2010+)",
+         "url": link("lexus ct 200h", 4500)},
+        {"category": "ct200h", "label": "Facebook: CT 200h salvage / problem",
+         "url": link("ct 200h salvage", 4500)},
     ]
 
 

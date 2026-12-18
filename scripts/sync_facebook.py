@@ -26,7 +26,23 @@ CATEGORY_MAP = {
     "prius_high_trim": "prius-high-trim",
     "runner4": "4runner",
     "lx570": "lx570",
+    "ct200h": "ct200h",
+    "ct_200h": "ct200h",
+    "lexus_ct200h": "ct200h",
+    "lexus_ct_200h": "ct200h",
 }
+
+
+def category_for(item):
+    """CT 200h (2010+) always lands in its own category, whatever the
+    Muse dashboard called it; other categories map as before."""
+    title = str(item.get("title") or "").lower()
+    raw = str(item.get("category") or "")
+    if re.search(r"\bct\s?200h\b", title) or "ct200h" in raw.replace("_", "").replace("-", ""):
+        year = item.get("year")
+        if year is None or int(year) >= 2010:
+            return "ct200h"
+    return CATEGORY_MAP.get(raw, item.get("category"))
 
 
 def valid_phone(raw):
@@ -103,7 +119,7 @@ def convert(item):
         flags.append("V6/4x4 not proven")
     return {
         "id": lid,
-        "category": CATEGORY_MAP.get(item.get("category"), item.get("category")),
+        "category": category_for(item),
         "title": item.get("title") or f"{src} listing",
         "year": item.get("year"),
         "price": price,
