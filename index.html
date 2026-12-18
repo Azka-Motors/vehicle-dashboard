@@ -465,8 +465,10 @@ function renderTop3(){
 function plainCoverage(c){
   const auto = c.status === "checked";
   let note;
-  if (c.source === "Facebook Marketplace")
-    note = "Needs your own Facebook login, so Facebook ads and any phone numbers in them cannot be fetched automatically. Use the blue buttons above and open the ad.";
+  if (c.source === "Facebook Marketplace" && auto)
+    note = "Facebook cars synced from Muse, with seller phone numbers when the seller posted one in the ad. Tap a green Call seller button on a card, or use the blue buttons above for a live Facebook search.";
+  else if (c.source === "Facebook Marketplace")
+    note = "Facebook sync has not run yet. Use the blue buttons above and open the ad.";
   else if (auto)
     note = `Searched automatically · found ${c.rawFound ?? 0} listing(s), kept ${c.listingsKept} that match your rules.`;
   else if (c.status === "manual")
@@ -557,8 +559,11 @@ function statusText(){
   const nextTxt = next > new Date()
     ? `next automatic search about ${next.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}`
     : "next automatic search due any minute";
+  const fbTxt = DATA.facebookSyncedAt
+    ? ` · Facebook synced from Muse ${new Date(DATA.facebookSyncedAt).toLocaleString()}`
+    : "";
   return `<b>${DATA.listings.length} car(s)</b> · last search ${gen.toLocaleString()} ` +
-         `(${mins} min ago) · ${nextTxt}`;
+         `(${mins} min ago) · ${nextTxt}${fbTxt}`;
 }
 
 async function loadData(manual){
@@ -569,6 +574,32 @@ async function loadData(manual){
     const r = await fetch("data/listings.json?t=" + Date.now(), {cache: "no-store"});
     if (!r.ok) throw new Error("load failed");
     DATA = await r.json();
+    // Facebook cars synced from Muse (with phone numbers from the ads).
+    // Optional file: if it is missing, the page works exactly as before.
+    try {
+      const fr = await fetch("data/facebook.json?t=" + Date.now(), {cache: "no-store"});
+      if (fr.ok) {
+        const fb = await fr.json();
+        const seen = new Set();
+        const merged = [];
+        for (const x of [...(fb.listings || []), ...(DATA.listings || [])]) {
+          const key = x.url || x.id;
+          if (!key || seen.has(key)) continue;
+          seen.add(key); merged.push(x);
+        }
+        DATA.listings = merged;
+        DATA.facebookSyncedAt = fb.generatedAt || null;
+        const fbCov = (fb.coverage || [])[0];
+        if (fbCov) {
+          DATA.coverage = [fbCov, ...(DATA.coverage || [])
+            .filter(c => c.source !== "Facebook Marketplace")];
+        }
+        const ht = (fb.listings || []).filter(x =>
+          x.category === "prius-high-trim" && x.price)
+          .sort((a,b) => (b.profitScore||0) - (a.profitScore||0)).slice(0, 3);
+        if (ht.length && !(DATA.top3HighTrim || []).length) DATA.top3HighTrim = ht;
+      }
+    } catch(e){ /* no Facebook sync file yet: automatic + tap buttons still work */ }
     render();
     $("status").innerHTML = statusText();
     if (manual) maybeTriggerWorkflow();

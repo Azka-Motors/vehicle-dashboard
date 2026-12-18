@@ -2,7 +2,7 @@
 // App shell is cached so the dashboard opens instantly (and offline).
 // data/listings.json is always fetched fresh first, falling back to the
 // last saved copy when there is no connection.
-const CACHE = "vehicle-dashboard-v4";
+const CACHE = "vehicle-dashboard-v5";
 const SHELL = [
   "./",
   "./index.html",
@@ -29,16 +29,16 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET") return;
 
-  if (url.pathname.endsWith("/data/listings.json")) {
+  if (url.pathname.endsWith("/data/listings.json") || url.pathname.endsWith("/data/facebook.json")) {
     // Network first: always show the newest cars when online.
     event.respondWith(
       fetch(event.request)
         .then((resp) => {
           const copy = resp.clone();
-          caches.open(CACHE).then((c) => c.put("./data/listings.json", copy));
+          caches.open(CACHE).then((c) => c.put(url.pathname.endsWith("/data/facebook.json") ? "./data/facebook.json" : "./data/listings.json", copy));
           return resp;
         })
-        .catch(() => caches.match("./data/listings.json"))
+        .catch(() => caches.match(url.pathname.endsWith("/data/facebook.json") ? "./data/facebook.json" : "./data/listings.json"))
     );
     return;
   }
