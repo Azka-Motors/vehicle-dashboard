@@ -6,10 +6,12 @@ Usage:
   cat output.json | python3 scripts/sync_facebook.py - [data/facebook.json]
 
 The input may be the full artifact tool result ({"data": {"listings": [...]}}),
-the data object itself, or a bare list of listings. Only Facebook-sourced
-cars are kept. No credentials are read or stored; seller phone numbers are
-copied only when the Muse dashboard already captured one from the ad.
-Never messages sellers.
+the data object itself, or a bare list of listings. Cars from ALL Muse
+dashboard sources are kept (Facebook, Copart, IAA, Craigslist, OfferUp,
+eBay Motors, Cars.com, Autotrader, CarGurus, etc.). No credentials are
+read or stored; seller phone numbers are copied only when the Muse
+dashboard already captured one from the ad. Never messages sellers,
+never bids.
 """
 import hashlib
 import json
@@ -65,21 +67,44 @@ def public_image(item):
     return None
 
 
+AUCTION_SOURCES = ("Copart", "IAA", "SCA", "AutoBidMaster", "A Better Bid", "RideSafely")
+
+
+def source_name(item):
+    return str(item.get("source") or "Muse dashboard").strip()
+
+
+def lot_number(item, url):
+    for key in ("lotNumber", "lot", "lotId", "stockNumber"):
+        if item.get(key):
+            return str(item[key])
+    m = (re.search(r"/marketplace/item/(\d+)", url)
+         or re.search(r"/lot/(?:iaai-|copart-)?(\d+)", url)
+         or re.search(r"/cars-for-sale/(\d+)-", url)
+         or re.search(r"[?&](?:lot|lotNumber)=(\d+)", url))
+    return m.group(1) if m else None
+
+
 def convert(item):
     url = item.get("url") or ""
-    m = re.search(r"/marketplace/item/(\d+)", url)
-    lid = "fb-" + m.group(1) if m else "fb-" + hashlib.sha1(url.encode()).hexdigest()[:16]
+    src = source_name(item)
+    slug = re.sub(r"[^a-z0-9]+", "-", src.lower()).strip("-") or "muse"
+    lot = lot_number(item, url)
+    lid = f"{slug}-" + (lot if lot else hashlib.sha1(url.encode()).hexdigest()[:16])
+    is_auction = src.startswith(AUCTION_SOURCES)
     image = public_image(item)  # photoUrl first; internal blob paths dropped
     price = dollars(item.get("priceCents"))
     flags = []
     if item.get("status") == "unchecked":
         flags.append("Synced from Muse — confirm still available")
+    if is_auction:
+        flags.append("Auction — bid only if you decide; fees/tow extra")
     if item.get("drivetrain") and "unconfirmed" in str(item["drivetrain"]).lower():
         flags.append("V6/4x4 not proven")
     return {
         "id": lid,
         "category": CATEGORY_MAP.get(item.get("category"), item.get("category")),
-        "title": item.get("title") or "Facebook listing",
+        "title": item.get("title") or f"{src} listing",
         "year": item.get("year"),
         "price": price,
         "priceLabel": item.get("priceLabel") or (f"${price:,}" if price else "Price not stated — ask seller"),
@@ -91,7 +116,11 @@ def convert(item):
         "florida": item.get("state") == "FL",
         "titleStatus": item.get("titleStatus") or "Title not stated",
         "damage": item.get("damage") or "Not stated",
-        "source": "Facebook Marketplace (synced from Muse)",
+        "source": f"{src} (synced from Muse)",
+        "sourceName": src,
+        "lotNumber": lot,
+        "auctionDate": (item.get("auctionDate") or item.get("saleDate")
+                        or (item.get("listingDate") if is_auction else None)),
         "sellerType": item.get("sellerType") or "Not stated",
         "phone": valid_phone(item.get("phone")),
         "sellerRating": item.get("sellerRating"),
@@ -128,33 +157,43 @@ def main(argv):
     items = extract_listings(json.loads(text))
     listings, seen = [], set()
     for item in items:
-        if not str(item.get("source") or "").startswith("Facebook"):
-            continue
         if item.get("hidden"):
             continue
         row = convert(item)
-        if not row["url"] or row["url"] in seen:
+        key = row["url"] or row["id"]
+        if not key or key in seen or row["id"] in seen:
             continue
-        seen.add(row["url"])
+        seen.add(key); seen.add(row["id"])
         listings.append(row)
     with_phone = sum(1 for x in listings if x["phone"])
+    by_source = {}
+    for x in listings:
+        by_source.setdefault(x["sourceName"], []).append(x)
+    coverage = []
+    for src in sorted(by_source, key=lambda k: -len(by_source[k])):
+        rows = by_source[src]
+        phones = sum(1 for x in rows if x["phone"])
+        if src.startswith("Facebook"):
+            note = f"Synced from Muse · {phones} car(s) with a seller phone number from the ad."
+        elif src.startswith(AUCTION_SOURCES):
+            note = "Auction lots synced from Muse. Seeing is public; bidding is your decision only — fees and tow are extra."
+        else:
+            note = f"Synced from Muse · {phones} car(s) with a seller phone number."
+        coverage.append({"source": src, "status": "checked", "synced": True,
+                         "listingsKept": len(rows), "rawFound": len(rows),
+                         "note": note})
     payload = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "source": "Facebook Marketplace synced from Muse Vehicle Dashboard",
-        "note": "Facebook cars synced from Muse, with seller phone numbers when the seller posted one in the ad. Confirm price, title and availability with the seller. No seller is messaged.",
+        "source": "All Muse Vehicle Dashboard sources synced (Facebook, Copart, IAA, etc.)",
+        "note": "Cars synced from Muse from every source it checks, with seller phone numbers when posted in the ad. Confirm price, title and availability. No seller is messaged and nothing is bid on.",
         "listings": listings,
-        "coverage": [{
-            "source": "Facebook Marketplace",
-            "status": "checked",
-            "listingsKept": len(listings),
-            "rawFound": len(listings),
-            "note": f"Synced from Muse · {with_phone} car(s) with a seller phone number from the ad.",
-        }],
+        "coverage": coverage,
     }
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2) + "\n")
     with_photo = sum(1 for x in listings if x["imageUrl"])
-    print(f"Wrote {out}: {len(listings)} Facebook car(s), {with_phone} with phone, {with_photo} with photo.")
+    counts = ", ".join(f"{k} {len(v)}" for k, v in sorted(by_source.items(), key=lambda kv: -len(kv[1])))
+    print(f"Wrote {out}: {len(listings)} car(s) [{counts}], {with_phone} with phone, {with_photo} with photo.")
 
 
 if __name__ == "__main__":
