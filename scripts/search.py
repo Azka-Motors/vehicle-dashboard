@@ -325,7 +325,7 @@ def classify(raw):
 
     year = extract_year(title) or extract_year(desc)
     price = raw.get("price")
-    if price is not None and price <= 100:
+    if price is not None and (price <= 100 or price in (123, 1234, 12345)):
         price_label = f"${price} placeholder — real price unknown, ask seller"
         real_price = None
     elif price:
@@ -335,10 +335,16 @@ def classify(raw):
         price_label = "Price not stated"
         real_price = None
 
-    is_prius = "prius" in t
-    is_4runner = "4runner" in t or "4 runner" in t
-    is_lx = bool(re.search(r"\blx\s?570\b", t))
-    is_ct = bool(re.search(r"\bct\s?200h\b", t))
+    # Model comes from the TITLE first: a Prius ad mentioning a 4Runner
+    # trade-in (or vice versa) must not land in the wrong tab.
+    tt = title.lower()
+    def model_flags(text):
+        return ("prius" in text, "4runner" in text or "4 runner" in text,
+                bool(re.search(r"\blx\s?570\b", text)),
+                bool(re.search(r"\bct\s?200h\b", text)))
+    is_prius, is_4runner, is_lx, is_ct = model_flags(tt)
+    if not any((is_prius, is_4runner, is_lx, is_ct)):
+        is_prius, is_4runner, is_lx, is_ct = model_flags(t)
     problem = any(w in t for w in PROBLEM_WORDS)
     category = None
     flags = []
@@ -347,7 +353,7 @@ def classify(raw):
     if is_ct:
         # Lexus CT 200h, 2010 and up (US model years 2011-2017).
         # Any condition; problem cars especially wanted, guidance $4,500.
-        if not year or year < 2010:
+        if not year or year < 2010 or year > 2017:
             return None
         category = "ct200h"
         if not problem and real_price and real_price > 4500:
@@ -581,7 +587,18 @@ def parse_rss(text, source, city_hint=None):
         m = re.search(r"\$\s*([\d,]+)", title)
         if m:
             price = int(m.group(1).replace(",", ""))
-        city, state = parse_city_state(desc) or (None, None)
+        city, state = parse_city_state(desc)
+        if not city and city_hint:
+            hint = {"atlanta": ("Atlanta", "GA"), "savannah": ("Savannah", "GA"),
+                    "macon": ("Macon", "GA"), "augusta": ("Augusta", "GA"),
+                    "jacksonville": ("Jacksonville", "FL"), "orlando": ("Orlando", "FL"),
+                    "tampa": ("Tampa", "FL"), "miami": ("Miami", "FL"),
+                    "nashville": ("Nashville", "TN"), "charlotte": ("Charlotte", "NC"),
+                    "birmingham": ("Birmingham", "AL"), "memphis": ("Memphis", "TN"),
+                    "louisville": ("Louisville", "KY"), "richmond": ("Richmond", "VA"),
+                    "baltimore": ("Baltimore", "MD"), "indianapolis": ("Indianapolis", "IN"),
+                    "cincinnati": ("Cincinnati", "OH"), "stlouis": ("St. Louis", "MO")}
+            city, state = hint.get(city_hint, (None, None))
         out.append({
             "title": re.sub(r"\s*-\s*\$[\d,]+\s*$", "", title),
             "description": desc, "price": price, "url": link,
@@ -627,7 +644,7 @@ def _offerup_query(q):
     out = []
     for tile in tiles:
         listing = tile.get("listing")
-        if not listing:
+        if not listing or not listing.get("listingId"):
             continue
         city, state = parse_city_state(listing.get("locationName") or "")
         out.append({
@@ -698,16 +715,28 @@ def search_truecar():
                     if v.get("@type") != "Vehicle":
                         continue
                     offer = v.get("offers") or {}
-                    drive = (v.get("driveWheelConfiguration") or {}).get("name") or ""
+                    if isinstance(offer, list):
+                        offer = offer[0] if offer else {}
+                    drive_cfg = v.get("driveWheelConfiguration") or {}
+                    drive = drive_cfg.get("name", "") if isinstance(drive_cfg, dict) else str(drive_cfg)
                     seller = offer.get("seller") or ""
+                    if isinstance(seller, dict):
+                        seller = seller.get("name") or ""
+                    image = v.get("image")
+                    if isinstance(image, list):
+                        image = image[0] if image else None
+                    if isinstance(image, dict):
+                        image = image.get("url") or image.get("contentUrl")
+                    odo = v.get("mileageFromOdometer") or {}
+                    mileage = odo.get("value") if isinstance(odo, dict) else odo
                     out.append({
                         "title": v.get("name") or "",
                         "description": f"{drive} {seller}".strip(),
                         "price": money(offer.get("price")),
                         "url": offer.get("url") or "",
-                        "imageUrl": v.get("image"),
+                        "imageUrl": image,
                         "source": "TrueCar", "city": None, "state": None,
-                        "mileage": (v.get("mileageFromOdometer") or {}).get("value"),
+                        "mileage": mileage,
                         "listedAt": None,
                         "sellerType": f"Dealer on TrueCar ({seller})" if seller
                                       else "Dealer on TrueCar",
@@ -884,10 +913,13 @@ def main():
             item = classify(raw)
             if not item:
                 continue
-            key = (item["url"].split("?")[0], item["title"].lower())
-            if key in seen:
+            keys = [item["url"].split("?")[0].split("#")[0].rstrip("/").lower()]
+            if item["price"] and item["city"]:
+                keys.append("|".join([item["title"].lower(), str(item["price"]),
+                                      item["city"].lower()]))
+            if any(k in seen for k in keys):
                 continue
-            seen.add(key)
+            seen.update(keys)
             listings.append(item)
             kept += 1
         kept_by_source[res.name] = kept

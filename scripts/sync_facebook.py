@@ -39,8 +39,11 @@ def category_for(item):
     title = str(item.get("title") or "").lower()
     raw = str(item.get("category") or "")
     if re.search(r"\bct\s?200h\b", title) or "ct200h" in raw.replace("_", "").replace("-", ""):
-        year = item.get("year")
-        if year is None or int(year) >= 2010:
+        try:
+            year = int(item.get("year"))
+        except (TypeError, ValueError):
+            year = None
+        if year is None or year >= 2010:
             return "ct200h"
     return CATEGORY_MAP.get(raw, item.get("category"))
 
@@ -64,7 +67,10 @@ def valid_phone(raw):
 
 
 def dollars(cents):
-    return None if cents is None else round(cents / 100)
+    try:
+        return None if cents is None else round(float(cents) / 100)
+    except (TypeError, ValueError):
+        return None
 
 
 def public_image(item):
@@ -107,9 +113,14 @@ def convert(item):
     slug = re.sub(r"[^a-z0-9]+", "-", src.lower()).strip("-") or "muse"
     lot = lot_number(item, url)
     lid = f"{slug}-" + (lot if lot else hashlib.sha1(url.encode()).hexdigest()[:16])
-    is_auction = src.startswith(AUCTION_SOURCES)
+    is_auction = src.lower().startswith(tuple(a.lower() for a in AUCTION_SOURCES)) or bool(item.get("isAuction"))
     image = public_image(item)  # photoUrl first; internal blob paths dropped
     price = dollars(item.get("priceCents"))
+    if price is not None and price <= 0:
+        price = None
+    label = str(item.get("priceLabel") or "").strip()
+    if price and "$" not in label:
+        label = f"${price:,}" + (f" · {label}" if label else "")
     flags = []
     if item.get("status") == "unchecked":
         flags.append("Synced from Muse — confirm still available")
@@ -123,7 +134,7 @@ def convert(item):
         "title": item.get("title") or f"{src} listing",
         "year": item.get("year"),
         "price": price,
-        "priceLabel": item.get("priceLabel") or (f"${price:,}" if price else "Price not stated — ask seller"),
+        "priceLabel": label or (f"${price:,}" if price else "Price not stated — ask seller"),
         "mileage": item.get("mileage"),
         "city": item.get("city"),
         "state": item.get("state"),
@@ -137,10 +148,16 @@ def convert(item):
         "lotNumber": lot,
         "auctionDate": (item.get("auctionDate") or item.get("saleDate")
                         or (item.get("listingDate") if is_auction else None)),
+        "isAuction": is_auction,
+        "saleType": "auction" if is_auction else "nonauction",
         "sellerType": item.get("sellerType") or "Not stated",
         "phone": valid_phone(item.get("phone")),
         "sellerRating": item.get("sellerRating"),
-        "listedAt": item.get("listingDate") or item.get("lastSeenAt"),
+        # Auction listingDate is often the future SALE date, not when the
+        # lot was listed; prefer first/last seen so newest-first is honest.
+        "listedAt": (item.get("firstSeenAt") or item.get("lastSeenAt")
+                     or (None if is_auction else item.get("listingDate"))
+                     or item.get("listingDate")),
         "url": url,
         "imageUrl": image,
         "catch": item.get("catchText") or item.get("profitNote") or "Verify title, price and availability with seller",
@@ -172,8 +189,12 @@ def main(argv):
     items = extract_listings(json.loads(text))
     listings, seen = [], set()
     for item in items:
-        if item.get("hidden"):
+        if not isinstance(item, dict) or item.get("hidden"):
             continue
+        if str(item.get("status") or "").lower() in ("sold", "removed", "deleted"):
+            continue
+        if not str(item.get("url") or "").startswith(("http://", "https://")):
+            continue  # no usable ad link: never show a dead card
         row = convert(item)
         key = row["url"] or row["id"]
         if not key or key in seen or row["id"] in seen:
@@ -190,7 +211,7 @@ def main(argv):
         phones = sum(1 for x in rows if x["phone"])
         if src.startswith("Facebook"):
             note = f"Synced from Muse · {phones} car(s) with a seller phone number from the ad."
-        elif src.startswith(AUCTION_SOURCES):
+        elif src.lower().startswith(tuple(a.lower() for a in AUCTION_SOURCES)):
             note = "Auction lots synced from Muse. Seeing is public; bidding is your decision only — fees and tow are extra."
         else:
             note = f"Synced from Muse · {phones} car(s) with a seller phone number."
