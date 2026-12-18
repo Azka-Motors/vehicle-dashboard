@@ -213,6 +213,66 @@
   code{background:var(--panel2); padding:2px 6px; border-radius:6px; font-size:12.5px}
   .install{display:none}
   .install.show{display:block}
+
+  /* ---- Slim sticky bar: cars get the screen, especially on iPhone ---- */
+  #toolsToggle{display:none}
+  @media(max-width:700px){
+    header{padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+    h1{font-size:20px}
+    .sub{font-size:11.5px; margin-top:2px; line-height:1.35}
+    #searchBtn{margin-top:9px; padding:12px; font-size:17px; border-radius:13px}
+    #status{font-size:11.5px; margin-top:6px; min-height:0; line-height:1.4}
+    main{padding:10px}
+    .tools{margin:-10px -10px 10px; padding:calc(6px + env(safe-area-inset-top)) 10px 7px}
+    .tabs{gap:6px; padding:0 0 6px}
+    .tab{min-height:38px; padding:7px 11px; font-size:13px}
+    .modelhead,.salehead,.sorthead{display:none}
+    .modelchips{gap:6px; padding:0 0 6px}
+    .modelchip{min-height:34px; padding:6px 10px; font-size:12.5px}
+    .salebar{padding:0}
+    .salebtns{grid-template-columns:repeat(3,1fr); gap:6px; padding:0}
+    .salebtn{min-height:38px; padding:6px 4px; font-size:12.5px; line-height:1.15; border-radius:11px}
+    .salebtn .n{font-size:11.5px}
+    /* One compact row: current sort + filters behind a single button. */
+    #toolsToggle{display:flex; width:100%; min-height:38px; margin-top:6px;
+      align-items:center; justify-content:space-between; gap:8px;
+      border:1px solid var(--line); background:var(--panel2); color:var(--text);
+      padding:7px 12px; border-radius:11px; font-size:13px; font-weight:800; cursor:pointer}
+    #toolsToggle .chev{color:var(--muted); font-size:12px; font-weight:700; white-space:nowrap}
+    /* Sort + search + filters: hidden until tapped, then an overlay panel
+       so opening them never pushes the cars down the page. */
+    #toolsPanel{display:none}
+    .tools.open #toolsPanel{display:block; position:absolute; left:0; right:0; top:100%;
+      max-height:68dvh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+      background:rgba(12,18,16,.98); border-bottom:1px solid var(--line);
+      padding:8px 10px calc(12px + env(safe-area-inset-bottom));
+      box-shadow:0 18px 32px rgba(0,0,0,.5)}
+    .sortbtns{gap:6px; padding:6px 0 2px}
+    .sortbtn{min-height:38px; padding:7px 11px; font-size:13px}
+    .filterbar{margin-top:6px}
+    .filterbar input[type=search]{min-height:44px; padding:10px 12px}
+    .chips{gap:6px; padding:7px 0 2px}
+    .chip{min-height:38px; padding:7px 11px; font-size:13px}
+    .filterbar summary{min-height:42px; font-size:14px}
+    .filtergrid select{min-height:46px; padding:10px}
+    .clearbtn{min-height:46px}
+    /* Once scrolling, the sticky bar slims further. */
+    .tools.compact .tab{min-height:34px; padding:5px 10px}
+    .tools.compact .modelchip{min-height:31px; padding:4px 9px}
+    .tools.compact .salebtn{min-height:34px}
+    .tools.compact #toolsToggle{min-height:34px}
+    /* Latest strip + cards: compact so more car shows per screen. */
+    .latest{margin:0 0 10px}
+    .latest h2{font-size:17px}
+    .latest .sub2{font-size:12px; margin:0 0 4px}
+    .latestrow{gap:10px; padding:7px 0}
+    .latestrow img,.latestrow .nothumb{width:64px; height:48px; flex-basis:64px}
+    .grid{gap:12px}
+    .card img,.noimg{height:178px}
+    .body{padding:12px; gap:6px}
+    .price{font-size:27px}
+    section.box{padding:14px; margin:14px 0}
+  }
 </style>
 </head>
 <body>
@@ -239,12 +299,16 @@
       <div class="salehead"><b>Auction or non-auction?</b>
         <span>Copart/IAA vs Facebook Marketplace and other sellers. Remembered on this device.</span></div>
       <div class="salebtns" id="saleBtns">
-        <button class="salebtn" data-sale="all" aria-pressed="true">All vehicles <span class="n" data-sale-count="all"></span></button>
-        <button class="salebtn" data-sale="auction" aria-pressed="false">🏷 Auction only <span class="n" data-sale-count="auction"></span></button>
-        <button class="salebtn" data-sale="nonauction" aria-pressed="false">🤝 Non-auction only <span class="n" data-sale-count="nonauction"></span></button>
+        <button class="salebtn" data-sale="all" aria-pressed="true" aria-label="All vehicles">All <span class="n" data-sale-count="all"></span></button>
+        <button class="salebtn" data-sale="auction" aria-pressed="false" aria-label="Auction only, Copart and IAA">🏷 Auction <span class="n" data-sale-count="auction"></span></button>
+        <button class="salebtn" data-sale="nonauction" aria-pressed="false" aria-label="Non-auction only, Facebook Marketplace and other sellers">🤝 Non-auction <span class="n" data-sale-count="nonauction"></span></button>
       </div>
     </div>
 
+    <button id="toolsToggle" aria-expanded="false" aria-controls="toolsPanel">
+      <span id="toolsToggleLabel">⇅ Newest first · ⚙ Filters</span>
+      <span class="chev" id="toolsToggleChev">Show ▾</span></button>
+    <div id="toolsPanel">
     <div class="sortbar" aria-label="Sort cars in this section">
       <div class="sorthead"><b id="sortTitle">Sort this section</b>
         <span id="sortNote">Each section remembers your choice on this device.</span></div>
@@ -292,6 +356,7 @@
         </div>
         <button class="clearbtn" id="clearFilters">✕ Clear all filters</button>
       </details>
+    </div>
     </div>
   </div>
 
@@ -1076,9 +1141,17 @@ function renderSortBar(count){
     `<button class="sortbtn ${o.key === cur ? "active" : ""}" data-sort="${o.key}"
        aria-pressed="${o.key === cur}">${esc(o.label)}</button>`).join("");
   document.querySelectorAll("[data-sort]").forEach(b =>
-    b.addEventListener("click", () => { setSortFor(activeTab, b.dataset.sort); render(); }));
+    b.addEventListener("click", () => { setSortFor(activeTab, b.dataset.sort); $("tools").classList.remove("open"); render(); }));
 }
 
+function updateToolsToggle(){
+  const n = activeFilterCount();
+  $("toolsToggleLabel").textContent =
+    `⇅ ${sortLabel(sortFor(activeTab))} · ⚙ Filters${n ? ` (${n} on)` : ""}`;
+  const open = $("tools").classList.contains("open");
+  $("toolsToggle").setAttribute("aria-expanded", open);
+  $("toolsToggleChev").textContent = open ? "Hide ▴" : "Show ▾";
+}
 function renderFilterBar(shown){
   const saleRows = visibleListings({ignoreSale:true});
   const saleCounts = {
@@ -1115,6 +1188,7 @@ function renderFilterBar(shown){
   $("resultCount").textContent =
     `Showing ${shown} of ${DATA.listings.length} car(s)`;
   if (n && !$("moreFilters").dataset.touched) $("moreFilters").open = false;
+  updateToolsToggle();
 }
 
 let toastTimer = null;
@@ -1164,7 +1238,7 @@ function render(){
     empty.hidden = false;
     empty.innerHTML = DATA.listings.length
       ? "<b>No cars match this tab/filter right now.</b><br>" +
-        "Try another tab, tap <b>⚙ More filters → Clear all filters</b>, " +
+        "Try another tab, tap <b>⇅ Sort · ⚙ Filters → Clear all filters</b>, " +
         "or use the tap-to-search buttons below."
       : "<b>No automatic cars yet.</b><br>" +
         "OfferUp is searched automatically every 30 minutes. The other websites block " +
@@ -1331,7 +1405,23 @@ $("clearFilters").addEventListener("click", () => {
 });
 window.addEventListener("scroll", () => {
   $("toTop").classList.toggle("show", window.scrollY > 700);
+  $("tools").classList.toggle("compact", window.scrollY > 160);
 }, {passive: true});
+$("toolsToggle").addEventListener("click", () => {
+  $("tools").classList.toggle("open");
+  updateToolsToggle();
+});
+document.addEventListener("click", (e) => {
+  const t = $("tools");
+  if (t.classList.contains("open") && !t.contains(e.target)){
+    t.classList.remove("open"); updateToolsToggle();
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && $("tools").classList.contains("open")){
+    $("tools").classList.remove("open"); updateToolsToggle();
+  }
+});
 $("toTop").addEventListener("click", () =>
   window.scrollTo({top: 0, behavior: "smooth"}));
 setHeadHeight(); installHint(); loadData(false);

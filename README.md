@@ -123,7 +123,13 @@ You need a free GitHub account. Nothing here costs money.
   sources with how long ago each was listed, and fresh cars get a big
   green **NEW** badge and outline. Future auction dates never count
   as a listing date.
-- Tabs, sort, search and filters stick to the top while you scroll.
+- On iPhone the sticky bar stays slim while you scroll: compact
+  model tabs, the Auction / Non-auction toggle, and one
+  **⇅ Sort · ⚙ Filters** button. Sort, search and all filters open
+  in a panel over the cars (they never push the cars down), and the
+  bar slims further once you start scrolling, so the cars get
+  almost the whole screen. On larger screens sort/search/filters
+  stay visible as before.
   Sort (newest / distance / price / profit / year) is remembered per
   section; the search text and all filters are remembered on that
   device too.
