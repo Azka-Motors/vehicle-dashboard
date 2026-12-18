@@ -1668,7 +1668,7 @@ function card(x, hero){
   const saved = store.saved.has(x.id);
   const place = [x.city, x.state].filter(Boolean).join(", ") || "Location not stated";
   const dist = x.distanceMiles == null ? null :
-    `~${x.distanceMiles} mi${x.distanceApprox ? " approx" : ""}${x.florida ? " · Florida" : ""}`;
+    `~${x.distanceMiles} mi from you${x.florida ? " · Florida" : ""}`;
   const imgUrl = safeUrl(x.imageUrl), adUrl = primaryUrl(x), mirUrl = mirrorUrl(x);
   const ph = phoneLabel(x.phone), phDigits = phoneDigits(x.phone);
   const img = imgUrl
@@ -1695,7 +1695,7 @@ function card(x, hero){
     <div class="body">
     <div class="price ${x.aboveGuidance ? "above" : ""}">${esc(displayPrice(x))}</div>
     <div class="title">${esc(x.title || "Untitled listing")}</div>
-    <div class="meta"><b>${esc(place)}</b> · ${esc(fmtMi(x.mileage))}<br>
+    <div class="meta"><b>${dist ? "📍 " + esc(dist) + " · " : ""}${esc(place)}</b> · ${esc(fmtMi(x.mileage))}<br>
       Damage/problem: ${esc(x.damage || "Not stated")}<br>
       ${x.drivetrain ? `Drivetrain: <b>${esc(x.drivetrain)}</b><br>` : ""}
       Source: <b>${esc(x.source || "Not stated")}</b> · Seller: ${esc(x.sellerType || "Not stated")}
@@ -1765,7 +1765,7 @@ function renderLatest(){
              onerror="this.outerHTML='<div class=nothumb>No photo</div>'">`
                      : `<div class="nothumb">No photo</div>`}
         <span class="lt"><b>${esc(x.title)}</b>
-          <span class="lm">${ago ? `<span class="ago">🕐 ${esc(ago)}</span> · ` : ""}${esc(x.source)}${place ? " · " + esc(place) : ""}${phoneLabel(x.phone) ? " · 📞 Has phone" : ""}</span></span>
+          <span class="lm">${ago ? `<span class="ago">🕐 ${esc(ago)}</span> · ` : ""}${esc(x.source)}${place ? " · " + esc(place) : ""}${x.distanceMiles != null ? " · 📍 ~" + x.distanceMiles + " mi from you" : ""}${phoneLabel(x.phone) ? " · 📞 Has phone" : ""}</span></span>
         <span class="lp">${esc(displayPrice(x))}</span></a>`;
     }).join("") + `</section>`;
 }
