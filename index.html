@@ -49,6 +49,17 @@
        color:var(--text); padding:11px 15px; border-radius:999px; font-size:14px; cursor:pointer}
   .tab.active{background:var(--accent); color:#04150b; font-weight:800; border-color:var(--accent)}
   .tab .n{opacity:.75; font-size:12px; font-weight:700}
+  .sortbar{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+           padding:12px 14px; margin:8px 0 10px; box-shadow:var(--shadow)}
+  .sorthead{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap}
+  .sorthead b{font-size:15.5px}
+  .sorthead span{color:var(--muted); font-size:12.5px}
+  .sortbtns{display:flex; gap:8px; overflow-x:auto; padding:10px 0 2px; scrollbar-width:none}
+  .sortbtns::-webkit-scrollbar{display:none}
+  .sortbtn{flex:0 0 auto; border:1px solid var(--line); background:var(--panel2);
+           color:var(--text); padding:11px 14px; border-radius:999px; font-size:14px;
+           font-weight:700; cursor:pointer}
+  .sortbtn.active{background:var(--accent); color:#04150b; border-color:var(--accent); font-weight:900}
   .controls{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 14px}
   .controls input,.controls select{flex:1 1 150px; padding:13px; border-radius:13px;
     border:1px solid var(--line); background:var(--panel); color:var(--text); font-size:15px}
@@ -137,16 +148,14 @@
 <main>
   <div class="tabbar"><div class="tabs" id="tabs"></div></div>
 
+  <div class="sortbar" aria-label="Sort cars in this section">
+    <div class="sorthead"><b id="sortTitle">Sort this section</b>
+      <span id="sortNote">Each section remembers your choice on this device.</span></div>
+    <div class="sortbtns" id="sortBtns"></div>
+  </div>
+
   <div class="controls">
     <input id="q" type="search" placeholder="Search title, city, source…" autocomplete="off">
-    <select id="sort" aria-label="Sort cars">
-      <option value="profit">Sort: Best profit</option>
-      <option value="priceAsc">Sort: Price low → high</option>
-      <option value="priceDesc">Sort: Price high → low</option>
-      <option value="distance">Sort: Nearest first</option>
-      <option value="newest">Sort: Newest listing</option>
-      <option value="yearDesc">Sort: Newest year</option>
-    </select>
     <select id="filter" aria-label="Filter cars">
       <option value="all">Show: All cars</option>
       <option value="saved">Show: Saved only</option>
@@ -310,6 +319,28 @@ const store = {
   set saved(s){ localStorage.setItem("vd-saved", JSON.stringify([...s])); },
   set hidden(s){ localStorage.setItem("vd-hidden", JSON.stringify([...s])); },
 };
+const SORTS = [
+  {key:"distance", label:"📍 Distance · nearest first"},
+  {key:"priceAsc", label:"💲 Price · lowest first"},
+  {key:"priceDesc", label:"💲 Price · highest first"},
+  {key:"newest", label:"🆕 Newest first"},
+  {key:"profit", label:"★ Best profit"},
+  {key:"yearDesc", label:"Year · newest first"},
+];
+const sortLabel = k => (SORTS.find(x => x.key === k) || SORTS[4]).label;
+function sortFor(tab){
+  try {
+    const m = JSON.parse(localStorage.getItem("vd-sort-by-section") || "{}");
+    return SORTS.some(x => x.key === m[tab]) ? m[tab] : "profit";
+  } catch(e){ return "profit"; }
+}
+function setSortFor(tab, key){
+  try {
+    const m = JSON.parse(localStorage.getItem("vd-sort-by-section") || "{}");
+    m[tab] = key;
+    localStorage.setItem("vd-sort-by-section", JSON.stringify(m));
+  } catch(e){ /* storage unavailable: sort still applies for this view */ }
+}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -329,14 +360,29 @@ function visibleListings(){
   if (q) rows = rows.filter(x =>
     [x.title, x.city, x.state, x.source, x.titleStatus, x.damage]
       .join(" ").toLowerCase().includes(q));
+  // Unknown distance/price/date/year/profit always goes last, never first.
+  const num = v => (v == null || v === "" || isNaN(Number(v))) ? null : Number(v);
+  const asc = (a,b) => a == null && b == null ? 0 : a == null ? 1 : b == null ? -1 : a - b;
+  const desc = (a,b) => asc(b,a) === 0 ? 0 : (a == null ? 1 : b == null ? -1 : b - a);
   const by = {
-    profit: (a,b) => (b.profitScore||0) - (a.profitScore||0),
-    priceAsc: (a,b) => (a.price ?? 1e9) - (b.price ?? 1e9),
-    priceDesc: (a,b) => (b.price ?? -1) - (a.price ?? -1),
-    distance: (a,b) => (a.distanceMiles ?? 1e9) - (b.distanceMiles ?? 1e9),
-    newest: (a,b) => String(b.listedAt||"").localeCompare(String(a.listedAt||"")),
-    yearDesc: (a,b) => (b.year||0) - (a.year||0),
-  }[$("sort").value];
+    profit: (a,b) => desc(num(a.profitScore), num(b.profitScore))
+                      || asc(num(a.price), num(b.price)),
+    priceAsc: (a,b) => asc(num(a.price), num(b.price))
+                      || asc(num(a.distanceMiles), num(b.distanceMiles)),
+    priceDesc: (a,b) => desc(num(a.price), num(b.price))
+                      || asc(num(a.distanceMiles), num(b.distanceMiles)),
+    distance: (a,b) => asc(num(a.distanceMiles), num(b.distanceMiles))
+                      || asc(num(a.price), num(b.price)),
+    newest: (a,b) => {
+      const x = a.listedAt || null, y = b.listedAt || null;
+      if (!x && !y) return 0;
+      if (!x) return 1;
+      if (!y) return -1;
+      return String(y).localeCompare(String(x));
+    },
+    yearDesc: (a,b) => desc(num(a.year), num(b.year))
+                      || asc(num(a.price), num(b.price)),
+  }[sortFor(activeTab)];
   return rows.sort(by);
 }
 
@@ -369,7 +415,9 @@ function card(x, hero){
     x.profitScore != null ? `<span class="badge score">★ Profit ${x.profitScore}/100</span>` : "",
     x.suggestedOffer ? `<span class="badge">Offer idea ${fmt$(x.suggestedOffer)}</span>` : "",
     `<span class="badge title">${esc(x.titleStatus)}</span>`,
-    dist ? `<span class="badge dist">📍 ${esc(dist)}</span>` : "",
+    dist ? `<span class="badge dist">📍 ${esc(dist)}</span>`
+         : `<span class="badge dist">📍 Distance not stated</span>`,
+    x.price == null ? `<span class="badge warn">Price not stated — ask seller</span>` : "",
     x.aboveGuidance ? `<span class="badge warn">Above price guidance</span>` : "",
     ...(x.flags||[]).map(f => `<span class="badge warn">${esc(f)}</span>`),
   ].join("");
@@ -452,10 +500,26 @@ function renderTapLinks(){
   }).join("");
 }
 
+function renderSortBar(count){
+  const cat = catByKey(activeTab);
+  const cur = sortFor(activeTab);
+  $("sortTitle").textContent =
+    `Sort “${cat ? cat.label : activeTab}” — ${count} car(s)`;
+  $("sortNote").textContent =
+    `Showing: ${sortLabel(cur)}. Cars with unknown distance or price go last. ` +
+    "Each section remembers your choice on this device.";
+  $("sortBtns").innerHTML = SORTS.map(o =>
+    `<button class="sortbtn ${o.key === cur ? "active" : ""}" data-sort="${o.key}"
+       aria-pressed="${o.key === cur}">${esc(o.label)}</button>`).join("");
+  document.querySelectorAll("[data-sort]").forEach(b =>
+    b.addEventListener("click", () => { setSortFor(activeTab, b.dataset.sort); render(); }));
+}
+
 function render(){
   renderTabs(); renderTop3(); renderCoverage(); renderTapLinks();
   const rows = visibleListings();
-  const heroId = (activeTab === "all" && $("sort").value === "profit" && rows.length)
+  renderSortBar(rows.length);
+  const heroId = (activeTab === "all" && sortFor(activeTab) === "profit" && rows.length)
     ? rows[0].id : null;
   $("grid").innerHTML = rows.map(x => card(x, x.id === heroId)).join("");
   const empty = $("empty");
@@ -556,7 +620,7 @@ function setHeadHeight(){
 window.addEventListener("resize", setHeadHeight);
 
 $("searchBtn").addEventListener("click", () => loadData(true));
-["q","sort","filter"].forEach(id => $(id).addEventListener("input", render));
+["q","filter"].forEach(id => $(id).addEventListener("input", render));
 setHeadHeight(); installHint(); loadData(false);
 setInterval(() => { if (DATA.generatedAt) $("status").innerHTML = statusText(); }, 60000);
 
