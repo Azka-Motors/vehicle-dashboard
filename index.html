@@ -125,7 +125,25 @@
   .badge.warn{background:#3a2a10; color:#fbbf24; border-color:#6b4d15}
   .badge.title{background:#1d2c3f; color:#9fc7f5; border-color:#2c4a6e}
   .badge.dist{background:#2a1d3f; color:#cdb2f5; border-color:#46306e}
-  .badge.new{background:var(--accent); color:#04150b; border-color:var(--accent); font-weight:900}
+  .badge.new{background:var(--accent); color:#04150b; border-color:#7ee2a8; font-weight:900;
+             font-size:13.5px; padding:7px 13px; letter-spacing:.4px;
+             box-shadow:0 0 0 2px rgba(34,197,94,.35),0 4px 14px rgba(34,197,94,.45)}
+  .card.isnew{border:2px solid var(--accent); box-shadow:0 0 0 1px rgba(34,197,94,.35),var(--shadow)}
+  .latest{margin:0 0 16px}
+  .latest h2{margin:0 0 4px; font-size:20px}
+  .latest .sub2{color:var(--muted); font-size:13px; margin:0 0 10px}
+  .latestrow{display:flex; gap:12px; align-items:center; padding:10px 0;
+             border-top:1px solid var(--line); text-decoration:none; color:var(--text)}
+  .latestrow:first-of-type{border-top:0}
+  .latestrow img,.latestrow .nothumb{width:86px; height:62px; flex:0 0 86px; object-fit:cover;
+             border-radius:11px; background:var(--panel2)}
+  .latestrow .nothumb{display:flex; align-items:center; justify-content:center;
+             color:var(--muted); font-size:11px; text-align:center; padding:4px}
+  .latestrow .lt{flex:1; min-width:0}
+  .latestrow .lt b{display:block; font-size:15px; line-height:1.3}
+  .latestrow .lm{color:var(--muted); font-size:12.5px; line-height:1.45; margin-top:2px}
+  .latestrow .lp{font-size:18px; font-weight:900; color:var(--accent); white-space:nowrap}
+  .ago{color:#7ee2a8; font-weight:900}
   .badge.drop{background:#123524; color:#7ee2a8; border-color:#1d5c3a; font-weight:900}
   .badge.phoneB{background:#123524; color:#7ee2a8; border-color:#1d5c3a; font-weight:900}
   .badge.auction{background:#3a2a10; color:#fbbf24; border-color:#6b4d15; font-weight:900}
@@ -239,6 +257,7 @@
     </div>
   </div>
 
+  <div id="latest"></div>
   <div id="top3"></div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden></div>
@@ -399,19 +418,29 @@ const store = {
   set hidden(s){ localStorage.setItem("vd-hidden", JSON.stringify([...s])); },
 };
 const SORTS = [
+  {key:"newest", label:"🆕 Newest first"},
   {key:"distance", label:"📍 Distance · nearest first"},
   {key:"priceAsc", label:"💲 Price · lowest first"},
   {key:"priceDesc", label:"💲 Price · highest first"},
-  {key:"newest", label:"🆕 Newest first"},
   {key:"profit", label:"★ Best profit"},
   {key:"yearDesc", label:"Year · newest first"},
 ];
-const sortLabel = k => (SORTS.find(x => x.key === k) || SORTS[4]).label;
+const sortLabel = k => (SORTS.find(x => x.key === k) || SORTS[0]).label;
+/* Pashtunzai's first priority is catching the latest listings, so every
+   section defaults to Newest first. One-time migration: devices that
+   remembered an older sort (e.g. Best profit) are reset to Newest once,
+   then any sort he picks after that is remembered as before. */
+try {
+  if (localStorage.getItem("vd-sort-version") !== "2-newest-first"){
+    localStorage.removeItem("vd-sort-by-section");
+    localStorage.setItem("vd-sort-version", "2-newest-first");
+  }
+} catch(e){ /* storage unavailable: default below still applies */ }
 function sortFor(tab){
   try {
     const m = JSON.parse(localStorage.getItem("vd-sort-by-section") || "{}");
-    return SORTS.some(x => x.key === m[tab]) ? m[tab] : "profit";
-  } catch(e){ return "profit"; }
+    return SORTS.some(x => x.key === m[tab]) ? m[tab] : "newest";
+  } catch(e){ return "newest"; }
 }
 function setSortFor(tab, key){
   try {
@@ -511,16 +540,48 @@ function updateHistory(){
     if (now - (HISTORY[id].first || 0) > 60 * 86400000) delete HISTORY[id];
   try { localStorage.setItem("vd-history", JSON.stringify(HISTORY)); } catch(e){}
 }
+/* Real listing time in ms, or null. Auction feeds sometimes put the
+   FUTURE auction date in listedAt — that is not when the car was listed,
+   so future dates never count as "newest" or NEW. */
+function listedTime(x){
+  if (!x.listedAt) return null;
+  const t = Date.parse(x.listedAt);
+  if (isNaN(t) || t > Date.now()) return null;
+  return t;
+}
+function timeAgo(x){
+  const t = listedTime(x);
+  if (t == null) return null;
+  // Date-only listings have no time of day: say today/yesterday/Xd,
+  // never a fake hour count.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(x.listedAt))){
+    const d = new Date(String(x.listedAt) + "T12:00:00");
+    const today = new Date(); today.setHours(12,0,0,0);
+    const days = Math.round((today - d) / 86400000);
+    if (days <= 0) return "today";
+    if (days === 1) return "yesterday";
+    return days + " days ago";
+  }
+  const mins = Math.floor((Date.now() - t) / 60000);
+  if (mins < 2) return "just now";
+  if (mins < 60) return mins + " min ago";
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return hrs + (hrs === 1 ? " hr ago" : " hrs ago");
+  const days = Math.floor(hrs / 24);
+  if (days === 1) return "yesterday";
+  if (days < 30) return days + " days ago";
+  return String(x.listedAt).slice(0,10);
+}
 function isNew(x){
-  const t = x.listedAt ? Date.parse(x.listedAt) : NaN;
+  const t = listedTime(x);
   const now = Date.now();
-  if (!isNaN(t) && t <= now && now - t < 24 * 3600000) return true;
+  if (t != null && now - t < 24 * 3600000) return true;
   // No usable listed date: NEW only if this device first saw it in the
   // last day AND the device had history before (so a first-ever open
   // does not mark every car NEW).
   const h = HISTORY[x.id];
   return !!(hadHistory && h && h.first && now - h.first < 24 * 3600000
-            && (isNaN(t) || t > now));
+            && t == null);
 }
 function priceDrop(x){
   const h = HISTORY[x.id];
@@ -564,13 +625,11 @@ function visibleListings(){
                       || asc(num(a.distanceMiles), num(b.distanceMiles)),
     distance: (a,b) => asc(num(a.distanceMiles), num(b.distanceMiles))
                       || asc(num(a.price), num(b.price)),
-    newest: (a,b) => {
-      const x = a.listedAt || null, y = b.listedAt || null;
-      if (!x && !y) return 0;
-      if (!x) return 1;
-      if (!y) return -1;
-      return String(y).localeCompare(String(x));
-    },
+    newest: (a,b) =>
+      desc(listedTime(a), listedTime(b))
+      || desc(hadHistory && HISTORY[a.id] ? HISTORY[a.id].first : null,
+              hadHistory && HISTORY[b.id] ? HISTORY[b.id].first : null)
+      || desc(num(a.profitScore), num(b.profitScore)),
     yearDesc: (a,b) => desc(num(a.year), num(b.year))
                       || asc(num(a.price), num(b.price)),
   }[sortFor(activeTab)];
@@ -617,7 +676,7 @@ function card(x, hero){
     x.aboveGuidance ? `<span class="badge warn">Above price guidance</span>` : "",
     ...(x.flags||[]).map(f => `<span class="badge warn">${esc(f)}</span>`),
   ].join("");
-  return `<article class="card ${hero ? "hero" : ""}">
+  return `<article class="card ${hero ? "hero" : ""} ${isNew(x) ? "isnew" : ""}">
     <div class="ph">${img}${hero ? `<span class="heroTag">🏆 Best deal right now</span>` : ""}</div>
     <div class="body">
     <div class="price ${x.aboveGuidance ? "above" : ""}">${esc(x.priceLabel)}</div>
@@ -627,7 +686,8 @@ function card(x, hero){
       ${x.drivetrain ? `Drivetrain: <b>${esc(x.drivetrain)}</b><br>` : ""}
       Source: <b>${esc(x.source)}</b> · Seller: ${esc(x.sellerType)}
       ${x.sellerRating ? ` · ★ ${esc(x.sellerRating)}` : ""}
-      ${x.auctionDate ? `<br>🏷 Auction date: <b>${esc(String(x.auctionDate).slice(0,10))}</b>${x.lotNumber ? ` · Lot ${esc(x.lotNumber)}` : ""}` : (x.listedAt ? `<br>Listed: ${esc(String(x.listedAt).slice(0,10))}` : "")}
+      ${x.auctionDate ? `<br>🏷 Auction date: <b>${esc(String(x.auctionDate).slice(0,10))}</b>${x.lotNumber ? ` · Lot ${esc(x.lotNumber)}` : ""}` : ""}
+      ${timeAgo(x) ? `<br>🕐 Listed: <span class="ago">${esc(timeAgo(x))}</span>` : ""}
     </div>
     <div class="badges">${badges}</div>
     ${x.phone ? `<a class="phone" href="tel:+1${esc(String(x.phone).replace(/\D/g,""))}">📞 Call seller: ${esc(x.phone)}</a>` : ""}
@@ -643,6 +703,37 @@ function card(x, hero){
       <button class="ghost" data-copy="${esc(x.id)}">⧉ Copy link</button>
       <button class="ghost" data-hide="${esc(x.id)}">Hide</button>
     </div></div></article>`;
+}
+
+/* Latest cars: newest 5 across ALL sources, always at the top, so a
+   fresh listing is the first thing seen. Hidden cars excluded; tab and
+   filters do not apply here. */
+function renderLatest(){
+  const hidden = store.hidden;
+  const rows = DATA.listings.filter(x => !hidden.has(x.id))
+    .sort((a,b) => {
+      const ta = listedTime(a), tb = listedTime(b);
+      if (ta != null || tb != null)
+        return (tb ?? -Infinity) - (ta ?? -Infinity);
+      const fa = hadHistory && HISTORY[a.id] ? HISTORY[a.id].first : 0;
+      const fb = hadHistory && HISTORY[b.id] ? HISTORY[b.id].first : 0;
+      return fb - fa;
+    }).slice(0, 5);
+  if (!rows.length){ $("latest").innerHTML = ""; return; }
+  $("latest").innerHTML = `<section class="box latest">
+    <h2>🆕 Latest cars</h2>
+    <p class="sub2">Newest listings first, across Facebook, Copart, IAA, OfferUp and every synced source.</p>` +
+    rows.map(x => {
+      const place = [x.city, x.state].filter(Boolean).join(", ");
+      const ago = timeAgo(x);
+      return `<a class="latestrow" href="${esc(x.url)}" target="_blank" rel="noopener">
+        ${x.imageUrl ? `<img src="${esc(x.imageUrl)}" alt="" loading="lazy"
+             onerror="this.outerHTML='<div class=nothumb>No photo</div>'">`
+                     : `<div class="nothumb">No photo</div>`}
+        <span class="lt"><b>${esc(x.title)}</b>
+          <span class="lm">${ago ? `<span class="ago">🕐 ${esc(ago)}</span> · ` : ""}${esc(x.source)}${place ? " · " + esc(place) : ""}${x.phone ? " · 📞 Has phone" : ""}</span></span>
+        <span class="lp">${esc(x.priceLabel)}</span></a>`;
+    }).join("") + `</section>`;
 }
 
 function renderTop3(){
@@ -715,7 +806,7 @@ function renderSortBar(count){
   $("sortTitle").textContent =
     `Sort “${cat ? cat.label : activeTab}” — ${count} car(s)`;
   $("sortNote").textContent =
-    `Showing: ${sortLabel(cur)}. Cars with unknown distance or price go last. ` +
+    `Showing: ${sortLabel(cur)}${cur === "newest" ? " — latest listings first" : ""}. Cars with unknown distance or price go last. ` +
     "Each section remembers your choice on this device.";
   $("sortBtns").innerHTML = SORTS.map(o =>
     `<button class="sortbtn ${o.key === cur ? "active" : ""}" data-sort="${o.key}"
@@ -779,12 +870,16 @@ async function shareCar(x){
 }
 
 function render(){
-  renderTabs(); renderTop3(); renderCoverage(); renderTapLinks();
+  renderTabs(); renderLatest(); renderTop3(); renderCoverage(); renderTapLinks();
   const rows = visibleListings();
   renderSortBar(rows.length);
   renderFilterBar(rows.length);
-  const heroId = (activeTab === "all" && sortFor(activeTab) === "profit" && rows.length)
-    ? rows[0].id : null;
+  // Best-deal hero stays on All cars: the highest profit-score car in
+  // view gets the hero card, wherever Newest-first sorting puts it.
+  const heroId = (activeTab === "all" && rows.length)
+    ? rows.reduce((best, x) =>
+        (x.profitScore ?? -1) > (best.profitScore ?? -1) ? x : best, rows[0]).id
+    : null;
   $("grid").innerHTML = rows.map(x => card(x, x.id === heroId)).join("");
   const empty = $("empty");
   if (!rows.length){

@@ -106,8 +106,15 @@ You need a free GitHub account. Nothing here costs money.
 - Tabs switch between Prius 2010–2016, Prius 2017–2026, high-trim Prius,
   4Runner, LX 570, and your Saved cars.
 - **♡ Save** and **Hide** are remembered on that phone only.
+- **Latest listings first:** every section opens sorted **🆕 Newest
+  first** (a one-time reset replaces any older remembered sort, then
+  your future choices are remembered per section). A **🆕 Latest cars**
+  strip at the top always shows the newest 5 listings across all
+  sources with how long ago each was listed, and fresh cars get a big
+  green **NEW** badge and outline. Future auction dates never count
+  as a listing date.
 - Tabs, sort, search and filters stick to the top while you scroll.
-  Sort (distance / price / newest / profit / year) is remembered per
+  Sort (newest / distance / price / profit / year) is remembered per
   section; the search text and all filters are remembered on that
   device too.
 - **Smart filters:** one-tap chips for **📞 Has phone**,
