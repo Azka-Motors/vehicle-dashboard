@@ -173,8 +173,9 @@
 
   <section class="box" id="tapBox">
     <h2>👆 Tap to search yourself</h2>
-    <p class="meta" style="margin:0">Some websites block automatic search, and Facebook needs
-      your own login. These buttons open each website <b>already searched for you</b> —
+    <p class="meta" style="margin:0">Facebook, Copart, IAA and the other Muse sources are
+      synced into this app automatically. These buttons are for a live look yourself —
+      each website opens <b>already searched for you</b> —
       your car type, price limit and area filled in, newest first where the site allows it.
       They follow the tab you picked above.</p>
     <div id="taplinks"></div>
@@ -434,7 +435,7 @@ function card(x, hero){
       ${x.drivetrain ? `Drivetrain: <b>${esc(x.drivetrain)}</b><br>` : ""}
       Source: <b>${esc(x.source)}</b> · Seller: ${esc(x.sellerType)}
       ${x.sellerRating ? ` · ★ ${esc(x.sellerRating)}` : ""}
-      ${x.listedAt ? `<br>Listed: ${esc(String(x.listedAt).slice(0,10))}` : ""}
+      ${x.auctionDate ? `<br>🏷 Auction date: <b>${esc(String(x.auctionDate).slice(0,10))}</b>${x.lotNumber ? ` · Lot ${esc(x.lotNumber)}` : ""}` : (x.listedAt ? `<br>Listed: ${esc(String(x.listedAt).slice(0,10))}` : "")}
     </div>
     <div class="badges">${badges}</div>
     ${x.phone ? `<a class="phone" href="tel:+1${esc(String(x.phone).replace(/\D/g,""))}">📞 Call seller: ${esc(x.phone)}</a>` : ""}
@@ -465,8 +466,12 @@ function renderTop3(){
 function plainCoverage(c){
   const auto = c.status === "checked";
   let note;
-  if (c.source === "Facebook Marketplace" && auto)
+  if (c.synced && auto && c.source.startsWith("Facebook"))
     note = "Facebook cars synced from Muse, with seller phone numbers when the seller posted one in the ad. Tap a green Call seller button on a card, or use the blue buttons above for a live Facebook search.";
+  else if (c.synced && auto && /^(Copart|IAA|SCA|AutoBidMaster|A Better Bid|RideSafely)/.test(c.source))
+    note = c.source + " auction lots synced from Muse — seeing listings is public, bidding is your decision only. Fees and tow are extra. Tap buttons above open a live auction search.";
+  else if (c.synced && auto)
+    note = c.source + " cars synced from Muse, with seller phone numbers when posted in the ad.";
   else if (c.source === "Facebook Marketplace")
     note = "Facebook sync has not run yet. Use the blue buttons above and open the ad.";
   else if (auto)
@@ -560,7 +565,7 @@ function statusText(){
     ? `next automatic search about ${next.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}`
     : "next automatic search due any minute";
   const fbTxt = DATA.facebookSyncedAt
-    ? ` · Facebook synced from Muse ${new Date(DATA.facebookSyncedAt).toLocaleString()}`
+    ? ` · Muse sync (Facebook/Copart/IAA + more) ${new Date(DATA.facebookSyncedAt).toLocaleString()}`
     : "";
   return `<b>${DATA.listings.length} car(s)</b> · last search ${gen.toLocaleString()} ` +
          `(${mins} min ago) · ${nextTxt}${fbTxt}`;
@@ -574,7 +579,7 @@ async function loadData(manual){
     const r = await fetch("data/listings.json?t=" + Date.now(), {cache: "no-store"});
     if (!r.ok) throw new Error("load failed");
     DATA = await r.json();
-    // Facebook cars synced from Muse (with phone numbers from the ads).
+    // Cars synced from Muse: Facebook, Copart, IAA and every other source it checks (phones/photos included).
     // Optional file: if it is missing, the page works exactly as before.
     try {
       const fr = await fetch("data/facebook.json?t=" + Date.now(), {cache: "no-store"});
@@ -589,17 +594,18 @@ async function loadData(manual){
         }
         DATA.listings = merged;
         DATA.facebookSyncedAt = fb.generatedAt || null;
-        const fbCov = (fb.coverage || [])[0];
-        if (fbCov) {
-          DATA.coverage = [fbCov, ...(DATA.coverage || [])
-            .filter(c => c.source !== "Facebook Marketplace")];
+        const fbCov = fb.coverage || [];
+        if (fbCov.length) {
+          const syncedSources = new Set(fbCov.map(c => c.source));
+          DATA.coverage = [...fbCov, ...(DATA.coverage || [])
+            .filter(c => !syncedSources.has(c.source))];
         }
         const ht = (fb.listings || []).filter(x =>
           x.category === "prius-high-trim" && x.price)
           .sort((a,b) => (b.profitScore||0) - (a.profitScore||0)).slice(0, 3);
         if (ht.length && !(DATA.top3HighTrim || []).length) DATA.top3HighTrim = ht;
       }
-    } catch(e){ /* no Facebook sync file yet: automatic + tap buttons still work */ }
+    } catch(e){ /* no Muse sync file yet: automatic + tap buttons still work */ }
     render();
     $("status").innerHTML = statusText();
     if (manual) maybeTriggerWorkflow();

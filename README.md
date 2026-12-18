@@ -219,10 +219,12 @@ python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
-## Facebook sync from Muse
-`data/facebook.json` holds Facebook Marketplace cars synced from the Muse
-Vehicle Dashboard, including seller phone numbers when the seller posted one
-in the ad (shown as tap-to-call). The page merges it with the automatic
+## Muse sync (Facebook, Copart, IAA + all sources)
+`data/facebook.json` holds cars synced from the Muse Vehicle Dashboard from
+every source it checks — Facebook Marketplace, Copart, IAA, Craigslist,
+OfferUp, eBay Motors, Cars.com, Autotrader, CarGurus and more — including
+seller phone numbers when posted in the ad (shown as tap-to-call), photos,
+and auction lot numbers/dates for Copart/IAA. The page merges it with the automatic
 `data/listings.json` results; if the file is missing the page still works.
 Regenerate it with:
 `python3 scripts/sync_facebook.py <listlistings-output.json> data/facebook.json`
