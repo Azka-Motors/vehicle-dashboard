@@ -26,7 +26,6 @@
        color:var(--text); padding-bottom:48px}
   header{background:linear-gradient(160deg,rgba(11,61,46,.96),rgba(7,31,23,.96));
          padding:calc(16px + env(safe-area-inset-top)) 16px 14px;
-         position:sticky; top:0; z-index:30; backdrop-filter:blur(8px);
          border-bottom:1px solid var(--line)}
   .headwrap{max-width:1100px; margin:0 auto}
   h1{margin:0; font-size:25px; letter-spacing:.2px}
@@ -40,29 +39,60 @@
   #status{font-size:13px; color:#cfe6d8; margin-top:9px; min-height:18px; line-height:1.5}
   #status b{color:#fff}
   main{max-width:1100px; margin:0 auto; padding:14px}
-  .tabbar{position:sticky; top:var(--headh,150px); z-index:25;
-          background:rgba(12,18,16,.94); backdrop-filter:blur(8px);
-          margin:0 -14px; padding:8px 14px 4px}
+  /* Tabs + sort + filters stick to the top while scrolling the cars. */
+  .tools{position:sticky; top:0; z-index:25;
+          background:rgba(12,18,16,.96); backdrop-filter:blur(8px);
+          margin:-14px -14px 12px; padding:8px 14px 10px;
+          border-bottom:1px solid var(--line)}
   .tabs{display:flex; gap:8px; overflow-x:auto; padding:2px 0 8px; scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
-  .tab{flex:0 0 auto; border:1px solid var(--line); background:var(--panel);
-       color:var(--text); padding:11px 15px; border-radius:999px; font-size:14px; cursor:pointer}
+  .tab{flex:0 0 auto; min-height:48px; border:1px solid var(--line); background:var(--panel);
+       color:var(--text); padding:11px 16px; border-radius:999px; font-size:14.5px; cursor:pointer}
   .tab.active{background:var(--accent); color:#04150b; font-weight:800; border-color:var(--accent)}
   .tab .n{opacity:.75; font-size:12px; font-weight:700}
-  .sortbar{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
-           padding:12px 14px; margin:8px 0 10px; box-shadow:var(--shadow)}
+  .sortbar{padding:2px 0 0}
   .sorthead{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap}
   .sorthead b{font-size:15.5px}
   .sorthead span{color:var(--muted); font-size:12.5px}
-  .sortbtns{display:flex; gap:8px; overflow-x:auto; padding:10px 0 2px; scrollbar-width:none}
+  .sortbtns{display:flex; gap:8px; overflow-x:auto; padding:8px 0 2px; scrollbar-width:none}
   .sortbtns::-webkit-scrollbar{display:none}
-  .sortbtn{flex:0 0 auto; border:1px solid var(--line); background:var(--panel2);
-           color:var(--text); padding:11px 14px; border-radius:999px; font-size:14px;
+  .sortbtn{flex:0 0 auto; min-height:48px; border:1px solid var(--line); background:var(--panel2);
+           color:var(--text); padding:11px 15px; border-radius:999px; font-size:14.5px;
            font-weight:700; cursor:pointer}
   .sortbtn.active{background:var(--accent); color:#04150b; border-color:var(--accent); font-weight:900}
-  .controls{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 14px}
-  .controls input,.controls select{flex:1 1 150px; padding:13px; border-radius:13px;
-    border:1px solid var(--line); background:var(--panel); color:var(--text); font-size:15px}
+  .filterbar{margin-top:8px}
+  .filterbar input[type=search]{width:100%; min-height:52px; padding:13px 15px; border-radius:13px;
+    border:1px solid var(--line); background:var(--panel); color:var(--text); font-size:16px}
+  .chips{display:flex; gap:8px; overflow-x:auto; padding:9px 0 2px; scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto; min-height:48px; border:1px solid var(--line); background:var(--panel);
+        color:var(--text); padding:11px 15px; border-radius:999px; font-size:14.5px;
+        font-weight:700; cursor:pointer}
+  .chip.active{background:var(--warn); color:#1c1202; border-color:var(--warn); font-weight:900}
+  .filterbar details{margin-top:6px}
+  .filterbar summary{min-height:48px; display:flex; align-items:center; gap:10px;
+    cursor:pointer; font-weight:800; font-size:15px; list-style:none}
+  .filterbar summary::-webkit-details-marker{display:none}
+  .filterbar summary .count{color:var(--muted); font-weight:600; font-size:13px}
+  .filtergrid{display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:4px 0 8px}
+  @media(max-width:560px){ .filtergrid{grid-template-columns:1fr} }
+  .filtergrid label{display:block; font-size:13px; color:var(--muted); font-weight:700}
+  .filtergrid select{width:100%; min-height:52px; margin-top:5px; padding:12px; border-radius:13px;
+    border:1px solid var(--line); background:var(--panel); color:var(--text); font-size:15.5px}
+  .filtergrid input[type=range]{width:100%; min-height:48px; accent-color:var(--accent)}
+  .rangeval{color:var(--text); font-weight:900}
+  .clearbtn{min-height:52px; width:100%; border-radius:13px; border:1px solid var(--line);
+    background:var(--panel2); color:var(--text); font-size:15px; font-weight:800; cursor:pointer}
+  #toTop{position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom));
+    z-index:40; width:56px; height:56px; border-radius:50%; border:0; display:none;
+    background:var(--accent); color:#04150b; font-size:24px; font-weight:900;
+    box-shadow:var(--shadow); cursor:pointer}
+  #toTop.show{display:block}
+  #toast{position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom));
+    transform:translateX(-50%) translateY(20px); z-index:50; opacity:0; pointer-events:none;
+    background:#e8f5ec; color:#0b3d2e; font-weight:800; font-size:14.5px;
+    padding:13px 18px; border-radius:999px; box-shadow:var(--shadow); transition:.25s}
+  #toast.show{opacity:1; transform:translateX(-50%)}
   .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(305px,1fr)); gap:16px}
   .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
         overflow:hidden; display:flex; flex-direction:column; box-shadow:var(--shadow)}
@@ -82,7 +112,8 @@
   .title{font-size:17.5px; font-weight:750; line-height:1.3}
   .meta{font-size:13.5px; color:var(--muted); line-height:1.5}
   .meta b{color:var(--text); font-weight:650}
-  .phone{display:block; text-align:center; padding:13px 6px; border-radius:13px;
+  .phone{display:flex; align-items:center; justify-content:center; min-height:56px;
+    text-align:center; padding:13px 6px; border-radius:13px;
     background:#123524; color:#7ee2a8; border:1px solid #1d5c3a; font-size:17px;
     font-weight:900; text-decoration:none; letter-spacing:.3px}
   .catch{font-size:13.5px; background:#2a2113; border:1px solid #4a3a17; color:#fcd9a0;
@@ -94,9 +125,16 @@
   .badge.warn{background:#3a2a10; color:#fbbf24; border-color:#6b4d15}
   .badge.title{background:#1d2c3f; color:#9fc7f5; border-color:#2c4a6e}
   .badge.dist{background:#2a1d3f; color:#cdb2f5; border-color:#46306e}
-  .actions{display:flex; gap:8px; margin-top:auto; padding-top:9px}
-  .actions a,.actions button{flex:1; text-align:center; padding:13px 6px; border-radius:13px;
-    font-size:14.5px; font-weight:750; cursor:pointer; text-decoration:none; border:0}
+  .badge.new{background:var(--accent); color:#04150b; border-color:var(--accent); font-weight:900}
+  .badge.drop{background:#123524; color:#7ee2a8; border-color:#1d5c3a; font-weight:900}
+  .badge.phoneB{background:#123524; color:#7ee2a8; border-color:#1d5c3a; font-weight:900}
+  .badge.auction{background:#3a2a10; color:#fbbf24; border-color:#6b4d15; font-weight:900}
+  .actions{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:auto; padding-top:9px}
+  .actions a,.actions button{min-height:52px; display:flex; align-items:center; justify-content:center;
+    text-align:center; padding:12px 6px; border-radius:13px;
+    font-size:14.5px; font-weight:800; cursor:pointer; text-decoration:none; border:0}
+  .actions .open{grid-column:span 2}
+  .actions .callbtn{grid-column:span 1; background:#123524; color:#7ee2a8; border:1px solid #1d5c3a}
   .open{background:var(--accent); color:#04150b}
   .ghost{background:var(--panel2); color:var(--text); border:1px solid var(--line)}
   .ghost.saved{background:#123524; color:#7ee2a8}
@@ -148,22 +186,57 @@
 </header>
 
 <main>
-  <div class="tabbar"><div class="tabs" id="tabs"></div></div>
+  <div class="tools" id="tools">
+    <div class="tabs" id="tabs"></div>
 
-  <div class="sortbar" aria-label="Sort cars in this section">
-    <div class="sorthead"><b id="sortTitle">Sort this section</b>
-      <span id="sortNote">Each section remembers your choice on this device.</span></div>
-    <div class="sortbtns" id="sortBtns"></div>
-  </div>
+    <div class="sortbar" aria-label="Sort cars in this section">
+      <div class="sorthead"><b id="sortTitle">Sort this section</b>
+        <span id="sortNote">Each section remembers your choice on this device.</span></div>
+      <div class="sortbtns" id="sortBtns"></div>
+    </div>
 
-  <div class="controls">
-    <input id="q" type="search" placeholder="Search title, city, source…" autocomplete="off">
-    <select id="filter" aria-label="Filter cars">
-      <option value="all">Show: All cars</option>
-      <option value="saved">Show: Saved only</option>
-      <option value="under">Show: Within price guidance</option>
-      <option value="photo">Show: With photo</option>
-    </select>
+    <div class="filterbar" aria-label="Filter cars">
+      <input id="q" type="search" placeholder="Search title, city, source…" autocomplete="off"
+             aria-label="Search cars">
+      <div class="chips" id="chips">
+        <button class="chip" data-chip="hasPhone" aria-pressed="false">📞 Has phone</button>
+        <button class="chip" data-chip="endingSoon" aria-pressed="false">🏷 Auction ending ≤3 days</button>
+        <button class="chip" data-chip="savedOnly" aria-pressed="false">♥ Saved only</button>
+        <button class="chip" data-chip="photoOnly" aria-pressed="false">📷 With photo</button>
+        <button class="chip" data-chip="underOnly" aria-pressed="false">Within price guidance</button>
+      </div>
+      <details id="moreFilters">
+        <summary><span id="filterSummary">⚙ More filters</span>
+          <span class="count" id="resultCount"></span></summary>
+        <div class="filtergrid">
+          <label>Source
+            <select id="fSource" aria-label="Filter by source">
+              <option value="all">All sources</option>
+              <option value="facebook">Facebook</option>
+              <option value="copart">Copart</option>
+              <option value="iaa">IAA</option>
+              <option value="offerup">OfferUp</option>
+              <option value="other">Other</option>
+            </select></label>
+          <label>Title
+            <select id="fTitle" aria-label="Filter by title">
+              <option value="all">All titles</option>
+              <option value="clean">Clean</option>
+              <option value="salvage">Salvage</option>
+              <option value="rebuilt">Rebuilt</option>
+              <option value="notitle">No title</option>
+              <option value="unknown">Unknown / not stated</option>
+            </select></label>
+          <label>Max price: <span class="rangeval" id="priceVal">Any</span>
+            <input id="fPrice" type="range" min="500" max="15000" step="500" value="15000"
+                   aria-label="Maximum price"></label>
+          <label>Max distance: <span class="rangeval" id="distVal">Any</span>
+            <input id="fDist" type="range" min="50" max="1000" step="50" value="1000"
+                   aria-label="Maximum distance in miles"></label>
+        </div>
+        <button class="clearbtn" id="clearFilters">✕ Clear all filters</button>
+      </details>
+    </div>
   </div>
 
   <div id="top3"></div>
@@ -208,6 +281,9 @@
     </details>
   </section>
 </main>
+
+<button id="toTop" aria-label="Back to top">↑</button>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <footer>
   Prices, titles and damage are what the listing said — always verify title, VIN and
@@ -350,16 +426,128 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
 const fmt$ = n => n == null ? "—" : "$" + Number(n).toLocaleString("en-US");
 const fmtMi = n => n == null ? "Mileage not stated" : Number(n).toLocaleString("en-US") + " mi";
 
+/* ------------------------------------------------------- smart filters
+   Remembered per device (including the search text), so reopening the
+   app shows exactly what Pashtunzai left it on.                      */
+const PRICE_MAX = 15000, DIST_MAX = 1000;
+const FILTER_DEFAULTS = {q:"", hasPhone:false, endingSoon:false,
+  savedOnly:false, photoOnly:false, underOnly:false,
+  source:"all", title:"all", maxPrice:PRICE_MAX, maxDist:DIST_MAX};
+let FILTERS = {...FILTER_DEFAULTS};
+try {
+  const savedF = JSON.parse(localStorage.getItem("vd-filters") || "null");
+  if (savedF) FILTERS = {...FILTER_DEFAULTS, ...savedF};
+} catch(e){ /* defaults */ }
+function saveFilters(){
+  try { localStorage.setItem("vd-filters", JSON.stringify(FILTERS)); } catch(e){}
+}
+function activeFilterCount(){
+  let n = 0;
+  if (FILTERS.q.trim()) n++;
+  for (const k of ["hasPhone","endingSoon","savedOnly","photoOnly","underOnly"])
+    if (FILTERS[k]) n++;
+  if (FILTERS.source !== "all") n++;
+  if (FILTERS.title !== "all") n++;
+  if (FILTERS.maxPrice < PRICE_MAX) n++;
+  if (FILTERS.maxDist < DIST_MAX) n++;
+  return n;
+}
+function sourceGroup(x){
+  const s = String(x.source || x.sourceName || "").toLowerCase();
+  if (s.startsWith("facebook")) return "facebook";
+  if (s.startsWith("copart")) return "copart";
+  if (s.startsWith("iaa")) return "iaa";
+  if (s.startsWith("offerup")) return "offerup";
+  return "other";
+}
+function titleGroup(x){
+  const t = String(x.titleStatus || "").toLowerCase();
+  if (/no title|without title|title (is )?missing|lost title/.test(t)) return "notitle";
+  if (/rebuilt/.test(t)) return "rebuilt";
+  if (/salvage|certificate of destruction|mv-907|total loss|junk/.test(t)) return "salvage";
+  if (/clean|clear title/.test(t)) return "clean";
+  return "unknown";
+}
+/* Whole calendar days from today to the auction date (local time).
+   null when there is no usable auction date. */
+function auctionDays(x){
+  if (!x.auctionDate) return null;
+  const d = new Date(String(x.auctionDate).slice(0,10) + "T12:00:00");
+  if (isNaN(d)) return null;
+  const today = new Date(); today.setHours(12,0,0,0);
+  return Math.round((d - today) / 86400000);
+}
+function auctionLabel(x){
+  const n = auctionDays(x);
+  if (n == null) return null;
+  if (n < 0) return "🏷 Auction date passed";
+  if (n === 0) return "🏷 Auction TODAY";
+  if (n === 1) return "🏷 Auction tomorrow";
+  return `🏷 Auction in ${n}d`;
+}
+/* Price-drop + first-seen history, kept on this device only.
+   Updated once per data load, never on render. */
+let HISTORY = {};
+let hadHistory = false;
+try {
+  const raw = localStorage.getItem("vd-history");
+  if (raw){ HISTORY = JSON.parse(raw) || {}; hadHistory = Object.keys(HISTORY).length > 0; }
+} catch(e){ HISTORY = {}; }
+function updateHistory(){
+  const now = Date.now();
+  for (const x of DATA.listings){
+    const h = HISTORY[x.id];
+    if (!h){
+      HISTORY[x.id] = {first: now, price: x.price ?? null, prev: null};
+    } else if (x.price != null && h.price != null && x.price !== h.price){
+      h.prev = x.price < h.price ? h.price : null;
+      h.price = x.price;
+    } else if (x.price != null && h.price == null){
+      h.price = x.price;
+    }
+  }
+  // Keep the store small: drop entries not seen in 60 days.
+  for (const id of Object.keys(HISTORY))
+    if (now - (HISTORY[id].first || 0) > 60 * 86400000) delete HISTORY[id];
+  try { localStorage.setItem("vd-history", JSON.stringify(HISTORY)); } catch(e){}
+}
+function isNew(x){
+  const t = x.listedAt ? Date.parse(x.listedAt) : NaN;
+  const now = Date.now();
+  if (!isNaN(t) && t <= now && now - t < 24 * 3600000) return true;
+  // No usable listed date: NEW only if this device first saw it in the
+  // last day AND the device had history before (so a first-ever open
+  // does not mark every car NEW).
+  const h = HISTORY[x.id];
+  return !!(hadHistory && h && h.first && now - h.first < 24 * 3600000
+            && (isNaN(t) || t > now));
+}
+function priceDrop(x){
+  const h = HISTORY[x.id];
+  return (h && h.prev != null && x.price != null && x.price < h.prev)
+    ? h.prev : null;
+}
+
 function visibleListings(){
   const saved = store.saved, hidden = store.hidden;
-  const q = $("q").value.trim().toLowerCase();
-  const filter = $("filter").value;
+  const q = FILTERS.q.trim().toLowerCase();
   let rows = DATA.listings.filter(x => !hidden.has(x.id));
   if (activeTab === "saved") rows = rows.filter(x => saved.has(x.id));
   else if (activeTab !== "all") rows = rows.filter(x => x.category === activeTab);
-  if (filter === "saved") rows = rows.filter(x => saved.has(x.id));
-  if (filter === "under") rows = rows.filter(x => !x.aboveGuidance && x.price != null);
-  if (filter === "photo") rows = rows.filter(x => x.imageUrl);
+  if (FILTERS.savedOnly) rows = rows.filter(x => saved.has(x.id));
+  if (FILTERS.underOnly) rows = rows.filter(x => !x.aboveGuidance && x.price != null);
+  if (FILTERS.photoOnly) rows = rows.filter(x => x.imageUrl);
+  if (FILTERS.hasPhone) rows = rows.filter(x => x.phone);
+  if (FILTERS.endingSoon) rows = rows.filter(x => {
+    const n = auctionDays(x); return n != null && n >= 0 && n <= 3;
+  });
+  if (FILTERS.source !== "all") rows = rows.filter(x => sourceGroup(x) === FILTERS.source);
+  if (FILTERS.title !== "all") rows = rows.filter(x => titleGroup(x) === FILTERS.title);
+  // A set max excludes unknown price/distance: it cannot be verified under the cap.
+  if (FILTERS.maxPrice < PRICE_MAX)
+    rows = rows.filter(x => x.price != null && x.price <= FILTERS.maxPrice);
+  if (FILTERS.maxDist < DIST_MAX)
+    rows = rows.filter(x => x.distanceMiles != null && x.distanceMiles <= FILTERS.maxDist);
   if (q) rows = rows.filter(x =>
     [x.title, x.city, x.state, x.source, x.titleStatus, x.damage]
       .join(" ").toLowerCase().includes(q));
@@ -414,7 +602,13 @@ function card(x, hero){
     ? `<img src="${esc(x.imageUrl)}" alt="${esc(x.title)}" loading="lazy"
          onerror="this.outerHTML='<div class=noimg>No photo loaded — open the listing to see it</div>'">`
     : `<div class="noimg">No photo in the feed — open the listing to see it</div>`;
+  const drop = priceDrop(x);
+  const auc = auctionLabel(x);
   const badges = [
+    isNew(x) ? `<span class="badge new">🆕 NEW</span>` : "",
+    drop != null ? `<span class="badge drop">↓ Price drop: was ${fmt$(drop)}</span>` : "",
+    x.phone ? `<span class="badge phoneB">📞 Has phone</span>` : "",
+    auc ? `<span class="badge auction">${esc(auc)}</span>` : "",
     x.profitScore != null ? `<span class="badge score">★ Profit ${x.profitScore}/100</span>` : "",
     `<span class="badge title">${esc(x.titleStatus)}</span>`,
     dist ? `<span class="badge dist">📍 ${esc(dist)}</span>`
@@ -439,9 +633,15 @@ function card(x, hero){
     ${x.phone ? `<a class="phone" href="tel:+1${esc(String(x.phone).replace(/\D/g,""))}">📞 Call seller: ${esc(x.phone)}</a>` : ""}
     <div class="catch">⚠ The catch: ${esc(x.catch)}</div>
     <div class="actions">
-      <a class="open" href="${esc(x.url)}" target="_blank" rel="noopener">Open listing</a>
-      <button class="ghost ${saved ? "saved" : ""}" data-save="${x.id}">${saved ? "♥ Saved" : "♡ Save"}</button>
-      <button class="ghost" data-hide="${x.id}">Hide</button>
+      <a class="open" href="${esc(x.url)}" target="_blank" rel="noopener">Open ad ↗</a>
+      ${x.phone
+        ? `<a class="callbtn" href="tel:+1${esc(String(x.phone).replace(/\D/g,""))}">📞 Call</a>`
+        : `<button class="ghost ${saved ? "saved" : ""}" data-save="${esc(x.id)}">${saved ? "♥ Saved" : "♡ Save"}</button>`}
+      ${x.phone
+        ? `<button class="ghost ${saved ? "saved" : ""}" data-save="${esc(x.id)}">${saved ? "♥ Saved" : "♡ Save"}</button>` : ""}
+      <button class="ghost" data-share="${esc(x.id)}">↗ Share</button>
+      <button class="ghost" data-copy="${esc(x.id)}">⧉ Copy link</button>
+      <button class="ghost" data-hide="${esc(x.id)}">Hide</button>
     </div></div></article>`;
 }
 
@@ -524,10 +724,65 @@ function renderSortBar(count){
     b.addEventListener("click", () => { setSortFor(activeTab, b.dataset.sort); render(); }));
 }
 
+function renderFilterBar(shown){
+  document.querySelectorAll("[data-chip]").forEach(b => {
+    const on = !!FILTERS[b.dataset.chip];
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on);
+  });
+  if ($("q").value !== FILTERS.q) $("q").value = FILTERS.q;
+  $("fSource").value = FILTERS.source;
+  $("fTitle").value = FILTERS.title;
+  $("fPrice").value = FILTERS.maxPrice;
+  $("fDist").value = FILTERS.maxDist;
+  $("priceVal").textContent = FILTERS.maxPrice >= PRICE_MAX
+    ? "Any" : "up to " + fmt$(FILTERS.maxPrice);
+  $("distVal").textContent = FILTERS.maxDist >= DIST_MAX
+    ? "Any" : "up to " + FILTERS.maxDist + " mi";
+  const n = activeFilterCount();
+  $("filterSummary").textContent = n
+    ? `⚙ More filters · ${n} filter${n === 1 ? "" : "s"} on`
+    : "⚙ More filters";
+  $("resultCount").textContent =
+    `Showing ${shown} of ${DATA.listings.length} car(s)`;
+  if (n && !$("moreFilters").dataset.touched) $("moreFilters").open = false;
+}
+
+let toastTimer = null;
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch(err){}
+    ta.remove(); return ok;
+  }
+}
+async function shareCar(x){
+  const place = [x.city, x.state].filter(Boolean).join(", ");
+  const text = `${x.priceLabel} — ${x.title}${place ? " · " + place : ""}` +
+               (x.phone ? ` · Seller: ${x.phone}` : "");
+  if (navigator.share){
+    try { await navigator.share({title: x.title, text, url: x.url}); return; }
+    catch(e){ if (e && e.name === "AbortError") return; }
+  }
+  toast(await copyText(x.url) ? "Link copied — paste it anywhere"
+                              : "Could not copy — open the ad and copy its link");
+}
+
 function render(){
   renderTabs(); renderTop3(); renderCoverage(); renderTapLinks();
   const rows = visibleListings();
   renderSortBar(rows.length);
+  renderFilterBar(rows.length);
   const heroId = (activeTab === "all" && sortFor(activeTab) === "profit" && rows.length)
     ? rows[0].id : null;
   $("grid").innerHTML = rows.map(x => card(x, x.id === heroId)).join("");
@@ -536,7 +791,8 @@ function render(){
     empty.hidden = false;
     empty.innerHTML = DATA.listings.length
       ? "<b>No cars match this tab/filter right now.</b><br>" +
-        "Try another tab, clear the search box, or use the tap-to-search buttons below."
+        "Try another tab, tap <b>⚙ More filters → Clear all filters</b>, " +
+        "or use the tap-to-search buttons below."
       : "<b>No automatic cars yet.</b><br>" +
         "OfferUp is searched automatically every 30 minutes. The other websites block " +
         "automatic search, so use the <b>tap-to-search buttons below</b> — each one opens " +
@@ -551,6 +807,14 @@ function render(){
   document.querySelectorAll("[data-hide]").forEach(b =>
     b.addEventListener("click", () => {
       const h = store.hidden; h.add(b.dataset.hide); store.hidden = h; render();
+    }));
+  const byId = id => DATA.listings.find(x => String(x.id) === String(id));
+  document.querySelectorAll("[data-share]").forEach(b =>
+    b.addEventListener("click", () => { const x = byId(b.dataset.share); if (x) shareCar(x); }));
+  document.querySelectorAll("[data-copy]").forEach(b =>
+    b.addEventListener("click", async () => {
+      const x = byId(b.dataset.copy); if (!x) return;
+      toast(await copyText(x.url) ? "Link copied" : "Could not copy the link");
     }));
 }
 
@@ -604,6 +868,7 @@ async function loadData(manual){
         if (ht.length && !(DATA.top3HighTrim || []).length) DATA.top3HighTrim = ht;
       }
     } catch(e){ /* no Muse sync file yet: automatic + tap buttons still work */ }
+    updateHistory();
     render();
     $("status").innerHTML = statusText();
     if (manual) maybeTriggerWorkflow();
@@ -659,7 +924,38 @@ function setHeadHeight(){
 window.addEventListener("resize", setHeadHeight);
 
 $("searchBtn").addEventListener("click", () => loadData(true));
-["q","filter"].forEach(id => $(id).addEventListener("input", render));
+$("q").addEventListener("input", () => {
+  FILTERS.q = $("q").value; saveFilters(); render();
+});
+document.querySelectorAll("[data-chip]").forEach(b =>
+  b.addEventListener("click", () => {
+    FILTERS[b.dataset.chip] = !FILTERS[b.dataset.chip];
+    saveFilters(); render();
+  }));
+$("fSource").addEventListener("change", () => {
+  FILTERS.source = $("fSource").value; saveFilters(); render();
+});
+$("fTitle").addEventListener("change", () => {
+  FILTERS.title = $("fTitle").value; saveFilters(); render();
+});
+$("fPrice").addEventListener("input", () => {
+  FILTERS.maxPrice = Number($("fPrice").value); saveFilters(); render();
+});
+$("fDist").addEventListener("input", () => {
+  FILTERS.maxDist = Number($("fDist").value); saveFilters(); render();
+});
+$("moreFilters").addEventListener("toggle", () => {
+  $("moreFilters").dataset.touched = "1";
+});
+$("clearFilters").addEventListener("click", () => {
+  FILTERS = {...FILTER_DEFAULTS}; saveFilters(); render();
+  toast("Filters cleared — showing all cars in this tab");
+});
+window.addEventListener("scroll", () => {
+  $("toTop").classList.toggle("show", window.scrollY > 700);
+}, {passive: true});
+$("toTop").addEventListener("click", () =>
+  window.scrollTo({top: 0, behavior: "smooth"}));
 setHeadHeight(); installHint(); loadData(false);
 setInterval(() => { if (DATA.generatedAt) $("status").innerHTML = statusText(); }, 60000);
 

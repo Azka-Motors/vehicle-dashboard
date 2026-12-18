@@ -106,8 +106,25 @@ You need a free GitHub account. Nothing here costs money.
 - Tabs switch between Prius 2010–2016, Prius 2017–2026, high-trim Prius,
   4Runner, LX 570, and your Saved cars.
 - **♡ Save** and **Hide** are remembered on that phone only.
-- Search box, sort (profit / price / distance / newest), and filters
-  are at the top.
+- Tabs, sort, search and filters stick to the top while you scroll.
+  Sort (distance / price / newest / profit / year) is remembered per
+  section; the search text and all filters are remembered on that
+  device too.
+- **Smart filters:** one-tap chips for **📞 Has phone**,
+  **🏷 Auction ending ≤3 days**, Saved only, With photo and Within
+  price guidance, plus **⚙ More filters** for source
+  (Facebook / Copart / IAA / OfferUp / other), title
+  (clean / salvage / rebuilt / no title / unknown), max-price and
+  max-distance sliders, a "Showing X of Y" count, and
+  **Clear all filters**. A set max price/distance hides cars whose
+  price/distance is not stated.
+- **Badges** call out 🆕 NEW cars (listed in the last day),
+  ↓ price drops (compared with the price this device saw before),
+  📞 Has phone, and auction countdowns (Today / tomorrow / in Xd).
+- Every card has big one-tap actions: **Open ad**, **📞 Call**
+  (when a number is posted), **♡ Save**, **↗ Share**,
+  **⧉ Copy link** and **Hide**. A ↑ button jumps back to the top.
+  Asking prices only — the app never suggests an offer price.
 - **👆 Tap to search yourself:** websites that block automatic search
   (Craigslist Atlanta + Florida, eBay Motors, Copart, IAA, Cars.com,
   Autotrader, CarGurus) and Facebook each get one-tap buttons that open
