@@ -414,7 +414,6 @@ def classify(raw):
     # Transparent profit score 0-100: cheaper vs guidance + newer + lower
     # miles score higher; title risk and distance pull it down.
     score = None
-    offer = None
     if real_price:
         cap = 8000 if (is_prius and year and year >= 2016) else \
             3000 if is_prius else 7000
@@ -432,7 +431,6 @@ def classify(raw):
         if dist and dist > 450:
             score -= 6
         score = max(1, min(99, score))
-        offer = max(300, int(round(real_price * 0.82 / 50.0)) * 50)
 
     catch_bits = []
     ts = title_status(text)
@@ -473,7 +471,6 @@ def classify(raw):
         "imageUrl": raw.get("imageUrl"),
         "catch": "; ".join(catch_bits),
         "profitScore": score,
-        "suggestedOffer": offer,
         "aboveGuidance": above,
         "drivetrain": drivetrain,
         "flags": flags,
@@ -881,7 +878,6 @@ def main():
     high_trim = [x for x in listings
                  if x["category"] == "prius-high-trim" and x["price"]]
     top3 = [{"id": x["id"], "title": x["title"], "price": x["price"],
-             "suggestedOffer": x["suggestedOffer"],
              "profitScore": x["profitScore"], "url": x["url"]}
             for x in high_trim[:3]]
 

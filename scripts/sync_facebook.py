@@ -129,7 +129,6 @@ def convert(item):
         "imageUrl": image,
         "catch": item.get("catchText") or item.get("profitNote") or "Verify title, price and availability with seller",
         "profitScore": item.get("profitScore"),
-        "suggestedOffer": dollars(item.get("suggestedOfferCents")),
         "aboveGuidance": bool(item.get("aboveGuidance")),
         "drivetrain": item.get("drivetrain"),
         "flags": flags,
