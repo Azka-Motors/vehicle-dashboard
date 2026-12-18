@@ -2,7 +2,7 @@
 // App shell is cached so the dashboard opens instantly (and offline).
 // data/listings.json is always fetched fresh first, falling back to the
 // last saved copy when there is no connection.
-const CACHE = "vehicle-dashboard-v13";
+const CACHE = "vehicle-dashboard-v14";
 const SHELL = [
   "./",
   "./index.html",
@@ -34,8 +34,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(event.request)
         .then((resp) => {
-          const copy = resp.clone();
-          caches.open(CACHE).then((c) => c.put(url.pathname.endsWith("/data/facebook.json") ? "./data/facebook.json" : "./data/listings.json", copy));
+          if (resp.ok) {
+            const copy = resp.clone();
+            caches.open(CACHE).then((c) => c.put(url.pathname.endsWith("/data/facebook.json") ? "./data/facebook.json" : "./data/listings.json", copy));
+          }
           return resp;
         })
         .catch(() => caches.match(url.pathname.endsWith("/data/facebook.json") ? "./data/facebook.json" : "./data/listings.json"))
@@ -46,14 +48,17 @@ self.addEventListener("fetch", (event) => {
   if (url.origin === self.location.origin) {
     // Cache first for the shell, refresh in the background.
     event.respondWith(
-      caches.match(event.request).then((hit) => {
+      caches.match(event.request, {ignoreSearch: true}).then((hit) => {
         const refresh = fetch(event.request)
           .then((resp) => {
-            const copy = resp.clone();
-            caches.open(CACHE).then((c) => c.put(event.request, copy));
+            if (resp.ok) {
+              const copy = resp.clone();
+              caches.open(CACHE).then((c) => c.put(event.request, copy));
+            }
             return resp;
           })
-          .catch(() => hit);
+          .catch(() => hit || (event.request.mode === "navigate"
+            ? caches.match("./index.html") : Response.error()));
         return hit || refresh;
       })
     );

@@ -277,3 +277,17 @@ and auction lot numbers/dates for Copart/IAA. The page merges it with the automa
 Regenerate it with:
 `python3 scripts/sync_facebook.py <listlistings-output.json> data/facebook.json`
 then upload `data/facebook.json`. No Facebook login is stored anywhere.
+
+## Deep QA notes (2026-12-18)
+
+- Coverage is honest: a source shows **🟢 Automatic (synced from Muse)**
+  only when synced cars from it are actually on the page, **🟢 Automatic**
+  when this app searched it itself, and **🟡 Tap to search** when the site
+  blocks the app's robot and no cars from it are synced yet. Automatic
+  status is never faked for Craigslist/Autotrader/etc.
+- Every model tab shows only its model; the Latest strip is scoped to the
+  tab being viewed. Newest first is the default sort in every section.
+- Price amounts are always shown even when a feed labels a car only
+  "Buy It Now"; phone numbers are normalized (no doubled +1); only
+  http(s) ad/photo links render. Hidden cars can be brought back with
+  **Unhide all hidden cars** in More filters.
