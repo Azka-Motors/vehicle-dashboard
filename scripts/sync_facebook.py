@@ -32,20 +32,31 @@ CATEGORY_MAP = {
     "lexus_ct200h": "ct200h",
     "lexus_ct_200h": "ct200h",
 }
-RADIUS_MILES = 600
+RADIUS_MILES = 800
 
 
-def outside_focus_area(item):
-    """Whether a known-distance listing is outside the saved search scope."""
-    if item.get("category") == "prius-high-trim":
-        return False
-    if item.get("florida") is True or str(item.get("state") or "").upper() == "FL":
-        return False
+def focus_area_exclusion(item):
+    """Return why a listing cannot be verified inside the search radius."""
     try:
         distance = float(item.get("distanceMiles"))
     except (TypeError, ValueError):
-        return False
-    return math.isfinite(distance) and distance > RADIUS_MILES
+        return "unknown-distance"
+    if not math.isfinite(distance):
+        return "unknown-distance"
+    return "out-of-area" if distance > RADIUS_MILES else None
+
+
+def outside_focus_area(item):
+    return focus_area_exclusion(item) is not None
+
+
+def catch_text(item):
+    text = str(item.get("catchText") or item.get("catch") or item.get("profitNote")
+               or "Verify title, price and availability with seller")
+    text = re.sub(r"\b(?:beyond\s+~?\s*|far:\s*)?600\s+mi\b", "", text,
+                  flags=re.IGNORECASE)
+    text = re.sub(r"\s*[;·]\s*(?:[;·]\s*)+", " · ", text)
+    return text.strip(" ;·") or "Verify title, price and availability with seller"
 
 
 def category_for(item):
@@ -421,7 +432,7 @@ def convert(item):
         "officialUrl": official,
         "mirrorUrl": mirror,
         "imageUrl": image,
-        "catch": item.get("catchText") or item.get("profitNote") or "Verify title, price and availability with seller",
+        "catch": catch_text(item),
         "profitScore": item.get("profitScore"),
         "aboveGuidance": bool(item.get("aboveGuidance")),
         "drivetrain": item.get("drivetrain"),
@@ -448,7 +459,8 @@ def main(argv):
     out = Path(argv[2]) if len(argv) > 2 else Path(__file__).resolve().parent.parent / "data" / "facebook.json"
     text = sys.stdin.read() if src == "-" else Path(src).read_text()
     items = extract_listings(json.loads(text))
-    candidates, excluded_dealer_finance, excluded_out_of_area = [], 0, 0
+    candidates = []
+    excluded_dealer_finance = excluded_out_of_area = excluded_unknown_distance = 0
     for item in items:
         if not isinstance(item, dict) or item.get("hidden"):
             continue
@@ -460,8 +472,12 @@ def main(argv):
             excluded_dealer_finance += 1
             continue
         row = convert(item)
-        if outside_focus_area(row):
+        exclusion = focus_area_exclusion(row)
+        if exclusion == "out-of-area":
             excluded_out_of_area += 1
+            continue
+        if exclusion == "unknown-distance":
+            excluded_unknown_distance += 1
             continue
         if not str(row.get("url") or "").startswith(("http://", "https://")):
             continue  # no usable ad link: never show a dead card
@@ -498,8 +514,9 @@ def main(argv):
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "source": "All Muse Vehicle Dashboard sources synced (Facebook, Copart, IAA, etc.)",
         "excludedDealerFinance": excluded_dealer_finance,
+        "excludedUnknownDistance": excluded_unknown_distance,
         "excludedOutOfArea": excluded_out_of_area,
-        "note": "Private sellers and auctions only — dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Non-Florida listings beyond 600 miles are excluded except high-trim Prius, which is nationwide; listings with unknown distance remain visible. Confirm price, title and availability. No seller is messaged and nothing is bid on.",
+        "note": "Private sellers and auctions only — dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. All listings must have a known distance within 800 miles of ZIP 30168. Confirm price, title and availability. No seller is messaged and nothing is bid on.",
         "listings": listings,
         "coverage": coverage,
     }
@@ -509,7 +526,8 @@ def main(argv):
     counts = ", ".join(f"{k} {len(v)}" for k, v in sorted(by_source.items(), key=lambda kv: -len(kv[1])))
     print(f"Wrote {out}: {len(listings)} car(s) [{counts}], {with_phone} with phone, "
           f"{with_photo} with photo, {excluded_dealer_finance} dealer/finance excluded, "
-          f"{excluded_out_of_area} out-of-area excluded.")
+          f"{excluded_out_of_area} out-of-area and "
+          f"{excluded_unknown_distance} unknown-distance excluded.")
 
 
 if __name__ == "__main__":

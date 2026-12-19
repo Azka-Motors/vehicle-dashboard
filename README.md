@@ -19,11 +19,9 @@ needed for it to run.
 - Lexus LX 570 2010 and up — accident cars only
 - Lexus CT 200h 2010 and up (US model years 2011–2017) — any condition,
   problem cars especially wanted, guidance $4,500 or less
-- Base: Austell, GA 30168. All models except high-trim Prius focus
-  on 600 miles plus all of Florida (flagged when past 600 miles).
-  High-trim Prius results are nationwide. Listings without a known
-  distance remain visible but are labeled as unknown, not treated as
-  confirmed local results.
+- Base: Austell, GA 30168. Every listing must have a known distance
+  within 800 miles. There are no Florida or nationwide model exceptions;
+  listings with unknown distance are excluded.
 
 **Private sellers and auctions only.** Dealer listings, dealer-like
 repeat sellers (same seller id/profile/name/phone on 3+ distinct cars),
@@ -214,7 +212,7 @@ You need a free GitHub account. Nothing here costs money.
   - ✅ **OfferUp** — returned real listings (161 raw across 16 searches).
     Its location follows the search computer's internet address, so
     results are filtered by the city/state printed on each listing;
-    cars outside 600 miles (and not Florida) are dropped.
+    cars outside 800 miles or with unknown distance are dropped.
   - 🟡 **Craigslist**, **eBay Motors**, **Cars.com**, **CarGurus**,
     **Copart**, **IAA**, **Autotrader** — these sites block automatic
     search, so the dashboard gives one-tap pre-searched buttons for

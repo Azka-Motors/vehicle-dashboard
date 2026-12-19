@@ -38,7 +38,7 @@ OUT = ROOT / "data" / "listings.json"
 BASE_ZIP = "30168"
 BASE_CITY = "Austell, GA"
 BASE_LAT, BASE_LON = 33.8126, -84.6344  # Approximate center of ZIP 30168
-RADIUS_MILES = 600
+RADIUS_MILES = 800
 USER_AGENT = "Mozilla/5.0 (compatible; StandaloneVehicleDashboard/1.0; personal use)"
 TIMEOUT = 12  # per-request; sources also run in parallel (see main)
 
@@ -67,7 +67,7 @@ QUERIES = [
     ("ct200h", "ct 200h hybrid needs work"),
 ]
 
-# Craigslist city subdomains within ~600 mi of Austell + all Florida.
+# Craigslist city subdomains within ~800 mi of Austell.
 CRAIGSLIST_CITIES = [
     "atlanta", "savannah", "macon", "augusta", "columbusga", "athensga",
     "birmingham", "huntsville", "montgomery", "mobile",
@@ -77,7 +77,11 @@ CRAIGSLIST_CITIES = [
     "jacksonville", "orlando", "tampa", "miami", "fortmyers", "daytona",
     "gainesville", "tallahassee", "pensacola", "sarasota", "westpalmbeach",
     "louisville", "lexington", "cincinnati", "indianapolis", "stlouis",
-    "richmond", "norfolk", "washingtondc", "baltimore",
+    "richmond", "norfolk", "washingtondc", "baltimore", "neworleans",
+    "jackson", "shreveport", "littlerock", "dallas", "houston",
+    "oklahomacity", "kansascity", "chicago", "detroit", "cleveland",
+    "columbus", "pittsburgh", "philadelphia", "newyork", "buffalo",
+    "desmoines", "omaha",
 ]
 
 # Approximate city coordinates for distance math (city, state) -> (lat, lon).
@@ -109,6 +113,14 @@ CITY_COORDS = {
     ("Chicago", "IL"): (41.878, -87.630), ("Dallas", "TX"): (32.777, -96.797),
     ("Houston", "TX"): (29.760, -95.370), ("Denver", "CO"): (39.739, -104.990),
     ("Killeen", "TX"): (31.117, -97.728), ("Lewisville", "TX"): (33.046, -96.994),
+    ("New Orleans", "LA"): (29.951, -90.072), ("Jackson", "MS"): (32.299, -90.184),
+    ("Shreveport", "LA"): (32.525, -93.750), ("Little Rock", "AR"): (34.747, -92.289),
+    ("Oklahoma City", "OK"): (35.468, -97.516), ("Kansas City", "MO"): (39.100, -94.578),
+    ("Detroit", "MI"): (42.331, -83.046), ("Cleveland", "OH"): (41.499, -81.694),
+    ("Columbus", "OH"): (39.961, -82.999), ("Pittsburgh", "PA"): (40.441, -79.996),
+    ("Philadelphia", "PA"): (39.953, -75.163), ("New York", "NY"): (40.713, -74.006),
+    ("Buffalo", "NY"): (42.886, -78.878), ("Des Moines", "IA"): (41.586, -93.625),
+    ("Omaha", "NE"): (41.256, -95.934),
 }
 
 STATE_CENTERS = {  # fallback when only the state is known (rough, flagged)
@@ -117,6 +129,9 @@ STATE_CENTERS = {  # fallback when only the state is known (rough, flagged)
     "KY": (37.8, -84.9), "VA": (37.5, -78.7), "MD": (39.0, -76.8),
     "OH": (40.3, -82.8), "IN": (39.9, -86.3), "IL": (40.0, -89.2),
     "MO": (38.4, -92.5), "TX": (31.5, -99.3), "CO": (39.0, -105.5),
+    "LA": (31.0, -92.0), "MS": (32.7, -89.7), "AR": (34.8, -92.2),
+    "OK": (35.6, -97.5), "MI": (43.3, -84.5), "PA": (40.9, -77.8),
+    "NY": (42.9, -75.5), "IA": (42.1, -93.5), "NE": (41.5, -99.8),
 }
 
 HIGH_TRIMS = ["prime advanced", "prime limited", "prime xle", "prime xse",
@@ -650,9 +665,8 @@ def classify(raw):
         city, state = parse_city_state(text)
     dist, approx = distance_for(city, state)
     florida = state == "FL"
-    if dist is not None and dist > RADIUS_MILES and not florida \
-            and category != "prius-high-trim":
-        return None  # outside 600-mi focus (high-trim search is nationwide)
+    if dist is None or dist > RADIUS_MILES:
+        return None
 
     mileage = raw.get("mileage") or extract_mileage(text)
 
@@ -689,8 +703,6 @@ def classify(raw):
         catch_bits.append("Above his price guidance")
     if real_price is None:
         catch_bits.append("Real price unknown")
-    if florida and dist and dist > RADIUS_MILES:
-        catch_bits.append("Florida, past 600-mi circle")
 
     return {
         "id": hashlib.sha1(raw["url"].encode()).hexdigest()[:16],
@@ -770,7 +782,9 @@ def search_craigslist():
     for city in CRAIGSLIST_CITIES:
         for q in city_queries:
             url = (f"https://{city}.craigslist.org/search/cto?"
-                   + urllib.parse.urlencode({"query": q, "format": "rss"}))
+                   + urllib.parse.urlencode({
+                       "query": q, "format": "rss", "postal": BASE_ZIP,
+                       "search_distance": RADIUS_MILES}))
             res.queries_run += 1
             try:
                 status, text = fetch(url, accept="application/rss+xml,*/*")
@@ -818,15 +832,39 @@ def parse_rss(text, source, city_hint=None):
             price = int(m.group(1).replace(",", ""))
         city, state = parse_city_state(desc)
         if not city and city_hint:
-            hint = {"atlanta": ("Atlanta", "GA"), "savannah": ("Savannah", "GA"),
-                    "macon": ("Macon", "GA"), "augusta": ("Augusta", "GA"),
-                    "jacksonville": ("Jacksonville", "FL"), "orlando": ("Orlando", "FL"),
-                    "tampa": ("Tampa", "FL"), "miami": ("Miami", "FL"),
-                    "nashville": ("Nashville", "TN"), "charlotte": ("Charlotte", "NC"),
-                    "birmingham": ("Birmingham", "AL"), "memphis": ("Memphis", "TN"),
-                    "louisville": ("Louisville", "KY"), "richmond": ("Richmond", "VA"),
-                    "baltimore": ("Baltimore", "MD"), "indianapolis": ("Indianapolis", "IN"),
-                    "cincinnati": ("Cincinnati", "OH"), "stlouis": ("St. Louis", "MO")}
+            hint = {
+                "atlanta": ("Atlanta", "GA"), "savannah": ("Savannah", "GA"),
+                "macon": ("Macon", "GA"), "augusta": ("Augusta", "GA"),
+                "columbusga": ("Columbus", "GA"), "athensga": ("Athens", "GA"),
+                "birmingham": ("Birmingham", "AL"), "huntsville": ("Huntsville", "AL"),
+                "montgomery": ("Montgomery", "AL"), "mobile": ("Mobile", "AL"),
+                "nashville": ("Nashville", "TN"), "knoxville": ("Knoxville", "TN"),
+                "chattanooga": ("Chattanooga", "TN"), "memphis": ("Memphis", "TN"),
+                "charlotte": ("Charlotte", "NC"), "raleigh": ("Raleigh", "NC"),
+                "greensboro": ("Greensboro", "NC"), "asheville": ("Asheville", "NC"),
+                "wilmington": ("Wilmington", "NC"), "greenville": ("Greenville", "SC"),
+                "columbia": ("Columbia", "SC"), "charleston": ("Charleston", "SC"),
+                "jacksonville": ("Jacksonville", "FL"), "orlando": ("Orlando", "FL"),
+                "tampa": ("Tampa", "FL"), "miami": ("Miami", "FL"),
+                "fortmyers": ("Fort Myers", "FL"), "daytona": ("Daytona Beach", "FL"),
+                "gainesville": ("Gainesville", "FL"), "tallahassee": ("Tallahassee", "FL"),
+                "pensacola": ("Pensacola", "FL"), "sarasota": ("Sarasota", "FL"),
+                "westpalmbeach": ("West Palm Beach", "FL"),
+                "louisville": ("Louisville", "KY"), "lexington": ("Lexington", "KY"),
+                "cincinnati": ("Cincinnati", "OH"), "indianapolis": ("Indianapolis", "IN"),
+                "stlouis": ("St. Louis", "MO"), "richmond": ("Richmond", "VA"),
+                "norfolk": ("Norfolk", "VA"), "washingtondc": ("Washington", "DC"),
+                "baltimore": ("Baltimore", "MD"), "neworleans": ("New Orleans", "LA"),
+                "jackson": ("Jackson", "MS"), "shreveport": ("Shreveport", "LA"),
+                "littlerock": ("Little Rock", "AR"), "dallas": ("Dallas", "TX"),
+                "houston": ("Houston", "TX"), "oklahomacity": ("Oklahoma City", "OK"),
+                "kansascity": ("Kansas City", "MO"), "chicago": ("Chicago", "IL"),
+                "detroit": ("Detroit", "MI"), "cleveland": ("Cleveland", "OH"),
+                "columbus": ("Columbus", "OH"), "pittsburgh": ("Pittsburgh", "PA"),
+                "philadelphia": ("Philadelphia", "PA"), "newyork": ("New York", "NY"),
+                "buffalo": ("Buffalo", "NY"), "desmoines": ("Des Moines", "IA"),
+                "omaha": ("Omaha", "NE"),
+            }
             city, state = hint.get(city_hint, (None, None))
         out.append({
             "title": re.sub(r"\s*-\s*\$[\d,]+\s*$", "", title),
@@ -856,7 +894,7 @@ OFFERUP_EXTRA_QUERIES = [
 def _offerup_query(q):
     """One OfferUp search page -> (raw listings, ok bool)."""
     url = "https://offerup.com/search?" + urllib.parse.urlencode(
-        {"q": q, "radius": "500"})
+        {"q": q, "radius": str(RADIUS_MILES)})
     try:
         status, text = fetch(url)
         if status != 200:
@@ -916,8 +954,8 @@ def search_offerup():
         res.errors.append("Site blocks automatic search")
         res.errors.append("Use the tap-to-search buttons on the dashboard")
     else:
-        res.errors.append("Searched automatically; cars outside 600 miles "
-                          "(and not Florida) are dropped")
+        res.errors.append("Searched automatically; cars outside 800 miles "
+                          "or with unknown distance are dropped")
     return res
 
 
@@ -932,7 +970,7 @@ def search_truecar():
 
     def one(slug):
         url = (f"https://www.truecar.com/used-cars-for-sale/listings/{slug}"
-               "/location-atlanta-ga/?searchRadius=500")
+               f"/location-austell-ga/?searchRadius={RADIUS_MILES}")
         try:
             status, text = fetch(url)
             if status != 200:
@@ -1073,7 +1111,7 @@ def facebook_links():
     base = "https://www.facebook.com/marketplace/search/?"
     def link(query, max_price=None):
         params = {"query": query, "latitude": BASE_LAT, "longitude": BASE_LON,
-                  "radius": 600, "sortBy": "creation_time_descend"}
+                  "radius": RADIUS_MILES, "sortBy": "creation_time_descend"}
         if max_price:
             params["maxPrice"] = max_price
         return base + urllib.parse.urlencode(params)
@@ -1111,7 +1149,8 @@ def main():
         search_offerup,
         lambda: generic_page_search(
             "eBay Motors",
-            "https://www.ebay.com/sch/Cars-Trucks/6001/i.html?_nkw={q}&_sop=10",
+            f"https://www.ebay.com/sch/Cars-Trucks/6001/i.html?_nkw={{q}}"
+            f"&_sop=10&_stpos={BASE_ZIP}&_sadis={RADIUS_MILES}",
             r'href="(https://www\.ebay\.com/itm/[^"]+)"[^>]*>(.*?)</a>'),
         lambda: generic_page_search(
             "Copart",
@@ -1124,17 +1163,17 @@ def main():
         lambda: generic_page_search(
             "Cars.com",
             f"https://www.cars.com/shopping/results/?stock_type=used&zip={BASE_ZIP}"
-            "&maximum_distance=500&seller_type[]=private_seller&keyword={q}",
+            f"&maximum_distance={RADIUS_MILES}&seller_type[]=private_seller&keyword={{q}}",
             r'href="(/vehicledetail/[^"]+)"[^>]*>(.*?)</a>'),
         lambda: generic_page_search(
             "Autotrader",
             f"https://www.autotrader.com/cars-for-sale/all-cars/austell-ga"
-            f"?zip={BASE_ZIP}&searchRadius=500&keywordPhrases={{q}}",
+            f"?zip={BASE_ZIP}&searchRadius={RADIUS_MILES}&keywordPhrases={{q}}",
             r'href="(/cars-for-sale/vehicledetails/[^"]+)"[^>]*>(.*?)</a>'),
         lambda: generic_page_search(
             "CarGurus",
             "https://www.cargurus.com/Cars/inventorylisting/"
-            f"viewDetailsFilterViewInventoryListing.action?zip={BASE_ZIP}&distance=500",
+            f"viewDetailsFilterViewInventoryListing.action?zip={BASE_ZIP}&distance={RADIUS_MILES}",
             r'href="(/Cars/inventorylisting/[^"]+)"[^>]*>(.*?)</a>'),
     ]
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(jobs)) as pool:

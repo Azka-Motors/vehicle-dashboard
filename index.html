@@ -525,7 +525,7 @@
   <div class="headwrap">
     <h1>🚗 Vehicles Search Dashboard</h1>
     <div class="sub">Azka Motors · problem Prius · 4Runner V6 4x4 · LX 570 accident<br>
-      Austell, GA 30168 · 600 miles + all Florida · high-trim Prius nationwide · private sellers + auctions only — no dealers, no finance</div>
+      Austell, GA 30168 · every listing within 800 miles · private sellers + auctions only — no dealers, no finance</div>
     <button id="searchBtn">🔎 Search Cars Now</button>
     <div id="status">Loading latest cars…</div>
   </div>
@@ -599,7 +599,7 @@
             <input id="fPrice" type="range" min="500" max="15000" step="500" value="15000"
                    aria-label="Maximum price"></label>
           <label>Max distance: <span class="rangeval" id="distVal">Any</span>
-            <input id="fDist" type="range" min="50" max="1000" step="50" value="1000"
+            <input id="fDist" type="range" min="50" max="800" step="50" value="800"
                    aria-label="Maximum distance in miles"></label>
         </div>
         <button class="clearbtn" id="clearFilters">✕ Clear all filters</button>
@@ -889,6 +889,7 @@ function initPinLock(onUnlocked){
    One definition drives the tabs AND every one-tap search button, so the
    buttons always match the tab Pashtunzai is looking at.            */
 const ZIP = "30168", LAT = 33.8126, LON = -84.6344;
+const SEARCH_RADIUS_MILES = 800;
 const CATS = [
   {key:"all", label:"All cars"},
   {key:"model-prius", label:"Prius — All", model:"prius",
@@ -1118,15 +1119,16 @@ function tapLinks(cat){
   // Facebook Marketplace (manual: needs his login; newest first)
   for (const q of [cat.q, cat.q2]){
     const p = new URLSearchParams({query:q, latitude:LAT, longitude:LON,
-      radius:600, sortBy:"creation_time_descend"});
+      radius:SEARCH_RADIUS_MILES, sortBy:"creation_time_descend"});
     if (cap) p.set("maxPrice", cap);
     add("Facebook Marketplace", `Facebook: ${q}`,
         "https://www.facebook.com/marketplace/search/?" + p, true);
   }
-  // Craigslist — Atlanta + Florida (Miami, Orlando, Tampa, Jacksonville)
+  // Craigslist — city pages all use the same ZIP and 800-mile radius.
   for (const [city, name] of [["atlanta","Atlanta, GA"],["miami","Miami, FL"],
       ["orlando","Orlando, FL"],["tampa","Tampa, FL"],["jacksonville","Jacksonville, FL"]]){
     const p = new URLSearchParams({query:cat.q, sort:"date",
+      postal:ZIP, search_distance:SEARCH_RADIUS_MILES,
       min_auto_year:y0, max_auto_year:y1});
     if (cap) p.set("max_price", cap);
     add("Craigslist", `Craigslist owner-only ${name}: ${cat.q}`,
@@ -1134,7 +1136,8 @@ function tapLinks(cat){
   }
   // eBay Motors — Cars & Trucks, newest first, near 30168
   {
-    const p = new URLSearchParams({_nkw:cat.q + " -dealer -financing -downpayment", _sop:10, _stpos:ZIP, _sadis:600});
+    const p = new URLSearchParams({_nkw:cat.q + " -dealer -financing -downpayment",
+      _sop:10, _stpos:ZIP, _sadis:SEARCH_RADIUS_MILES});
     if (cap){ p.set("_udhi", cap); p.set("_mPrRngCbx", 1); }
     add("eBay Motors", `eBay Motors: ${cat.q}`,
         "https://www.ebay.com/sch/Cars-Trucks/6001/i.html?" + p);
@@ -1144,10 +1147,10 @@ function tapLinks(cat){
       "https://www.copart.com/lotSearchResults/?free=true&query=" + enc(cat.q));
   add("IAA", `IAA auction: ${cat.q}`,
       "https://www.iaai.com/Search?searchkeyword=" + enc(cat.q));
-  // Cars.com — used, 500 mi of 30168, newest listed first
+  // Cars.com — used, 800 mi of 30168, newest listed first
   {
     const p = new URLSearchParams({stock_type:"used", zip:ZIP,
-      maximum_distance:500, year_min:y0, year_max:y1,
+      maximum_distance:SEARCH_RADIUS_MILES, year_min:y0, year_max:y1,
       keyword:cat.q.split(" ").slice(-1)[0], sort:"listed_at_desc"});
     p.append("makes[]", cat.make); p.append("models[]", cat.modelSlug || "toyota-prius");
     p.append("seller_type[]", "private_seller");
@@ -1155,17 +1158,17 @@ function tapLinks(cat){
     add("Cars.com", `Cars.com private sellers near Austell: ${cat.label}`,
         "https://www.cars.com/shopping/results/?" + p);
   }
-  // Autotrader — Austell, 500 mi, newest listed first
+  // Autotrader — Austell, 800 mi, newest listed first
   {
-    const p = new URLSearchParams({zip:ZIP, searchRadius:500,
+    const p = new URLSearchParams({zip:ZIP, searchRadius:SEARCH_RADIUS_MILES,
       startYear:y0, endYear:y1, keywordPhrases:cat.q, sortBy:"datelistedDESC"});
     if (cap) p.set("maxPrice", cap);
     add("Autotrader", `Autotrader near Austell (set Private Seller filter): ${cat.q}`,
         "https://www.autotrader.com/cars-for-sale/all-cars/austell-ga?" + p);
   }
-  // CarGurus — 500 mi of 30168, newest listings first (AGE_IN_DAYS asc)
+  // CarGurus — 800 mi of 30168, newest listings first (AGE_IN_DAYS asc)
   {
-    const p = new URLSearchParams({zip:ZIP, distance:500, minYear:y0, maxYear:y1,
+    const p = new URLSearchParams({zip:ZIP, distance:SEARCH_RADIUS_MILES, minYear:y0, maxYear:y1,
       sortType:"AGE_IN_DAYS", sortDirection:"ASC"});
     if (cat.cg) p.set("makeModelTrimPaths", "m7,m7/" + cat.cg.split("/")[1]);
     if (cap) p.set("maxPrice", cap);
@@ -1174,7 +1177,7 @@ function tapLinks(cat){
   }
   // OfferUp — also searched automatically, button for a live look
   add("OfferUp", `OfferUp: ${cat.q}`,
-      "https://offerup.com/search?" + new URLSearchParams({q:cat.q, radius:500}));
+      "https://offerup.com/search?" + new URLSearchParams({q:cat.q, radius:SEARCH_RADIUS_MILES}));
   return links;
 }
 
@@ -1182,7 +1185,6 @@ function tapLinks(cat){
 let DATA = {listings: [], coverage: [], facebookLinks: [], top3HighTrim: [], generatedAt: null};
 let activeTab = "all";
 const PAGE_SIZE = 40;
-const FOCUS_RADIUS_MILES = 600;
 let visibleLimit = PAGE_SIZE;
 try {
   localStorage.removeItem("vd-gh-token");
@@ -1258,7 +1260,7 @@ const phoneLabel = raw => { const d = phoneDigits(raw);
 /* ------------------------------------------------------- smart filters
    Remembered per device (including the search text), so reopening the
    app shows exactly what Pashtunzai left it on.                      */
-const PRICE_MAX = 15000, DIST_MAX = 1000;
+const PRICE_MAX = 15000, DIST_MAX = SEARCH_RADIUS_MILES;
 const FILTER_DEFAULTS = {q:"", saleType:"all", hasPhone:false, endingSoon:false,
   savedOnly:false, photoOnly:false, underOnly:false,
   source:"all", title:"all", maxPrice:PRICE_MAX, maxDist:DIST_MAX};
@@ -1483,18 +1485,22 @@ function filterDealerFinance(rows){
           excluded: excluded + repeat.size};
 }
 function outsideFocusArea(x){
-  if (x.category === "prius-high-trim"
-      || x.florida === true
-      || String(x.state || "").toUpperCase() === "FL") return false;
-  if (x.distanceMiles == null || x.distanceMiles === "") return false;
-  const distance = Number(x.distanceMiles);
-  return Number.isFinite(distance) && distance > FOCUS_RADIUS_MILES;
+  const rawDistance = x.distanceMiles == null ? "" : String(x.distanceMiles).trim();
+  if (!rawDistance) return true;
+  const distance = Number(rawDistance);
+  return !Number.isFinite(distance) || distance > SEARCH_RADIUS_MILES;
 }
 function filterFocusArea(rows){
-  const kept = [], excluded = [];
-  for (const x of rows || [])
-    (outsideFocusArea(x) ? excluded : kept).push(x);
-  return {kept, excluded: excluded.length};
+  const kept = [];
+  let excludedOutOfArea = 0, excludedUnknownDistance = 0;
+  for (const x of rows || []){
+    if (outsideFocusArea(x)){
+      const rawDistance = x.distanceMiles == null ? "" : String(x.distanceMiles).trim();
+      if (!rawDistance || !Number.isFinite(Number(rawDistance))) excludedUnknownDistance++;
+      else excludedOutOfArea++;
+    } else kept.push(x);
+  }
+  return {kept, excludedOutOfArea, excludedUnknownDistance};
 }
 function titleGroup(x){
   const t = String(x.titleStatus || "").toLowerCase();
@@ -1632,7 +1638,7 @@ function visibleListings(opts){
      x.damage, x.phone, phoneLabel(x.phone), x.lotNumber, x.year, x.trim,
      x.category, x.sellerType, x.drivetrain, x.price]
       .join(" ").toLowerCase().includes(q));
-  // Unknown distance/price/date/year/profit always goes last, never first.
+  // Unknown price/date/year/profit always goes last, never first.
   const num = v => (v == null || v === "" || isNaN(Number(v))) ? null : Number(v);
   const asc = (a,b) => a == null && b == null ? 0 : a == null ? 1 : b == null ? -1 : a - b;
   const desc = (a,b) => asc(b,a) === 0 ? 0 : (a == null ? 1 : b == null ? -1 : b - a);
@@ -1650,7 +1656,7 @@ function visibleListings(opts){
         const d = num(x.distanceMiles), t = listedTime(x);
         if (d == null && t == null) return null;
         const ageH = t == null ? 72 : Math.max(0, (Date.now() - t) / 3600000);
-        return (d == null ? 1 : d / 600) + Math.min(ageH, 168) / 72;
+        return (d == null ? 1 : d / SEARCH_RADIUS_MILES) + Math.min(ageH, 168) / 72;
       };
       return asc(score(a), score(b)) || asc(num(a.distanceMiles), num(b.distanceMiles));
     },
@@ -1909,7 +1915,7 @@ function renderSortBar(count){
   $("sortTitle").textContent =
     `Sort “${cat ? cat.label : activeTab}” — ${count} car(s)`;
   $("sortNote").textContent =
-    `Showing: ${sortLabel(cur)}${cur === "newest" ? " — latest listings first" : ""}. Cars with unknown distance or price go last. ` +
+    `Showing: ${sortLabel(cur)}${cur === "newest" ? " — latest listings first" : ""}. Cars with unknown price go last; unknown-distance listings are excluded. ` +
     "Each section remembers your choice on this device.";
   $("sortBtns").innerHTML = SORTS.map(o =>
     `<button class="sortbtn ${o.key === cur ? "active" : ""}" data-sort="${o.key}"
@@ -2077,9 +2083,12 @@ function statusText(){
   const areaExcludedTxt = DATA.excludedOutOfArea
     ? ` · ${DATA.excludedOutOfArea} out-of-area listing(s) excluded`
     : "";
+  const unknownDistanceTxt = DATA.excludedUnknownDistance
+    ? ` · ${DATA.excludedUnknownDistance} listing(s) with unknown distance excluded`
+    : "";
   if (!DATA.generatedAt && DATA.facebookSyncedAt)
     return `<b>${DATA.listings.length} car(s)</b> · Muse sync ` +
-      `${new Date(DATA.facebookSyncedAt).toLocaleString()} · automatic search file unavailable right now${excludedTxt}${areaExcludedTxt}`;
+      `${new Date(DATA.facebookSyncedAt).toLocaleString()} · automatic search file unavailable right now${excludedTxt}${areaExcludedTxt}${unknownDistanceTxt}`;
   if (!DATA.generatedAt) return "No automatic search results yet — tap-to-search buttons below work now.";
   const gen = new Date(DATA.generatedAt);
   const mins = Math.max(0, Math.round((Date.now() - gen) / 60000));
@@ -2091,7 +2100,7 @@ function statusText(){
     ? ` · Muse sync (Facebook/Copart/IAA + more) ${new Date(DATA.facebookSyncedAt).toLocaleString()}`
     : "";
   return `<b>${DATA.listings.length} car(s)</b> · last search ${gen.toLocaleString()} ` +
-         `(${mins} min ago) · ${nextTxt}${fbTxt}${excludedTxt}${areaExcludedTxt}`;
+         `(${mins} min ago) · ${nextTxt}${fbTxt}${excludedTxt}${areaExcludedTxt}${unknownDistanceTxt}`;
 }
 
 function dedupeListings(rows){
@@ -2148,6 +2157,9 @@ async function loadData(manual){
     const payloadOutOfArea =
       (Number(auto && auto.excludedOutOfArea) || 0) +
       (Number(fb && fb.excludedOutOfArea) || 0);
+    const payloadUnknownDistance =
+      (Number(auto && auto.excludedUnknownDistance) || 0) +
+      (Number(fb && fb.excludedUnknownDistance) || 0);
     if (fb){
       DATA.listings = [...(fb.listings || []), ...(DATA.listings || [])];
       DATA.facebookSyncedAt = fb.generatedAt || null;
@@ -2171,7 +2183,9 @@ async function loadData(manual){
     // dealer/finance cars in older data files never show.
     const areaFiltered = filterFocusArea(DATA.listings);
     DATA.listings = dedupeListings(areaFiltered.kept);
-    DATA.excludedOutOfArea = areaFiltered.excluded + payloadOutOfArea;
+    DATA.excludedOutOfArea = areaFiltered.excludedOutOfArea + payloadOutOfArea;
+    DATA.excludedUnknownDistance =
+      areaFiltered.excludedUnknownDistance + payloadUnknownDistance;
     const dealerFiltered = filterDealerFinance(DATA.listings);
     DATA.listings = dealerFiltered.kept;
     DATA.excludedDealerFinance = dealerFiltered.excluded + payloadExcluded;

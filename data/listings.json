@@ -2,10 +2,10 @@
   "generatedAt": "2026-12-19T01:29:40+00:00",
   "startedAt": "2026-12-19T01:29:37+00:00",
   "base": "Austell, GA 30168",
-  "radiusMiles": 600,
+  "radiusMiles": 800,
   "searchSeconds": 3.6,
   "excludedDealerFinance": 0,
-  "note": "Private sellers and auctions only \u2014 dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. No seller is messaged and nothing is bid on, ever.",
+  "note": "Every listing must have a known distance within 800 miles of ZIP 30168. Private sellers and auctions only; no dealer or finance listings.",
   "listings": [],
   "top3HighTrim": [],
   "coverage": [
@@ -26,7 +26,7 @@
       "rawFound": 167,
       "queriesRun": 36,
       "pagesLoaded": 23,
-      "note": "Searched automatically; cars outside 600 miles (and not Florida) are dropped",
+      "note": "Searched automatically; listings outside 800 miles or with unknown distance are dropped.",
       "checkedAt": "2026-12-19T01:29:40+00:00"
     },
     {
@@ -104,47 +104,47 @@
     {
       "category": "prius-2010-2016",
       "label": "Facebook: Prius salvage / problem (2010-2016)",
-      "url": "https://www.facebook.com/marketplace/search/?query=toyota+prius+salvage&latitude=33.606313&longitude=-84.534249&radius=600&sortBy=creation_time_descend&maxPrice=3000"
+      "url": "https://www.facebook.com/marketplace/search/?query=toyota+prius+salvage&latitude=33.8126&longitude=-84.6344&radius=800&sortBy=creation_time_descend&maxPrice=3000"
     },
     {
       "category": "prius-2010-2016",
       "label": "Facebook: Prius v / Prius c problem cars",
-      "url": "https://www.facebook.com/marketplace/search/?query=prius+v+salvage&latitude=33.606313&longitude=-84.534249&radius=600&sortBy=creation_time_descend&maxPrice=3000"
+      "url": "https://www.facebook.com/marketplace/search/?query=prius+v+salvage&latitude=33.8126&longitude=-84.6344&radius=800&sortBy=creation_time_descend&maxPrice=3000"
     },
     {
       "category": "prius-2017-2026",
       "label": "Facebook: Prius 2017+ salvage / problem",
-      "url": "https://www.facebook.com/marketplace/search/?query=toyota+prius+salvage+2019&latitude=33.606313&longitude=-84.534249&radius=600&sortBy=creation_time_descend&maxPrice=8000"
+      "url": "https://www.facebook.com/marketplace/search/?query=toyota+prius+salvage+2019&latitude=33.8126&longitude=-84.6344&radius=800&sortBy=creation_time_descend&maxPrice=8000"
     },
     {
       "category": "prius-high-trim",
       "label": "Facebook: Prius Prime Advanced / Limited",
-      "url": "https://www.facebook.com/marketplace/search/?query=prius+prime+advanced&latitude=33.606313&longitude=-84.534249&radius=600&sortBy=creation_time_descend"
+      "url": "https://www.facebook.com/marketplace/search/?query=prius+prime+advanced&latitude=33.8126&longitude=-84.6344&radius=800&sortBy=creation_time_descend"
     },
     {
       "category": "prius-high-trim",
       "label": "Facebook: Prius Four Touring / XLE / Limited",
-      "url": "https://www.facebook.com/marketplace/search/?query=prius+four+touring&latitude=33.606313&longitude=-84.534249&radius=600&sortBy=creation_time_descend"
+      "url": "https://www.facebook.com/marketplace/search/?query=prius+four+touring&latitude=33.8126&longitude=-84.6344&radius=800&sortBy=creation_time_descend"
     },
     {
       "category": "4runner",
       "label": "Facebook: 4Runner 4x4 (2006+)",
-      "url": "https://www.facebook.com/marketplace/search/?query=toyota+4runner+4x4&latitude=33.606313&longitude=-84.534249&radius=600&sortBy=creation_time_descend"
+      "url": "https://www.facebook.com/marketplace/search/?query=toyota+4runner+4x4&latitude=33.8126&longitude=-84.6344&radius=800&sortBy=creation_time_descend"
     },
     {
       "category": "lx570",
       "label": "Facebook: Lexus LX 570 accident / salvage",
-      "url": "https://www.facebook.com/marketplace/search/?query=lexus+lx+570+salvage&latitude=33.606313&longitude=-84.534249&radius=600&sortBy=creation_time_descend"
+      "url": "https://www.facebook.com/marketplace/search/?query=lexus+lx+570+salvage&latitude=33.8126&longitude=-84.6344&radius=800&sortBy=creation_time_descend"
     },
     {
       "category": "ct200h",
       "label": "Facebook: Lexus CT 200h (2010+)",
-      "url": "https://www.facebook.com/marketplace/search/?query=lexus+ct+200h&latitude=33.606313&longitude=-84.534249&radius=600&sortBy=creation_time_descend&maxPrice=4500"
+      "url": "https://www.facebook.com/marketplace/search/?query=lexus+ct+200h&latitude=33.8126&longitude=-84.6344&radius=800&sortBy=creation_time_descend&maxPrice=4500"
     },
     {
       "category": "ct200h",
       "label": "Facebook: CT 200h salvage / problem",
-      "url": "https://www.facebook.com/marketplace/search/?query=ct+200h+salvage&latitude=33.606313&longitude=-84.534249&radius=600&sortBy=creation_time_descend&maxPrice=4500"
+      "url": "https://www.facebook.com/marketplace/search/?query=ct+200h+salvage&latitude=33.8126&longitude=-84.6344&radius=800&sortBy=creation_time_descend&maxPrice=4500"
     }
   ]
 }

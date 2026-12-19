@@ -4,23 +4,32 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
+from scripts.search import BASE_ZIP, RADIUS_MILES, facebook_links
 from scripts.sync_facebook import convert, main, outside_focus_area
 
 
 class ListingGeographyTests(unittest.TestCase):
+    def test_facebook_searches_use_zip_30168_and_800_miles(self):
+        self.assertEqual(BASE_ZIP, "30168")
+        self.assertEqual(RADIUS_MILES, 800)
+        for link in facebook_links():
+            params = parse_qs(urlsplit(link["url"]).query)
+            self.assertEqual(params["radius"], ["800"])
+
     def test_far_non_florida_listing_is_outside_focus_area(self):
         row = convert({
             "title": "2012 Toyota Prius",
             "category": "prius_early",
-            "distanceMi": 601,
+            "distanceMi": 801,
             "state": "NC",
             "url": "https://example.com/car/1",
         })
 
         self.assertTrue(outside_focus_area(row))
 
-    def test_far_florida_listing_remains_in_scope(self):
+    def test_far_florida_listing_is_outside_hard_limit(self):
         row = convert({
             "title": "2012 Toyota Prius",
             "category": "prius_early",
@@ -29,9 +38,9 @@ class ListingGeographyTests(unittest.TestCase):
             "url": "https://example.com/car/2",
         })
 
-        self.assertFalse(outside_focus_area(row))
+        self.assertTrue(outside_focus_area(row))
 
-    def test_high_trim_prius_remains_nationwide(self):
+    def test_high_trim_prius_is_also_limited_to_800_miles(self):
         row = convert({
             "title": "2019 Toyota Prius Limited",
             "category": "prius_high_trim",
@@ -40,9 +49,9 @@ class ListingGeographyTests(unittest.TestCase):
             "url": "https://example.com/car/3",
         })
 
-        self.assertFalse(outside_focus_area(row))
+        self.assertTrue(outside_focus_area(row))
 
-    def test_unknown_distance_is_retained_without_claiming_locality(self):
+    def test_unknown_distance_is_excluded_because_radius_cannot_be_verified(self):
         row = convert({
             "title": "2012 Toyota Prius",
             "category": "prius_early",
@@ -51,34 +60,60 @@ class ListingGeographyTests(unittest.TestCase):
         })
 
         self.assertIsNone(row["distanceMiles"])
-        self.assertFalse(outside_focus_area(row))
+        self.assertTrue(outside_focus_area(row))
 
-    def test_listing_at_radius_boundary_remains_in_scope(self):
+    def test_old_600_mile_warning_is_removed_from_synced_catch(self):
         row = convert({
             "title": "2012 Toyota Prius",
             "category": "prius_early",
-            "distanceMi": 600,
+            "distanceMi": 800,
+            "state": "NC",
+            "catchText": "Updated recently; beyond ~600 mi; no phone",
+            "url": "https://example.com/car/10",
+        })
+
+        self.assertNotIn("600 mi", row["catch"])
+        self.assertIn("no phone", row["catch"])
+
+    def test_listing_at_800_mile_boundary_remains_in_scope(self):
+        row = convert({
+            "title": "2012 Toyota Prius",
+            "category": "prius_early",
+            "distanceMi": 800,
             "state": "NC",
             "url": "https://example.com/car/5",
         })
 
         self.assertFalse(outside_focus_area(row))
 
-    def test_import_excludes_far_standard_listing_and_keeps_national_high_trim(self):
+    def test_import_excludes_every_out_of_radius_and_unknown_listing(self):
         listings = [
             {
                 "title": "2012 Toyota Prius",
                 "category": "prius_early",
-                "distanceMi": 601,
+                "distanceMi": 801,
                 "state": "NC",
                 "url": "https://example.com/car/6",
             },
             {
                 "title": "2019 Toyota Prius Limited",
                 "category": "prius_high_trim",
-                "distanceMi": 1900,
+                "distanceMi": 750,
                 "state": "CA",
                 "url": "https://example.com/car/7",
+            },
+            {
+                "title": "2019 Toyota Prius Limited",
+                "category": "prius_high_trim",
+                "distanceMi": 1900,
+                "state": "CA",
+                "url": "https://example.com/car/8",
+            },
+            {
+                "title": "2012 Toyota Prius",
+                "category": "prius_early",
+                "state": "NC",
+                "url": "https://example.com/car/9",
             },
         ]
         with tempfile.TemporaryDirectory() as directory:
@@ -91,7 +126,8 @@ class ListingGeographyTests(unittest.TestCase):
 
         self.assertEqual(len(result["listings"]), 1)
         self.assertEqual(result["listings"][0]["category"], "prius-high-trim")
-        self.assertEqual(result["excludedOutOfArea"], 1)
+        self.assertEqual(result["excludedOutOfArea"], 2)
+        self.assertEqual(result["excludedUnknownDistance"], 1)
 
 
 if __name__ == "__main__":
