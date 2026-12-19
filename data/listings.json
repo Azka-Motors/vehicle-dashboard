@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-18T22:17:25+00:00",
-  "startedAt": "2026-12-18T22:17:21+00:00",
+  "generatedAt": "2026-12-19T01:29:40+00:00",
+  "startedAt": "2026-12-19T01:29:37+00:00",
   "base": "South Fulton, GA 30349",
   "radiusMiles": 600,
-  "searchSeconds": 4.2,
+  "searchSeconds": 3.6,
   "excludedDealerFinance": 0,
   "note": "Private sellers and auctions only \u2014 dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. No seller is messaged and nothing is bid on, ever.",
   "listings": [],
@@ -17,17 +17,17 @@
       "queriesRun": 1,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-18T22:17:25+00:00"
+      "checkedAt": "2026-12-19T01:29:40+00:00"
     },
     {
       "source": "OfferUp",
       "status": "checked",
       "listingsKept": 0,
-      "rawFound": 0,
+      "rawFound": 167,
       "queriesRun": 36,
-      "pagesLoaded": 22,
+      "pagesLoaded": 23,
       "note": "Searched automatically; cars outside 600 miles (and not Florida) are dropped",
-      "checkedAt": "2026-12-18T22:17:25+00:00"
+      "checkedAt": "2026-12-19T01:29:40+00:00"
     },
     {
       "source": "eBay Motors",
@@ -37,7 +37,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-18T22:17:25+00:00"
+      "checkedAt": "2026-12-19T01:29:40+00:00"
     },
     {
       "source": "Copart",
@@ -47,7 +47,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-18T22:17:25+00:00"
+      "checkedAt": "2026-12-19T01:29:40+00:00"
     },
     {
       "source": "IAA",
@@ -57,7 +57,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-18T22:17:25+00:00"
+      "checkedAt": "2026-12-19T01:29:40+00:00"
     },
     {
       "source": "Cars.com",
@@ -67,7 +67,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-18T22:17:25+00:00"
+      "checkedAt": "2026-12-19T01:29:40+00:00"
     },
     {
       "source": "Autotrader",
@@ -77,7 +77,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-18T22:17:25+00:00"
+      "checkedAt": "2026-12-19T01:29:40+00:00"
     },
     {
       "source": "CarGurus",
@@ -87,7 +87,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-18T22:17:25+00:00"
+      "checkedAt": "2026-12-19T01:29:40+00:00"
     },
     {
       "source": "Facebook Marketplace",
@@ -97,7 +97,7 @@
       "queriesRun": 0,
       "pagesLoaded": 0,
       "note": "Needs your own Facebook login, so Facebook ads and any phone numbers in them cannot be fetched automatically. Use the blue Facebook buttons and open the ad.",
-      "checkedAt": "2026-12-18T22:17:25+00:00"
+      "checkedAt": "2026-12-19T01:29:40+00:00"
     }
   ],
   "facebookLinks": [
