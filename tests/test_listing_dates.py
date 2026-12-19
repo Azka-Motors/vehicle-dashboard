@@ -72,6 +72,18 @@ class ListingDateTests(unittest.TestCase):
         self.assertIsNone(row["listedAt"])
         self.assertEqual(row["auctionDate"], "2026-12-22")
 
+    def test_auction_record_creation_time_is_not_used_as_posted_time(self):
+        row = convert({
+            "title": "2019 Toyota Prius Prime Limited",
+            "source": "Copart",
+            "isAuction": True,
+            "createdAt": "2026-12-19T00:22:54.889Z",
+            "url": "https://www.copart.com/lot/123",
+            "lotNumber": "123",
+        })
+
+        self.assertIsNone(row["listedAt"])
+
     def test_offerup_posted_epoch_milliseconds_are_normalized(self):
         self.assertEqual(
             source_posted_at({"dateCreated": 1797634800000}),
