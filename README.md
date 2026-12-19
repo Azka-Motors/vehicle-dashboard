@@ -133,9 +133,11 @@ You need a free GitHub account. Nothing here costs money.
   your future choices are remembered per section). A **🆕 Latest cars**
   strip at the top shows the newest 5 listings in the tab you are
   viewing (on the LX 570 tab, only LX 570s) across all sources with
-  how long ago each was listed, and fresh cars get a big
-  green **NEW** badge and outline. Future auction dates never count
-  as a listing date.
+  the source-reported posting age where available. If a source does not
+  provide a posting date, the card says so and shows when it was last
+  seen separately; a sync time is never presented as a listing time or
+  used for the **NEW** badge. Future auction dates never count as a
+  listing date.
 - On iPhone the sticky bar stays slim while you scroll: compact
   model tabs, the Auction / Non-auction toggle, and one
   **⇅ Sort · ⚙ Filters** button. Sort, search and all filters open
@@ -302,6 +304,9 @@ then upload `data/facebook.json`. No Facebook login is stored anywhere.
   "Buy It Now"; phone numbers are normalized (no doubled +1); only
   http(s) ad/photo links render. Hidden cars can be brought back with
   **Unhide all hidden cars** in More filters.
+- Listing age uses source-provided posting dates only. When a source has
+  no posting date, the UI labels the age unknown and separates the last
+  sync/seen time; it never marks a just-synced ad as **NEW**.
 
 ## PIN lock (5-digit code)
 

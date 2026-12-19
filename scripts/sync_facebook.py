@@ -307,6 +307,42 @@ def official_auction_url(src, lot, url):
     return None
 
 
+def normalize_source_timestamp(value):
+    if value is None or value == "":
+        return None
+    if not isinstance(value, bool):
+        numeric = isinstance(value, (int, float)) or re.fullmatch(
+            r"\d{10,13}", str(value).strip())
+    else:
+        numeric = False
+    if numeric:
+        timestamp = float(value)
+        if timestamp > 10**12:
+            timestamp /= 1000
+        try:
+            return datetime.fromtimestamp(timestamp, timezone.utc).isoformat()
+        except (OverflowError, OSError, ValueError):
+            return None
+    return str(value).strip() or None
+
+
+def source_posted_at(item, is_auction):
+    """Return a source-provided posting timestamp, never a sync/seen time."""
+    for key in ("postedAt", "posted_at", "datePosted", "date_posted",
+                "dateCreated", "date_created", "createdAt", "created_at",
+                "createdTime", "created_time", "creationDate",
+                "creation_date", "creationTime", "creation_time",
+                "publishedAt", "published_at", "publishedTime",
+                "published_time", "postDate", "post_date"):
+        value = item.get(key)
+        if value:
+            return normalize_source_timestamp(value)
+    if not is_auction:
+        return normalize_source_timestamp(
+            item.get("listingDate") or item.get("listing_date"))
+    return None
+
+
 def convert(item):
     url = item.get("url") or ""
     src = source_name(item)
@@ -359,11 +395,11 @@ def convert(item):
         "sellerProfileUrl": item.get("sellerProfileUrl") or item.get("profileUrl"),
         "phone": valid_phone(item.get("phone")),
         "sellerRating": item.get("sellerRating"),
-        # Auction listingDate is often the future SALE date, not when the
-        # lot was listed; prefer first/last seen so newest-first is honest.
-        "listedAt": (item.get("firstSeenAt") or item.get("lastSeenAt")
-                     or (None if is_auction else item.get("listingDate"))
-                     or item.get("listingDate")),
+        # Source posting dates are distinct from when Muse first/last saw
+        # the listing. Never use a sync timestamp as the listing age.
+        "listedAt": source_posted_at(item, is_auction),
+        "firstSeenAt": normalize_source_timestamp(item.get("firstSeenAt")),
+        "lastSeenAt": normalize_source_timestamp(item.get("lastSeenAt")),
         # Primary link opens the actual bidding site (Copart/IAA)
         # when the lot is known; mirror kept as secondary details.
         "url": official or url,

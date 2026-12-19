@@ -370,6 +370,47 @@ def money(value):
         return None
 
 
+_POSTED_DATE_FIELDS = (
+    "postedAt", "posted_at", "datePosted", "date_posted",
+    "listingDate", "listing_date",
+    "dateCreated", "date_created", "createdAt", "created_at",
+    "createdTime", "created_time", "creationDate", "creation_date",
+    "creationTime", "creation_time", "publishedAt", "published_at",
+    "publishedTime", "published_time", "postDate", "post_date",
+)
+
+
+def source_posted_at(*records):
+    """Read an actual source posting time, excluding crawl/first-seen times."""
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        for key in _POSTED_DATE_FIELDS:
+            value = record.get(key)
+            if value is None or value == "":
+                continue
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                timestamp = float(value)
+                if timestamp > 10**12:
+                    timestamp /= 1000
+                try:
+                    return datetime.fromtimestamp(timestamp, timezone.utc).isoformat()
+                except (OverflowError, OSError, ValueError):
+                    continue
+            value = str(value).strip()
+            if value:
+                if re.fullmatch(r"\d{10,13}", value):
+                    timestamp = float(value)
+                    if len(value) == 13:
+                        timestamp /= 1000
+                    try:
+                        return datetime.fromtimestamp(timestamp, timezone.utc).isoformat()
+                    except (OverflowError, OSError, ValueError):
+                        continue
+                return value
+    return None
+
+
 def extract_year(text):
     m = re.search(r"\b(19[9]\d|20[0-2]\d)\b", text or "")
     return int(m.group(1)) if m else None
@@ -845,7 +886,7 @@ def _offerup_query(q):
             "imageUrl": (listing.get("image") or {}).get("url"),
             "source": "OfferUp", "city": city, "state": state,
             "mileage": listing.get("vehicleMiles"),
-            "listedAt": None,
+            "listedAt": source_posted_at(listing, tile),
             "sellerType": "OfferUp seller (type not shown in feed)",
             "sellerName": owner.get("name") or owner.get("displayName")
                           or listing.get("sellerName"),

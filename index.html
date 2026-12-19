@@ -1509,10 +1509,9 @@ function auctionLabel(x){
 /* Price-drop + first-seen history, kept on this device only.
    Updated once per data load, never on render. */
 let HISTORY = {};
-let hadHistory = false;
 try {
   const raw = localStorage.getItem("vd-history");
-  if (raw){ HISTORY = JSON.parse(raw) || {}; hadHistory = Object.keys(HISTORY).length > 0; }
+  if (raw) HISTORY = JSON.parse(raw) || {};
 } catch(e){ HISTORY = {}; }
 function updateHistory(){
   const now = Date.now();
@@ -1533,22 +1532,23 @@ function updateHistory(){
     if (now - (HISTORY[id].last || HISTORY[id].first || 0) > 60 * 86400000) delete HISTORY[id];
   try { localStorage.setItem("vd-history", JSON.stringify(HISTORY)); } catch(e){}
 }
-/* Real listing time in ms, or null. Auction feeds sometimes put the
-   FUTURE auction date in listedAt — that is not when the car was listed,
-   so future dates never count as "newest" or NEW. */
-function listedTime(x){
-  if (!x.listedAt) return null;
-  const t = Date.parse(x.listedAt);
+/* Source posting time only. Sync/first-seen timestamps are shown separately
+   and never qualify as a new listing. */
+function timestampMs(value){
+  if (!value) return null;
+  const t = Date.parse(value);
   if (isNaN(t) || t > Date.now()) return null;
   return t;
 }
-function timeAgo(x){
-  const t = listedTime(x);
+function listedTime(x){ return timestampMs(x.listedAt); }
+function seenTime(x){ return timestampMs(x.lastSeenAt || x.firstSeenAt); }
+function relativeTime(value){
+  const t = timestampMs(value);
   if (t == null) return null;
   // Date-only listings have no time of day: say today/yesterday/Xd,
   // never a fake hour count.
-  if (/^\d{4}-\d{2}-\d{2}$/.test(String(x.listedAt))){
-    const d = new Date(String(x.listedAt) + "T12:00:00");
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(value))){
+    const d = new Date(String(value) + "T12:00:00");
     const today = new Date(); today.setHours(12,0,0,0);
     const days = Math.round((today - d) / 86400000);
     if (days <= 0) return "today";
@@ -1559,22 +1559,24 @@ function timeAgo(x){
   if (mins < 2) return "just now";
   if (mins < 60) return mins + " min ago";
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return hrs + (hrs === 1 ? " hr ago" : " hrs ago");
+  if (hrs < 48) return hrs + (hrs === 1 ? " hr ago" : " hrs ago");
   const days = Math.floor(hrs / 24);
-  if (days === 1) return "yesterday";
   if (days < 30) return days + " days ago";
-  return String(x.listedAt).slice(0,10);
+  return String(value).slice(0,10);
+}
+function timeAgo(x){ return relativeTime(x.listedAt); }
+function seenAgo(x){ return relativeTime(x.lastSeenAt || x.firstSeenAt); }
+function listedStatus(x){
+  const posted = timeAgo(x);
+  if (posted) return `📅 Listed: <span class="ago">${esc(posted)}</span>`;
+  const seen = seenAgo(x);
+  const by = /synced from muse/i.test(String(x.source || ""))
+    ? "Muse" : "search";
+  return `🕐 Listing date not provided${seen ? ` · Last seen by ${by}: ${esc(seen)}` : ""}`;
 }
 function isNew(x){
   const t = listedTime(x);
-  const now = Date.now();
-  if (t != null && now - t < 24 * 3600000) return true;
-  // No usable listed date: NEW only if this device first saw it in the
-  // last day AND the device had history before (so a first-ever open
-  // does not mark every car NEW).
-  const h = HISTORY[x.id];
-  return !!(hadHistory && h && h.first && now - h.first < 24 * 3600000
-            && t == null);
+  return t != null && Date.now() - t < 24 * 3600000;
 }
 function priceDrop(x){
   const h = HISTORY[x.id];
@@ -1639,9 +1641,7 @@ function visibleListings(opts){
     },
     newest: (a,b) =>
       desc(listedTime(a), listedTime(b))
-      || desc(hadHistory && HISTORY[a.id] ? HISTORY[a.id].first : null,
-              hadHistory && HISTORY[b.id] ? HISTORY[b.id].first : null)
-      || desc(num(a.profitScore), num(b.profitScore)),
+      || desc(seenTime(a), seenTime(b)),
     yearDesc: (a,b) => desc(num(a.year), num(b.year))
                       || asc(num(a.price), num(b.price)),
   }[sortFor(activeTab)];
@@ -1720,7 +1720,7 @@ function card(x, hero){
       Source: <b>${esc(x.source || "Not stated")}</b> · Seller: ${esc(x.sellerType || "Not stated")}
       ${x.sellerRating ? ` · ★ ${esc(x.sellerRating)}` : ""}
       ${x.auctionDate ? `<br>🏷 Auction date: <b>${esc(String(x.auctionDate).slice(0,10))}</b>${x.lotNumber ? ` · Lot ${esc(x.lotNumber)}` : ""}` : ""}
-      ${timeAgo(x) ? `<br>🕐 Listed: <span class="ago">${esc(timeAgo(x))}</span>` : ""}
+      <br>${listedStatus(x)}
     </div>
     <div class="badges">${badges}</div>
     ${ph ? `<a class="phone" href="tel:+1${phDigits}">📞 Call seller: ${esc(ph)}</a>` : ""}
@@ -1764,12 +1764,8 @@ function renderLatest(){
   }
   const rows = pool
     .sort((a,b) => {
-      const ta = listedTime(a), tb = listedTime(b);
-      if (ta != null || tb != null)
-        return (tb ?? -Infinity) - (ta ?? -Infinity);
-      const fa = hadHistory && HISTORY[a.id] ? HISTORY[a.id].first : 0;
-      const fb = hadHistory && HISTORY[b.id] ? HISTORY[b.id].first : 0;
-      return fb - fa;
+      return (listedTime(b) ?? -Infinity) - (listedTime(a) ?? -Infinity)
+        || (seenTime(b) ?? -Infinity) - (seenTime(a) ?? -Infinity);
     }).slice(0, 5);
   if (!rows.length){ $("latest").innerHTML = ""; return; }
   $("latest").innerHTML = `<section class="box latest">
@@ -1778,11 +1774,12 @@ function renderLatest(){
     rows.map(x => {
       const place = [x.city, x.state].filter(Boolean).join(", ");
       const ago = timeAgo(x);
+      const seen = seenAgo(x);
       const adUrl = primaryUrl(x);
       return `<a class="latestrow" href="${esc(adUrl || "#")}" target="_blank" rel="noopener">
         <div class="nothumb">${safeUrl(x.imageUrl) ? "Photo in ad" : "No photo"}</div>
         <span class="lt"><b>${esc(x.title)}</b>
-          <span class="lm">${ago ? `<span class="ago">🕐 ${esc(ago)}</span> · ` : ""}${esc(x.source)}${place ? " · " + esc(place) : ""}${x.distanceMiles != null ? " · 📍 ~" + x.distanceMiles + " mi from you" : ""}${phoneLabel(x.phone) ? " · 📞 Has phone" : ""}</span></span>
+          <span class="lm">${ago ? `📅 Listed ${esc(ago)}` : `Listing age unknown${seen ? ` · seen ${esc(seen)}` : ""}`} · ${esc(x.source)}${place ? " · " + esc(place) : ""}${x.distanceMiles != null ? " · 📍 ~" + x.distanceMiles + " mi from you" : ""}${phoneLabel(x.phone) ? " · 📞 Has phone" : ""}</span></span>
         <span class="lp">${esc(displayPrice(x))}</span></a>`;
     }).join("") + `</section>`;
 }
