@@ -2,7 +2,7 @@
 // App shell is cached so the dashboard opens instantly (and offline).
 // data/listings.json is always fetched fresh first, falling back to the
 // last saved copy when there is no connection.
-const CACHE = "vehicle-dashboard-v27";
+const CACHE = "vehicle-dashboard-v28";
 const SHELL = [
   "./",
   "./index.html",
@@ -46,21 +46,20 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (url.origin === self.location.origin) {
-    // Cache first for the shell, refresh in the background.
+    // Network first for the shell so fixes appear immediately;
+    // cached copy is only the offline fallback.
     event.respondWith(
-      caches.match(event.request, {ignoreSearch: true}).then((hit) => {
-        const refresh = fetch(event.request)
-          .then((resp) => {
-            if (resp.ok) {
-              const copy = resp.clone();
-              caches.open(CACHE).then((c) => c.put(event.request, copy));
-            }
-            return resp;
-          })
-          .catch(() => hit || (event.request.mode === "navigate"
-            ? caches.match("./index.html") : Response.error()));
-        return hit || refresh;
-      })
+      fetch(event.request)
+        .then((resp) => {
+          if (resp.ok) {
+            const copy = resp.clone();
+            caches.open(CACHE).then((c) => c.put(event.request, copy));
+          }
+          return resp;
+        })
+        .catch(() => caches.match(event.request, {ignoreSearch: true})
+          .then((hit) => hit || (event.request.mode === "navigate"
+            ? caches.match("./index.html") : Response.error())))
     );
   }
 });
