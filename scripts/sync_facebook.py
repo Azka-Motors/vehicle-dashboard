@@ -414,6 +414,8 @@ def _clean_catch(row):
     catch = str(row.get("catch") or "")
     if row.get("phone"):
         catch = re.sub(r"[^.;]*\bno phone\b[^.;]*(?:[.;]\s*)?", "", catch, flags=re.I)
+    if row.get("imageUrl"):
+        catch = re.sub(r"[^.;]*\bphoto not captured\b[^.;]*(?:[.;]\s*)?", "", catch, flags=re.I)
     catch = re.sub(r"[^.;]*(?:beyond 600 mi|~?\d{3,4} mi from (?:you|South Fulton))"
                    r"[^.;]*(?:[.;]\s*)?", "", catch, flags=re.I)
     return re.sub(r"\s{2,}", " ", catch).strip()
@@ -433,6 +435,8 @@ def convert(item, synced_at=None):
     if price is not None and price <= 0:
         price = None
     label = str(item.get("priceLabel") or "").strip()
+    if label.lower() in ("asking price", "asking"):
+        label = ""
     if price and "$" not in label:
         label = f"${price:,}" + (f" · {label}" if label else "")
     synced_at = normalize_iso_utc(synced_at) or now_iso()
