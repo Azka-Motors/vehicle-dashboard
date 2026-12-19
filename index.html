@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vehicles Search Dashboard — Azka Motors</title>
-<meta name="description" content="Cheap and problem Prius, 4Runner and Lexus LX 570 cars near Austell, GA 30168.">
+<meta name="description" content="Cheap and problem Prius, 4Runner and Lexus LX 570 cars near South Fulton, GA.">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0b2e25">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1210">
 <link rel="manifest" href="manifest.webmanifest">
@@ -125,11 +125,6 @@
   .ph{position:relative}
   .card img{width:100%; height:200px; object-fit:cover; background:var(--img-bg); display:block}
   .card.hero img{height:100%; min-height:240px}
-  .photo-load{width:100%; height:200px; display:flex; flex-direction:column; align-items:center;
-    justify-content:center; gap:5px; border:0; background:var(--img-bg); color:var(--muted);
-    font:inherit; font-size:14px; font-weight:600; cursor:pointer}
-  .photo-load small{font-size:11px; font-weight:500}
-  .card.hero .photo-load{height:100%; min-height:240px}
   .noimg{height:200px; display:flex; align-items:center; justify-content:center;
          color:var(--muted); background:var(--panel2); font-size:14px; text-align:center; padding:12px}
   .heroTag{position:absolute; top:12px; left:12px; background:var(--accent); color:var(--on-accent);
@@ -216,11 +211,6 @@
   .empty{text-align:center; color:var(--muted); padding:38px 18px; font-size:15px; line-height:1.65;
          background:var(--panel); border:1px dashed var(--line); border-radius:var(--radius)}
   .empty b{color:var(--text)}
-  .loadmore{display:block; width:min(420px,100%); min-height:50px; margin:14px auto;
-    padding:12px 16px; border:1px solid var(--line); border-radius:13px;
-    background:var(--panel2); color:var(--text); font-size:15px; font-weight:800; cursor:pointer}
-  .loadmore[hidden]{display:none}
-  .loadmore:hover{border-color:var(--accent)}
   footer{color:var(--muted); font-size:12.5px; text-align:center; padding:10px 20px; line-height:1.65}
   details summary{cursor:pointer; font-weight:750; font-size:15px}
   details p{color:var(--muted); font-size:13.5px; line-height:1.65}
@@ -284,7 +274,7 @@
     .latestrow .lt{grid-column:2; grid-row:1; min-width:0}
     .latestrow .lp{grid-column:2; grid-row:2; max-width:100%; text-align:left; font-size:16px}
     .grid{gap:12px}
-    .card img,.noimg,.photo-load{height:178px}
+    .card img,.noimg{height:178px}
     .body{padding:12px; gap:6px}
     .price{font-size:27px}
     section.box{padding:14px; margin:14px 0}
@@ -365,9 +355,8 @@
       font-size:16px; line-height:1.25; margin-top:2px}
     /* Denser grid + cards: more cars per Mac screen, still readable. */
     .grid{grid-template-columns:repeat(auto-fill,minmax(min(255px,100%),1fr)); gap:12px}
-    .card img,.noimg,.photo-load{height:150px}
+    .card img,.noimg{height:150px}
     .card.hero img{min-height:190px}
-    .card.hero .photo-load{min-height:190px}
     .body{padding:11px 12px; gap:5px}
     .price{font-size:24px}
     .title{font-size:15.5px; line-height:1.25}
@@ -511,7 +500,7 @@
   <div class="pincard" id="pinCard">
     <div class="pinicon">🔒</div>
     <h2 id="pinTitle">Vehicles Search Dashboard</h2>
-    <p>Enter the 5-digit code to open Azka Motors cars. This only hides the screen; listings are public.</p>
+    <p>Enter the 5-digit code to open Azka Motors cars.</p>
     <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*"
            maxlength="5" autocomplete="off" aria-label="5-digit code" placeholder="•••••">
     <div id="pinError" role="alert"></div>
@@ -525,7 +514,7 @@
   <div class="headwrap">
     <h1>🚗 Vehicles Search Dashboard</h1>
     <div class="sub">Azka Motors · problem Prius · 4Runner V6 4x4 · LX 570 accident<br>
-      Austell, GA 30168 · every listing within 800 miles · private sellers + auctions only — no dealers, no finance</div>
+      ZIP 30168 · within 800 miles only · private sellers + auctions only — no dealers, no finance</div>
     <button id="searchBtn">🔎 Search Cars Now</button>
     <div id="status">Loading latest cars…</div>
   </div>
@@ -599,7 +588,7 @@
             <input id="fPrice" type="range" min="500" max="15000" step="500" value="15000"
                    aria-label="Maximum price"></label>
           <label>Max distance: <span class="rangeval" id="distVal">Any</span>
-            <input id="fDist" type="range" min="50" max="800" step="50" value="800"
+            <input id="fDist" type="range" min="50" max="1000" step="50" value="1000"
                    aria-label="Maximum distance in miles"></label>
         </div>
         <button class="clearbtn" id="clearFilters">✕ Clear all filters</button>
@@ -612,7 +601,6 @@
   <div id="latest"></div>
   <div id="top3"></div>
   <div class="grid" id="grid"></div>
-  <button class="loadmore" id="loadMore" type="button" hidden></button>
   <div class="empty" id="empty" hidden></div>
 
   <section class="box" id="tapBox">
@@ -888,8 +876,7 @@ function initPinLock(onUnlocked){
 /* ---------------------------------------------------------- categories
    One definition drives the tabs AND every one-tap search button, so the
    buttons always match the tab Pashtunzai is looking at.            */
-const ZIP = "30168", LAT = 33.8126, LON = -84.6344;
-const SEARCH_RADIUS_MILES = 800;
+const ZIP = "30168", LAT = 33.78787, LON = -84.60449, RADIUS_MILES = 800;
 const CATS = [
   {key:"all", label:"All cars"},
   {key:"model-prius", label:"Prius — All", model:"prius",
@@ -1109,7 +1096,7 @@ const enc = encodeURIComponent;
 
 /* ------------------------------------------- one-tap search URL builders
    Real public search URLs for each site, pre-filled with the category's
-   keywords, year range, price cap and the Austell, GA 30168 area,
+   keywords, year range, price cap and the ZIP 30168 area,
    newest first where the site supports it in the URL.               */
 function tapLinks(cat){
   const [y0, y1] = cat.years, cap = cat.cap;
@@ -1119,25 +1106,23 @@ function tapLinks(cat){
   // Facebook Marketplace (manual: needs his login; newest first)
   for (const q of [cat.q, cat.q2]){
     const p = new URLSearchParams({query:q, latitude:LAT, longitude:LON,
-      radius:SEARCH_RADIUS_MILES, sortBy:"creation_time_descend"});
+      radius:RADIUS_MILES, sortBy:"creation_time_descend"});
     if (cap) p.set("maxPrice", cap);
     add("Facebook Marketplace", `Facebook: ${q}`,
         "https://www.facebook.com/marketplace/search/?" + p, true);
   }
-  // Craigslist — city pages all use the same ZIP and 800-mile radius.
+  // Craigslist — Atlanta + Florida (Miami, Orlando, Tampa, Jacksonville)
   for (const [city, name] of [["atlanta","Atlanta, GA"],["miami","Miami, FL"],
       ["orlando","Orlando, FL"],["tampa","Tampa, FL"],["jacksonville","Jacksonville, FL"]]){
     const p = new URLSearchParams({query:cat.q, sort:"date",
-      postal:ZIP, search_distance:SEARCH_RADIUS_MILES,
       min_auto_year:y0, max_auto_year:y1});
     if (cap) p.set("max_price", cap);
     add("Craigslist", `Craigslist owner-only ${name}: ${cat.q}`,
         `https://${city}.craigslist.org/search/cto?` + p);
   }
-  // eBay Motors — Cars & Trucks, newest first, near 30168
+  // eBay Motors — Cars & Trucks, newest first, near ZIP 30168
   {
-    const p = new URLSearchParams({_nkw:cat.q + " -dealer -financing -downpayment",
-      _sop:10, _stpos:ZIP, _sadis:SEARCH_RADIUS_MILES});
+    const p = new URLSearchParams({_nkw:cat.q + " -dealer -financing -downpayment", _sop:10, _stpos:ZIP, _sadis:RADIUS_MILES});
     if (cap){ p.set("_udhi", cap); p.set("_mPrRngCbx", 1); }
     add("eBay Motors", `eBay Motors: ${cat.q}`,
         "https://www.ebay.com/sch/Cars-Trucks/6001/i.html?" + p);
@@ -1147,49 +1132,43 @@ function tapLinks(cat){
       "https://www.copart.com/lotSearchResults/?free=true&query=" + enc(cat.q));
   add("IAA", `IAA auction: ${cat.q}`,
       "https://www.iaai.com/Search?searchkeyword=" + enc(cat.q));
-  // Cars.com — used, 800 mi of 30168, newest listed first
+  // Cars.com — used, within 800 mi of ZIP 30168, newest listed first
   {
     const p = new URLSearchParams({stock_type:"used", zip:ZIP,
-      maximum_distance:SEARCH_RADIUS_MILES, year_min:y0, year_max:y1,
+      maximum_distance:RADIUS_MILES, year_min:y0, year_max:y1,
       keyword:cat.q.split(" ").slice(-1)[0], sort:"listed_at_desc"});
     p.append("makes[]", cat.make); p.append("models[]", cat.modelSlug || "toyota-prius");
     p.append("seller_type[]", "private_seller");
     if (cap) p.set("list_price_max", cap);
-    add("Cars.com", `Cars.com private sellers near Austell: ${cat.label}`,
+    add("Cars.com", `Cars.com private sellers near Atlanta: ${cat.label}`,
         "https://www.cars.com/shopping/results/?" + p);
   }
-  // Autotrader — Austell, 800 mi, newest listed first
+  // Autotrader — within 800 mi of ZIP 30168, newest listed first
   {
-    const p = new URLSearchParams({zip:ZIP, searchRadius:SEARCH_RADIUS_MILES,
+    const p = new URLSearchParams({zip:ZIP, searchRadius:RADIUS_MILES,
       startYear:y0, endYear:y1, keywordPhrases:cat.q, sortBy:"datelistedDESC"});
     if (cap) p.set("maxPrice", cap);
-    add("Autotrader", `Autotrader near Austell (set Private Seller filter): ${cat.q}`,
-        "https://www.autotrader.com/cars-for-sale/all-cars/austell-ga?" + p);
+    add("Autotrader", `Autotrader near Atlanta (set Private Seller filter): ${cat.q}`,
+        "https://www.autotrader.com/cars-for-sale/all-cars/atlanta-ga?" + p);
   }
-  // CarGurus — 800 mi of 30168, newest listings first (AGE_IN_DAYS asc)
+  // CarGurus — within 800 mi of ZIP 30168, newest listings first
   {
-    const p = new URLSearchParams({zip:ZIP, distance:SEARCH_RADIUS_MILES, minYear:y0, maxYear:y1,
+    const p = new URLSearchParams({zip:ZIP, distance:RADIUS_MILES, minYear:y0, maxYear:y1,
       sortType:"AGE_IN_DAYS", sortDirection:"ASC"});
     if (cat.cg) p.set("makeModelTrimPaths", "m7,m7/" + cat.cg.split("/")[1]);
     if (cap) p.set("maxPrice", cap);
-    add("CarGurus", `CarGurus near Austell (set Private Seller filter): ${cat.label}`,
+    add("CarGurus", `CarGurus near Atlanta (set Private Seller filter): ${cat.label}`,
         "https://www.cargurus.com/search?" + p);
   }
   // OfferUp — also searched automatically, button for a live look
   add("OfferUp", `OfferUp: ${cat.q}`,
-      "https://offerup.com/search?" + new URLSearchParams({q:cat.q, radius:SEARCH_RADIUS_MILES}));
+      "https://offerup.com/search?" + new URLSearchParams({q:cat.q, radius:RADIUS_MILES}));
   return links;
 }
 
 /* --------------------------------------------------------------- state */
 let DATA = {listings: [], coverage: [], facebookLinks: [], top3HighTrim: [], generatedAt: null};
 let activeTab = "all";
-const PAGE_SIZE = 40;
-let visibleLimit = PAGE_SIZE;
-try {
-  localStorage.removeItem("vd-gh-token");
-  localStorage.removeItem("vd-gh-repo");
-} catch(e){}
 const store = {
   get saved(){ try { return new Set(JSON.parse(localStorage.getItem("vd-saved") || "[]")); } catch(e){ return new Set(); } },
   get hidden(){ try { return new Set(JSON.parse(localStorage.getItem("vd-hidden") || "[]")); } catch(e){ return new Set(); } },
@@ -1260,7 +1239,7 @@ const phoneLabel = raw => { const d = phoneDigits(raw);
 /* ------------------------------------------------------- smart filters
    Remembered per device (including the search text), so reopening the
    app shows exactly what Pashtunzai left it on.                      */
-const PRICE_MAX = 15000, DIST_MAX = SEARCH_RADIUS_MILES;
+const PRICE_MAX = 15000, DIST_MAX = RADIUS_MILES;
 const FILTER_DEFAULTS = {q:"", saleType:"all", hasPhone:false, endingSoon:false,
   savedOnly:false, photoOnly:false, underOnly:false,
   source:"all", title:"all", maxPrice:PRICE_MAX, maxDist:DIST_MAX};
@@ -1484,24 +1463,6 @@ function filterDealerFinance(rows){
   return {kept: kept.filter((_, idx) => !repeat.has(idx)),
           excluded: excluded + repeat.size};
 }
-function outsideFocusArea(x){
-  const rawDistance = x.distanceMiles == null ? "" : String(x.distanceMiles).trim();
-  if (!rawDistance) return true;
-  const distance = Number(rawDistance);
-  return !Number.isFinite(distance) || distance > SEARCH_RADIUS_MILES;
-}
-function filterFocusArea(rows){
-  const kept = [];
-  let excludedOutOfArea = 0, excludedUnknownDistance = 0;
-  for (const x of rows || []){
-    if (outsideFocusArea(x)){
-      const rawDistance = x.distanceMiles == null ? "" : String(x.distanceMiles).trim();
-      if (!rawDistance || !Number.isFinite(Number(rawDistance))) excludedUnknownDistance++;
-      else excludedOutOfArea++;
-    } else kept.push(x);
-  }
-  return {kept, excludedOutOfArea, excludedUnknownDistance};
-}
 function titleGroup(x){
   const t = String(x.titleStatus || "").toLowerCase();
   if (/no title|without title|title (is )?missing|lost title/.test(t)) return "notitle";
@@ -1530,9 +1491,10 @@ function auctionLabel(x){
 /* Price-drop + first-seen history, kept on this device only.
    Updated once per data load, never on render. */
 let HISTORY = {};
+let hadHistory = false;
 try {
   const raw = localStorage.getItem("vd-history");
-  if (raw) HISTORY = JSON.parse(raw) || {};
+  if (raw){ HISTORY = JSON.parse(raw) || {}; hadHistory = Object.keys(HISTORY).length > 0; }
 } catch(e){ HISTORY = {}; }
 function updateHistory(){
   const now = Date.now();
@@ -1553,50 +1515,37 @@ function updateHistory(){
     if (now - (HISTORY[id].last || HISTORY[id].first || 0) > 60 * 86400000) delete HISTORY[id];
   try { localStorage.setItem("vd-history", JSON.stringify(HISTORY)); } catch(e){}
 }
-/* Source posting time only. Sync/first-seen timestamps are shown separately
-   and never qualify as a new listing. */
-function timestampMs(value){
-  if (!value) return null;
-  const t = Date.parse(value);
+/* Original seller posting time only. postedAt is exported only when
+   verified from the source field named in postedAtSource. Never fall
+   back to listedAt legacy data, fetchedAt, syncedAt, first/last seen,
+   device history, last-updated, or auction/sale date. */
+function postedTime(x){
+  if (!x.postedAt || !x.postedAtSource) return null;
+  const t = Date.parse(x.postedAt);
   if (isNaN(t) || t > Date.now()) return null;
   return t;
 }
-function listedTime(x){ return timestampMs(x.listedAt); }
-function seenTime(x){ return timestampMs(x.lastSeenAt || x.firstSeenAt); }
-function relativeTime(value){
-  const t = timestampMs(value);
-  if (t == null) return null;
-  // Date-only listings have no time of day: say today/yesterday/Xd,
-  // never a fake hour count.
-  if (/^\d{4}-\d{2}-\d{2}$/.test(String(value))){
-    const d = new Date(String(value) + "T12:00:00");
-    const today = new Date(); today.setHours(12,0,0,0);
-    const days = Math.round((today - d) / 86400000);
-    if (days <= 0) return "today";
-    if (days === 1) return "yesterday";
-    return days + " days ago";
+function listedTime(x){ return postedTime(x); }
+function timeAgo(x){
+  const t = postedTime(x);
+  if (t == null){
+    if (x.postedAtApprox)
+      return `posted approx. ${x.postedAtApprox}` +
+        (x.postedAtObservedAt ? ` (observed ${String(x.postedAtObservedAt).slice(0,10)})` : "");
+    return null;
   }
   const mins = Math.floor((Date.now() - t) / 60000);
   if (mins < 2) return "just now";
   if (mins < 60) return mins + " min ago";
   const hrs = Math.floor(mins / 60);
-  if (hrs < 48) return hrs + (hrs === 1 ? " hr ago" : " hrs ago");
+  if (hrs < 24) return hrs + (hrs === 1 ? " hr ago" : " hrs ago");
   const days = Math.floor(hrs / 24);
+  if (days === 1) return "yesterday";
   if (days < 30) return days + " days ago";
-  return String(value).slice(0,10);
-}
-function timeAgo(x){ return relativeTime(x.listedAt); }
-function seenAgo(x){ return relativeTime(x.lastSeenAt || x.firstSeenAt); }
-function listedStatus(x){
-  const posted = timeAgo(x);
-  if (posted) return `📅 Listed: <span class="ago">${esc(posted)}</span>`;
-  const seen = seenAgo(x);
-  const by = /synced from muse/i.test(String(x.source || ""))
-    ? "Muse" : "search";
-  return `🕐 Listing date not provided${seen ? ` · Last seen by ${by}: ${esc(seen)}` : ""}`;
+  return String(x.postedAt).slice(0,10);
 }
 function isNew(x){
-  const t = listedTime(x);
+  const t = postedTime(x);
   return t != null && Date.now() - t < 24 * 3600000;
 }
 function priceDrop(x){
@@ -1608,7 +1557,8 @@ function priceDrop(x){
 function visibleListings(opts){
   const saved = store.saved, hidden = store.hidden;
   const q = FILTERS.q.trim().toLowerCase();
-  let rows = DATA.listings.filter(x => !hidden.has(x.id));
+  let rows = DATA.listings.filter(x => !hidden.has(x.id)
+    && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
   if (activeTab === "saved") rows = rows.filter(x => saved.has(x.id));
   else if (activeTab.startsWith("model-")){
     const def = activeModelDef();
@@ -1638,7 +1588,7 @@ function visibleListings(opts){
      x.damage, x.phone, phoneLabel(x.phone), x.lotNumber, x.year, x.trim,
      x.category, x.sellerType, x.drivetrain, x.price]
       .join(" ").toLowerCase().includes(q));
-  // Unknown price/date/year/profit always goes last, never first.
+  // Unknown distance/price/date/year/profit always goes last, never first.
   const num = v => (v == null || v === "" || isNaN(Number(v))) ? null : Number(v);
   const asc = (a,b) => a == null && b == null ? 0 : a == null ? 1 : b == null ? -1 : a - b;
   const desc = (a,b) => asc(b,a) === 0 ? 0 : (a == null ? 1 : b == null ? -1 : b - a);
@@ -1656,13 +1606,13 @@ function visibleListings(opts){
         const d = num(x.distanceMiles), t = listedTime(x);
         if (d == null && t == null) return null;
         const ageH = t == null ? 72 : Math.max(0, (Date.now() - t) / 3600000);
-        return (d == null ? 1 : d / SEARCH_RADIUS_MILES) + Math.min(ageH, 168) / 72;
+        return (d == null ? 1 : d / RADIUS_MILES) + Math.min(ageH, 168) / 72;
       };
       return asc(score(a), score(b)) || asc(num(a.distanceMiles), num(b.distanceMiles));
     },
     newest: (a,b) =>
-      desc(listedTime(a), listedTime(b))
-      || desc(seenTime(a), seenTime(b)),
+      desc(postedTime(a), postedTime(b))
+      || desc(num(a.profitScore), num(b.profitScore)),
     yearDesc: (a,b) => desc(num(a.year), num(b.year))
                       || asc(num(a.price), num(b.price)),
   }[sortFor(activeTab)];
@@ -1707,13 +1657,12 @@ function card(x, hero){
   const saved = store.saved.has(x.id);
   const place = [x.city, x.state].filter(Boolean).join(", ") || "Location not stated";
   const dist = x.distanceMiles == null ? null :
-    `~${x.distanceMiles} mi from you${x.florida ? " · Florida" : ""}`;
+    `~${x.distanceMiles} mi from ZIP 30168`;
   const imgUrl = safeUrl(x.imageUrl), adUrl = primaryUrl(x), mirUrl = mirrorUrl(x);
   const ph = phoneLabel(x.phone), phDigits = phoneDigits(x.phone);
   const img = imgUrl
-    ? `<button class="photo-load" type="button" data-photo-src="${esc(imgUrl)}"
-         data-photo-alt="${esc(x.title)}" aria-label="Load photo for ${esc(x.title)}">
-         Load listing photo<small>Only contacts the photo host when tapped</small></button>`
+    ? `<img src="${esc(imgUrl)}" alt="${esc(x.title)}" loading="lazy" referrerpolicy="no-referrer"
+         onerror="this.outerHTML='<div class=noimg>No photo loaded — open the listing to see it</div>'">`
     : `<div class="noimg">No photo in the feed — open the listing to see it</div>`;
   const drop = priceDrop(x);
   const auc = auctionLabel(x);
@@ -1741,7 +1690,7 @@ function card(x, hero){
       Source: <b>${esc(x.source || "Not stated")}</b> · Seller: ${esc(x.sellerType || "Not stated")}
       ${x.sellerRating ? ` · ★ ${esc(x.sellerRating)}` : ""}
       ${x.auctionDate ? `<br>🏷 Auction date: <b>${esc(String(x.auctionDate).slice(0,10))}</b>${x.lotNumber ? ` · Lot ${esc(x.lotNumber)}` : ""}` : ""}
-      <br>${listedStatus(x)}
+      ${timeAgo(x) ? `<br>🕐 Posted: <span class="ago">${esc(timeAgo(x))}</span>` : `<br>🕐 Posted time: not provided by source`}
     </div>
     <div class="badges">${badges}</div>
     ${ph ? `<a class="phone" href="tel:+1${phDigits}">📞 Call seller: ${esc(ph)}</a>` : ""}
@@ -1767,7 +1716,8 @@ function card(x, hero){
    the wrong car). Hidden cars excluded; auction toggle applies. */
 function renderLatest(){
   const hidden = store.hidden, saved = store.saved;
-  let pool = DATA.listings.filter(x => !hidden.has(x.id) && saleMatches(x));
+  let pool = DATA.listings.filter(x => !hidden.has(x.id) && saleMatches(x)
+    && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
   let scopeLabel = "Latest cars";
   if (activeTab === "saved"){ pool = pool.filter(x => saved.has(x.id)); scopeLabel = "Latest saved cars"; }
   else if (activeTab.startsWith("model-")){
@@ -1785,22 +1735,23 @@ function renderLatest(){
   }
   const rows = pool
     .sort((a,b) => {
-      return (listedTime(b) ?? -Infinity) - (listedTime(a) ?? -Infinity)
-        || (seenTime(b) ?? -Infinity) - (seenTime(a) ?? -Infinity);
+      const ta = postedTime(a), tb = postedTime(b);
+      return (tb ?? -Infinity) - (ta ?? -Infinity);
     }).slice(0, 5);
   if (!rows.length){ $("latest").innerHTML = ""; return; }
   $("latest").innerHTML = `<section class="box latest">
     <h2>🆕 ${esc(scopeLabel)}</h2>
-    <p class="sub2">Newest listings first in this tab, across Facebook, Copart, IAA, OfferUp and every synced source.</p>` +
+    <p class="sub2">Newest verified seller posting times first; unknown posting times go last.</p>` +
     rows.map(x => {
       const place = [x.city, x.state].filter(Boolean).join(", ");
       const ago = timeAgo(x);
-      const seen = seenAgo(x);
       const adUrl = primaryUrl(x);
       return `<a class="latestrow" href="${esc(adUrl || "#")}" target="_blank" rel="noopener">
-        <div class="nothumb">${safeUrl(x.imageUrl) ? "Photo in ad" : "No photo"}</div>
+        ${safeUrl(x.imageUrl) ? `<img src="${esc(safeUrl(x.imageUrl))}" alt="" loading="lazy" referrerpolicy="no-referrer"
+             onerror="this.outerHTML='<div class=nothumb>No photo</div>'">`
+                     : `<div class="nothumb">No photo</div>`}
         <span class="lt"><b>${esc(x.title)}</b>
-          <span class="lm">${ago ? `📅 Listed ${esc(ago)}` : `Listing age unknown${seen ? ` · seen ${esc(seen)}` : ""}`} · ${esc(x.source)}${place ? " · " + esc(place) : ""}${x.distanceMiles != null ? " · 📍 ~" + x.distanceMiles + " mi from you" : " · 📍 distance unknown"}${phoneLabel(x.phone) ? " · 📞 Has phone" : ""}</span></span>
+          <span class="lm">${ago ? `<span class="ago">🕐 ${esc(ago)}</span> · ` : ""}${esc(x.source)}${place ? " · " + esc(place) : ""}${x.distanceMiles != null ? " · 📍 ~" + x.distanceMiles + " mi from ZIP 30168" : ""}${phoneLabel(x.phone) ? " · 📞 Has phone" : ""}</span></span>
         <span class="lp">${esc(displayPrice(x))}</span></a>`;
     }).join("") + `</section>`;
 }
@@ -1915,7 +1866,7 @@ function renderSortBar(count){
   $("sortTitle").textContent =
     `Sort “${cat ? cat.label : activeTab}” — ${count} car(s)`;
   $("sortNote").textContent =
-    `Showing: ${sortLabel(cur)}${cur === "newest" ? " — latest listings first" : ""}. Cars with unknown price go last; unknown-distance listings are excluded. ` +
+    `Showing: ${sortLabel(cur)}${cur === "newest" ? " — latest listings first" : ""}. Only known distances within 800 miles of ZIP 30168 are shown; unknown posting times go last. ` +
     "Each section remembers your choice on this device.";
   $("sortBtns").innerHTML = SORTS.map(o =>
     `<button class="sortbtn ${o.key === cur ? "active" : ""}" data-sort="${o.key}"
@@ -2006,24 +1957,18 @@ async function shareCar(x){
                               : "Could not copy — open the ad and copy its link");
 }
 
-function render(options = {}){
-  if (!options.keepLimit) visibleLimit = PAGE_SIZE;
+function render(){
   renderTabs(); renderLatest(); renderTop3(); renderCoverage(); renderTapLinks();
   const rows = visibleListings();
   renderSortBar(rows.length);
-  const shownRows = rows.slice(0, visibleLimit);
-  renderFilterBar(shownRows.length);
+  renderFilterBar(rows.length);
   // Best-deal hero stays on All cars: the highest profit-score car in
   // view gets the hero card, wherever Newest-first sorting puts it.
   const heroId = (activeTab === "all" && rows.length)
     ? rows.reduce((best, x) =>
         (x.profitScore ?? -1) > (best.profitScore ?? -1) ? x : best, rows[0]).id
     : null;
-  $("grid").innerHTML = shownRows.map(x => card(x, x.id === heroId)).join("");
-  const loadMore = $("loadMore");
-  loadMore.hidden = shownRows.length >= rows.length;
-  loadMore.textContent =
-    `Show ${Math.min(PAGE_SIZE, rows.length - shownRows.length)} more cars (${shownRows.length} of ${rows.length})`;
+  $("grid").innerHTML = rows.map(x => card(x, x.id === heroId)).join("");
   const empty = $("empty");
   if (!rows.length){
     empty.hidden = false;
@@ -2036,10 +1981,6 @@ function render(options = {}){
         "automatic search, so use the <b>tap-to-search buttons below</b> — each one opens " +
         "that site already searched for your cars, newest first.";
   } else empty.hidden = true;
-  loadMore.onclick = () => {
-    visibleLimit += PAGE_SIZE;
-    render({keepLimit: true});
-  };
   document.querySelectorAll("[data-save]").forEach(b =>
     b.addEventListener("click", () => {
       const s = store.saved;
@@ -2049,22 +1990,6 @@ function render(options = {}){
   document.querySelectorAll("[data-hide]").forEach(b =>
     b.addEventListener("click", () => {
       const h = store.hidden; h.add(b.dataset.hide); store.hidden = h; render();
-    }));
-  document.querySelectorAll("[data-photo-src]").forEach(b =>
-    b.addEventListener("click", () => {
-      const src = safeUrl(b.dataset.photoSrc);
-      if (!src) return;
-      const img = document.createElement("img");
-      img.alt = b.dataset.photoAlt || "";
-      img.referrerPolicy = "no-referrer";
-      img.onerror = () => {
-        const fallback = document.createElement("div");
-        fallback.className = "noimg";
-        fallback.textContent = "Photo unavailable — open the listing to see it";
-        img.replaceWith(fallback);
-      };
-      b.replaceWith(img);
-      img.src = src;
     }));
   const byId = id => DATA.listings.find(x => String(x.id) === String(id));
   document.querySelectorAll("[data-share]").forEach(b =>
@@ -2080,15 +2005,9 @@ function statusText(){
   const excludedTxt = DATA.excludedDealerFinance
     ? ` · ${DATA.excludedDealerFinance} dealer/finance listing(s) excluded`
     : " · private sellers + auctions only, no dealers/finance";
-  const areaExcludedTxt = DATA.excludedOutOfArea
-    ? ` · ${DATA.excludedOutOfArea} out-of-area listing(s) excluded`
-    : "";
-  const unknownDistanceTxt = DATA.excludedUnknownDistance
-    ? ` · ${DATA.excludedUnknownDistance} listing(s) with unknown distance excluded`
-    : "";
   if (!DATA.generatedAt && DATA.facebookSyncedAt)
     return `<b>${DATA.listings.length} car(s)</b> · Muse sync ` +
-      `${new Date(DATA.facebookSyncedAt).toLocaleString()} · automatic search file unavailable right now${excludedTxt}${areaExcludedTxt}${unknownDistanceTxt}`;
+      `${new Date(DATA.facebookSyncedAt).toLocaleString()} · automatic search file unavailable right now${excludedTxt}`;
   if (!DATA.generatedAt) return "No automatic search results yet — tap-to-search buttons below work now.";
   const gen = new Date(DATA.generatedAt);
   const mins = Math.max(0, Math.round((Date.now() - gen) / 60000));
@@ -2100,26 +2019,27 @@ function statusText(){
     ? ` · Muse sync (Facebook/Copart/IAA + more) ${new Date(DATA.facebookSyncedAt).toLocaleString()}`
     : "";
   return `<b>${DATA.listings.length} car(s)</b> · last search ${gen.toLocaleString()} ` +
-         `(${mins} min ago) · ${nextTxt}${fbTxt}${excludedTxt}${areaExcludedTxt}${unknownDistanceTxt}`;
+         `(${mins} min ago) · ${nextTxt}${fbTxt}${excludedTxt}`;
 }
 
 function dedupeListings(rows){
-  /* Only stable listing identifiers are used for deduplication. Similar
-     title/price/location or matching lot numbers across auction sites
-     are not enough to prove two records are the same car. */
+  /* Same car from two feeds (or relisted with tracking params) shows
+     once — the richer copy (phone, photo, profit) wins. */
   const normUrl = u => String(u || "").split(/[?#]/)[0].replace(/\/$/, "").toLowerCase();
   const richness = x => (phoneDigits(x.phone) ? 4 : 0)
-    + (safeUrl(x.imageUrl) ? 2 : 0) + (x.profitScore != null ? 1 : 0);
+    + (safeUrl(x.imageUrl) ? 2 : 0) + (x.profitScore != null ? 1 : 0)
+    + (postedTime(x) != null ? 8 : 0);
   const byKey = new Map();
   for (const x of rows){
     if (!x || (!x.url && !x.id)) continue;
     const keys = [];
     if (normUrl(x.url)) keys.push("u:" + normUrl(x.url));
     if (x.id) keys.push("i:" + x.id);
-    const source = String(x.sourceName || x.source || "")
-      .replace(/\s*\(synced from Muse\)\s*$/i, "").trim().toLowerCase();
-    if (x.lotNumber && /copart|iaa|iaai|autobidmaster|ridesafely|better bid/i.test(source))
-      keys.push("lot:" + source + ":" + String(x.lotNumber).trim().toLowerCase());
+    if (x.lotNumber && /copart|iaa|autobidmaster|ridesafely|better bid/i.test(String(x.sourceName || x.source || "")))
+      keys.push("lot:" + x.lotNumber);
+    if (x.title && x.price != null && x.city)
+      keys.push("t:" + [x.title, x.price, x.city, x.state]
+        .join("|").toLowerCase().replace(/\s+/g, " "));
     const hitKey = keys.find(k => byKey.has(k));
     if (!hitKey){ for (const k of keys) byKey.set(k, x); continue; }
     const prev = byKey.get(hitKey);
@@ -2154,14 +2074,9 @@ async function loadData(manual){
     const payloadExcluded =
       (Number(auto && auto.excludedDealerFinance) || 0) +
       (Number(fb && fb.excludedDealerFinance) || 0);
-    const payloadOutOfArea =
-      (Number(auto && auto.excludedOutOfArea) || 0) +
-      (Number(fb && fb.excludedOutOfArea) || 0);
-    const payloadUnknownDistance =
-      (Number(auto && auto.excludedUnknownDistance) || 0) +
-      (Number(fb && fb.excludedUnknownDistance) || 0);
     if (fb){
-      DATA.listings = [...(fb.listings || []), ...(DATA.listings || [])];
+      DATA.listings = dedupeListings([...(fb.listings || []),
+                                      ...(DATA.listings || [])]);
       DATA.facebookSyncedAt = fb.generatedAt || null;
       DATA.syncedSources = (fb.coverage || []).map(c =>
         String(c.source || "").replace(/\s*\(synced from Muse\)\s*$/i, "").trim());
@@ -2177,17 +2092,13 @@ async function loadData(manual){
         .sort((a,b) => (b.profitScore||0) - (a.profitScore||0)).slice(0, 3);
       if (ht.length && !(DATA.top3HighTrim || []).length) DATA.top3HighTrim = ht;
     } else {
-      DATA.listings = DATA.listings || [];
+      DATA.listings = dedupeListings(DATA.listings || []);
     }
     // Private sellers + auctions only, enforced again on the page so
     // dealer/finance cars in older data files never show.
-    const areaFiltered = filterFocusArea(DATA.listings);
-    DATA.listings = dedupeListings(areaFiltered.kept);
-    DATA.excludedOutOfArea = areaFiltered.excludedOutOfArea + payloadOutOfArea;
-    DATA.excludedUnknownDistance =
-      areaFiltered.excludedUnknownDistance + payloadUnknownDistance;
     const dealerFiltered = filterDealerFinance(DATA.listings);
-    DATA.listings = dealerFiltered.kept;
+    DATA.listings = dealerFiltered.kept.filter(x =>
+      x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
     DATA.excludedDealerFinance = dealerFiltered.excluded + payloadExcluded;
     const keptIds = new Set(DATA.listings.map(x => String(x.id)));
     const keptUrls = new Set(DATA.listings.map(x => primaryUrl(x)).filter(Boolean));
@@ -2197,11 +2108,31 @@ async function loadData(manual){
     updateHistory();
     render();
     $("status").innerHTML = statusText();
+    if (manual) maybeTriggerWorkflow();
   } catch(e){
     $("status").textContent =
       "Could not load the latest cars yet — the tap-to-search buttons below still work.";
     render();
   } finally { btn.disabled = false; }
+}
+
+/* Optional: if Pashtunzai later saves a GitHub token + repo in this device's
+   browser storage (keys vd-gh-token / vd-gh-repo), the Search button also
+   starts a fresh GitHub Actions run. No token is ever in the code. */
+async function maybeTriggerWorkflow(){
+  const token = localStorage.getItem("vd-gh-token");
+  const repo = localStorage.getItem("vd-gh-repo");
+  if (!token || !repo) return;
+  try {
+    const r = await fetch(
+      `https://api.github.com/repos/${repo}/actions/workflows/search.yml/dispatches`,
+      {method: "POST",
+       headers: {"Authorization": "Bearer " + token,
+                 "Accept": "application/vnd.github+json"},
+       body: JSON.stringify({ref: "main"})});
+    if (r.ok || r.status === 204)
+      $("status").innerHTML += " Fresh search started — tap again in ~2 minutes.";
+  } catch(e){ /* silent: scheduled search still runs */ }
 }
 
 /* Install hint, only when not already running as an installed app. */

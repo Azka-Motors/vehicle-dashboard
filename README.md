@@ -19,9 +19,8 @@ needed for it to run.
 - Lexus LX 570 2010 and up — accident cars only
 - Lexus CT 200h 2010 and up (US model years 2011–2017) — any condition,
   problem cars especially wanted, guidance $4,500 or less
-- Base: Austell, GA 30168. Every listing must have a known distance
-  within 800 miles. There are no Florida or nationwide model exceptions;
-  listings with unknown distance are excluded.
+- Base: ZIP 30168 (Austell, GA). Strict 800-mile limit for every
+  category; unknown-distance and over-800-mile listings are excluded.
 
 **Private sellers and auctions only.** Dealer listings, dealer-like
 repeat sellers (same seller id/profile/name/phone on 3+ distinct cars),
@@ -134,13 +133,9 @@ You need a free GitHub account. Nothing here costs money.
   your future choices are remembered per section). A **🆕 Latest cars**
   strip at the top shows the newest 5 listings in the tab you are
   viewing (on the LX 570 tab, only LX 570s) across all sources with
-  the source-reported posting age where available. If a source does not
-  provide a posting date, the card says so and shows when it was last
-  seen separately; a sync time is never presented as a listing time or
-  used for the **NEW** badge. Future auction dates never count as a
-  listing date. Generic record-creation timestamps from Muse are not
-  treated as ad posting dates; only explicit, source-specific dates are
-  shown as listing ages.
+  how long ago each was originally posted when the source verifies it, and fresh cars get a big
+  green **NEW** badge and outline. Future auction dates never count
+  as a listing date.
 - On iPhone the sticky bar stays slim while you scroll: compact
   model tabs, the Auction / Non-auction toggle, and one
   **⇅ Sort · ⚙ Filters** button. Sort, search and all filters open
@@ -174,11 +169,7 @@ You need a free GitHub account. Nothing here costs money.
   max-distance sliders, a "Showing X of Y" count, and
   **Clear all filters**. A set max price/distance hides cars whose
   price/distance is not stated.
-- Large result sets render 40 cars at a time; use **Show more cars** to
-  add the next batch. Changing tabs or filters returns to the first batch.
-- Listing photos do not contact third-party image hosts until you tap
-  **Load listing photo**. Photos in the Latest strip are not fetched.
-- **Badges** call out 🆕 NEW cars (listed in the last day),
+- **Badges** call out 🆕 NEW cars (verified original posting time within the last day),
   ↓ price drops (compared with the price this device saw before),
   📞 Has phone, and auction countdowns (Today / tomorrow / in Xd).
 - Every card has big one-tap actions: **Open ad**, **📞 Call**
@@ -190,7 +181,7 @@ You need a free GitHub account. Nothing here costs money.
   Cars.com private sellers, Autotrader, CarGurus) and Facebook each get
   one-tap buttons that open
   the site already searched for the tab you picked — car type, year
-  range, price limit and Austell area filled in, newest
+  range, price limit and ZIP 30168 area filled in, newest
   first where the site allows it.
 - "Which websites were checked?" uses plain colors: **🟢 green** =
   searched automatically for you (OfferUp), **🟡 yellow** = tap a
@@ -214,7 +205,7 @@ You need a free GitHub account. Nothing here costs money.
   - ✅ **OfferUp** — returned real listings (161 raw across 16 searches).
     Its location follows the search computer's internet address, so
     results are filtered by the city/state printed on each listing;
-    cars outside 800 miles or with unknown distance are dropped.
+    unknown-distance cars and cars outside 800 miles of ZIP 30168 are dropped.
   - 🟡 **Craigslist**, **eBay Motors**, **Cars.com**, **CarGurus**,
     **Copart**, **IAA**, **Autotrader** — these sites block automatic
     search, so the dashboard gives one-tap pre-searched buttons for
@@ -233,16 +224,30 @@ You need a free GitHub account. Nothing here costs money.
 - The profit score is a simple estimate from price vs.
   guidance, year, mileage, title risk and distance — a sorting helper,
   not a guarantee.
-- GitHub Pages sites are public: anyone can read the dashboard and listing
-  files directly, whether or not they pass the PIN screen. The PIN is a
-  convenience gate for casual visitors only, not security; its short code
-  can be guessed and the page source exposes the hash. Do not put sensitive
-  information in this repository.
+- GitHub Pages sites are public: anyone with the link can see the
+  dashboard and the listings file. No passwords, tokens, or private
+  information are in these files. Do not add any.
 
-**Search Cars Now** reloads the newest published results. It does not store a
-GitHub token or trigger Actions from the browser. To run a fresh search
-immediately, start **Search cars** manually from the repository's Actions tab;
-otherwise it runs on its 30-minute schedule.
+## Optional: make the Search button start a fresh search immediately
+
+Normally the button loads the latest results from the every-30-minutes
+search. If you later want the button to also *start* a new search run:
+
+1. On GitHub: profile photo → **Settings** → **Developer settings** →
+   **Personal access tokens** → **Fine-grained tokens** → **Generate**.
+   Limit it to only the `vehicle-dashboard` repository, with
+   **Actions: Read and write** permission, and an expiry date.
+2. On your phone, open the dashboard, and in the browser console or a
+   future settings field save two values in the page's local storage:
+   `vd-gh-token` (the token) and `vd-gh-repo`
+   (for example `your-username/vehicle-dashboard`).
+   The token stays in your phone browser only — it is **not** in the
+   code and must never be committed to the repository.
+3. Then **Search Cars Now** also triggers the `search.yml` workflow;
+   fresh cars appear about 2 minutes later.
+
+This is optional. Skip it if it sounds complicated — the scheduled
+search already keeps the dashboard fresh.
 
 ## Uploading with git (alternative to drag-and-drop)
 
@@ -294,6 +299,21 @@ Regenerate it with:
 `python3 scripts/sync_facebook.py <listlistings-output.json> data/facebook.json`
 then upload `data/facebook.json`. No Facebook login is stored anywhere.
 
+## Listing timestamps
+
+`postedAt` is the seller/lot original posting time in ISO-8601 UTC,
+only when verified from the exact source field named in
+`postedAtSource` (for example Facebook Marketplace
+`listing_created_at.utc`). If the source does not provide a verifiable
+posting time, `postedAt` and `postedAtSource` are `null`. OfferUp's
+public search feed provides no posting-time field, and a detail page's
+"Last updated" is not original posting time, so those rows remain null
+unless a verified OfferUp `postDate` is captured. `fetchedAt` and
+`syncedAt` are separate and never determine newest-first order or NEW.
+`auctionDate` is the sale date, never `postedAt`. Relative posting ages,
+when available, are kept separately as approximate with an observed-at
+time. The legacy `listedAt` alias, when present, equals `postedAt` only.
+
 ## Deep QA notes (2026-12-18)
 
 - Coverage is honest: a source shows **🟢 Automatic (synced from Muse)**
@@ -307,9 +327,6 @@ then upload `data/facebook.json`. No Facebook login is stored anywhere.
   "Buy It Now"; phone numbers are normalized (no doubled +1); only
   http(s) ad/photo links render. Hidden cars can be brought back with
   **Unhide all hidden cars** in More filters.
-- Listing age uses source-provided posting dates only. When a source has
-  no posting date, the UI labels the age unknown and separates the last
-  sync/seen time; it never marks a just-synced ad as **NEW**.
 
 ## PIN lock (5-digit code)
 
@@ -339,10 +356,11 @@ python3 -c "import hashlib,sys;print(hashlib.sha256(('azka-vehicle-dashboard-pin
 **Honest limit:** this is a convenience lock, not real security. The
 GitHub repo and the `data/listings.json` / `data/facebook.json` files are
 public, so anyone can read the car data directly, view the page source,
-or bypass the lock screen. The PIN hash is not a secret and a short PIN
-can be guessed offline. This is only suitable for non-sensitive data and
-casual privacy; real privacy requires private hosting with real sign-in,
-which public GitHub Pages does not provide.
+or bypass the lock screen. A 5-digit code is also easy to guess/brute
+force. It keeps casual visitors who only have the link from opening the
+page. Making the data truly private would need private hosting with
+real sign-in (for example Cloudflare Access or a private server), which
+the free public GitHub Pages setup does not provide.
 
 ## Theme
 

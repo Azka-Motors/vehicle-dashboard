@@ -1,6 +1,7 @@
 // Vehicles Search Dashboard service worker.
-// The dashboard is fetched fresh online and its shell/data are cached for
-// offline use.
+// App shell is cached so the dashboard opens instantly (and offline).
+// data/listings.json is always fetched fresh first, falling back to the
+// last saved copy when there is no connection.
 const CACHE = "vehicle-dashboard-v26";
 const SHELL = [
   "./",
@@ -19,9 +20,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys
-        .filter((k) => k.startsWith("vehicle-dashboard-") && k !== CACHE)
-        .map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -33,7 +32,7 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.endsWith("/data/listings.json") || url.pathname.endsWith("/data/facebook.json")) {
     // Network first: always show the newest cars when online.
     event.respondWith(
-      fetch(new Request(event.request, {cache: "no-cache"}))
+      fetch(event.request)
         .then((resp) => {
           if (resp.ok) {
             const copy = resp.clone();
@@ -47,25 +46,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (url.origin === self.location.origin) {
-    // Serve navigations and the page from the network first so users see
-    // published updates immediately; use the last shell copy offline.
-    if (event.request.mode === "navigate" || url.pathname.endsWith("/index.html")) {
-      event.respondWith(
-        fetch(new Request(event.request, {cache: "no-cache"}))
-          .then(async (resp) => {
-            if (resp.ok) {
-              const copy = resp.clone();
-              await caches.open(CACHE).then((c) => c.put(event.request, copy));
-            }
-            return resp;
-          })
-          .catch(() => caches.match(event.request, {ignoreSearch: true})
-            .then((hit) => hit || caches.match("./index.html")))
-      );
-      return;
-    }
-
-    // Cache other shell assets first, refreshing them in the background.
+    // Cache first for the shell, refresh in the background.
     event.respondWith(
       caches.match(event.request, {ignoreSearch: true}).then((hit) => {
         const refresh = fetch(event.request)
