@@ -38,6 +38,26 @@ class ListingDateTests(unittest.TestCase):
 
         self.assertEqual(row["listedAt"], "2026-12-18T23:00:00+00:00")
 
+    def test_generic_created_at_is_not_used_as_the_posted_time(self):
+        row = convert({
+            "title": "2019 Toyota Prius Prime Limited",
+            "source": "Facebook Marketplace",
+            "createdAt": "2026-12-19T00:22:54.889Z",
+            "url": "https://www.facebook.com/marketplace/item/123",
+        })
+
+        self.assertIsNone(row["listedAt"])
+
+    def test_offerup_source_creation_date_is_preserved(self):
+        row = convert({
+            "title": "2019 Toyota Prius Prime Limited",
+            "source": "OfferUp",
+            "dateCreated": 1797634800000,
+            "url": "https://offerup.com/item/detail/123",
+        })
+
+        self.assertEqual(row["listedAt"], "2026-12-18T23:00:00+00:00")
+
     def test_auction_sale_date_is_not_used_as_posted_time(self):
         row = convert({
             "title": "2019 Toyota Prius Prime Limited",
@@ -62,6 +82,11 @@ class ListingDateTests(unittest.TestCase):
         self.assertIsNone(source_posted_at({
             "firstSeenAt": "2026-12-19T00:22:54Z",
             "lastSeenAt": "2026-12-19T01:22:54Z",
+        }))
+
+    def test_generic_created_at_is_not_used_as_a_posted_time(self):
+        self.assertIsNone(source_posted_at({
+            "createdAt": "2026-12-19T00:22:54Z",
         }))
 
     def test_numeric_string_seen_time_is_normalized(self):

@@ -138,7 +138,9 @@ You need a free GitHub account. Nothing here costs money.
   provide a posting date, the card says so and shows when it was last
   seen separately; a sync time is never presented as a listing time or
   used for the **NEW** badge. Future auction dates never count as a
-  listing date.
+  listing date. Generic record-creation timestamps from Muse are not
+  treated as ad posting dates; only explicit, source-specific dates are
+  shown as listing ages.
 - On iPhone the sticky bar stays slim while you scroll: compact
   model tabs, the Auction / Non-auction toggle, and one
   **⇅ Sort · ⚙ Filters** button. Sort, search and all filters open

@@ -355,12 +355,16 @@ def normalize_source_timestamp(value):
 def source_posted_at(item, is_auction):
     """Return a source-provided posting timestamp, never a sync/seen time."""
     for key in ("postedAt", "posted_at", "datePosted", "date_posted",
-                "dateCreated", "date_created", "createdAt", "created_at",
-                "createdTime", "created_time", "creationDate",
-                "creation_date", "creationTime", "creation_time",
                 "publishedAt", "published_at", "publishedTime",
                 "published_time", "postDate", "post_date"):
         value = item.get(key)
+        if value:
+            return normalize_source_timestamp(value)
+    source = str(item.get("sourceName") or item.get("source") or "").lower()
+    if "facebook" in source and item.get("created_time"):
+        return normalize_source_timestamp(item["created_time"])
+    if "offerup" in source:
+        value = item.get("dateCreated") or item.get("date_created")
         if value:
             return normalize_source_timestamp(value)
     if not is_auction:

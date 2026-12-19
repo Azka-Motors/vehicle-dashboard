@@ -390,10 +390,9 @@ def money(value):
 _POSTED_DATE_FIELDS = (
     "postedAt", "posted_at", "datePosted", "date_posted",
     "listingDate", "listing_date",
-    "dateCreated", "date_created", "createdAt", "created_at",
-    "createdTime", "created_time", "creationDate", "creation_date",
-    "creationTime", "creation_time", "publishedAt", "published_at",
-    "publishedTime", "published_time", "postDate", "post_date",
+    "dateCreated", "date_created",
+    "publishedAt", "published_at", "publishedTime", "published_time",
+    "postDate", "post_date",
 )
 
 
