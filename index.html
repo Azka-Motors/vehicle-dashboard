@@ -42,7 +42,7 @@
   main{max-width:1100px; margin:0 auto; padding:14px}
   /* Tabs + sort + filters stick to the top while scrolling the cars. */
   .tools{position:sticky; top:0; z-index:25;
-          background:var(--tools-bg); backdrop-filter:blur(8px);
+          background:var(--tools-bg);
           margin:-14px -14px 12px; padding:8px 14px 10px;
           border-bottom:1px solid var(--line)}
   .tabs{display:flex; gap:8px; overflow-x:auto; padding:2px 0 8px; scrollbar-width:none}
@@ -95,7 +95,7 @@
   .chip.active{background:var(--warn); color:var(--on-warn); border-color:var(--warn); font-weight:900}
   .filterbar details{margin-top:6px}
   .filterbar summary{min-height:48px; display:flex; align-items:center; gap:10px;
-    cursor:pointer; font-weight:800; font-size:15px; list-style:none}
+    cursor:pointer; font-weight:800; font-size:15px; list-style:none; color:var(--text)}
   .filterbar summary::-webkit-details-marker{display:none}
   .filterbar summary .count{color:var(--muted); font-weight:600; font-size:13px}
   .filtergrid{display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:4px 0 8px}
@@ -166,7 +166,7 @@
   .latestrow .lt{flex:1 1 auto; min-width:0; overflow:hidden}
   .latestrow .lt b{display:block; font-size:15px; line-height:1.3; overflow-wrap:break-word}
   .latestrow .lm{display:block; color:var(--muted); font-size:12.5px; line-height:1.45; margin-top:2px; overflow-wrap:break-word}
-  .latestrow .lp{flex:0 1 auto; min-width:0; max-width:42%; font-size:17px; font-weight:900; color:var(--accent); white-space:normal; overflow-wrap:anywhere; text-align:right; line-height:1.25}
+  .latestrow .lp{flex:0 1 auto; min-width:0; max-width:34%; font-size:17px; font-weight:900; color:var(--accent); white-space:normal; overflow-wrap:break-word; text-align:right; line-height:1.25}
   html,body{overflow-x:clip; max-width:100%}
   .latest,section.box{overflow:hidden; max-width:100%}
   .price,.title,.meta,.catch{overflow-wrap:anywhere}
@@ -296,7 +296,7 @@
        Sort/Filters button. Sort/search/filters overlay, never push cars. */
     .tools{display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:10px;
       margin:-10px -16px 10px; padding:6px 16px 7px}
-    .tabs{grid-column:1/-1; gap:6px; padding:0 0 6px}
+    .tabs{grid-column:1/-1; gap:6px; padding:0 0 6px; flex-wrap:wrap; overflow-x:visible}
     .tab{min-height:36px; padding:7px 12px; font-size:13.5px}
     .modelbar{grid-column:1/-1}
     .modelhead,.salehead,.sorthead{display:none}
@@ -514,7 +514,7 @@
   <div class="headwrap">
     <h1>🚗 Vehicles Search Dashboard</h1>
     <div class="sub">Azka Motors · problem Prius · 4Runner V6 4x4 · LX 570 accident<br>
-      ZIP 30168 · within 800 miles only · private sellers + auctions only — no dealers, no finance</div>
+      ZIP 30168 · within 800 miles only · dealer/finance excluded where detectable · seller type shown on each card</div>
     <button id="searchBtn">🔎 Search Cars Now</button>
     <div id="status">Loading latest cars…</div>
   </div>
@@ -921,8 +921,9 @@ const MODELS = [
    match:x => String(x.category||"").startsWith("prius") || /\bprius\b/.test(txt(x)),
    filters:[
      {key:"all", label:"All Prius", test:() => true},
-     {key:"p1016", label:"2010–2016", test:x => x.category === "prius-2010-2016" || (yr(x) >= 2010 && yr(x) <= 2016)},
-     {key:"p1726", label:"2017–2026", test:x => x.category === "prius-2017-2026" || (yr(x) >= 2017 && yr(x) <= 2026)},
+     {key:"p1016", label:"2010–2016", test:x => yr(x) >= 2010 && yr(x) <= 2016},
+     {key:"p1726", label:"2017–2026", test:x => yr(x) >= 2017 && yr(x) <= 2026},
+     {key:"pother", label:"Other / year unknown", test:x => !(yr(x) >= 2010 && yr(x) <= 2026)},
      {key:"high", label:"High-trim ★", test:x => x.category === "prius-high-trim"},
      {key:"v", label:"Prius v", test:x => /prius\s*v\b/.test(txt(x))},
      {key:"c", label:"Prius c", test:x => /prius\s*c\b/.test(txt(x))},
@@ -949,7 +950,7 @@ const MODELS = [
      {key:"all", label:"All LX 570", test:() => true},
      {key:"y1015", label:"2010–2015", test:x => yr(x) >= 2010 && yr(x) <= 2015},
      {key:"y16", label:"2016+", test:x => yr(x) >= 2016},
-     {key:"accident", label:"Accident / salvage", test:x => /salvage|accident|wreck|damage|total/.test(txt(x) + " " + String(x.titleStatus||"").toLowerCase())},
+     {key:"accident", label:"Accident / salvage", test:x => x.category === "lx570" || /salvage|accident|wreck|damage|front end|rear end|collision|rebuilt|total/.test(txt(x) + " " + String(x.titleStatus||"").toLowerCase() + " " + String(x.catch||"").toLowerCase())},
    ]},
   {key:"ct200h", label:"Lexus CT 200h", always:true,
    q:"lexus ct 200h", q2:"ct 200h salvage", years:[2010,2026], cap:4500,
@@ -1480,13 +1481,37 @@ function auctionDays(x){
   const today = new Date(); today.setHours(12,0,0,0);
   return Math.round((d - today) / 86400000);
 }
+function auctionMoment(x){
+  if (!x.auctionDate) return null;
+  const raw = String(x.auctionDate);
+  const d = new Date(raw);
+  return isNaN(d) ? null : d;
+}
 function auctionLabel(x){
   const n = auctionDays(x);
   if (n == null) return null;
-  if (n < 0) return "🏷 Auction date passed";
-  if (n === 0) return "🏷 Auction TODAY";
+  const moment = auctionMoment(x);
+  const hasTime = /T\d{2}:\d{2}/.test(String(x.auctionDate || ""));
+  if (n < 0 || (hasTime && moment && moment.getTime() < Date.now()))
+    return "🏷 Auction date passed";
+  if (n === 0) return hasTime ? "🏷 Auction today" : "🏷 Sale date today — verify time";
   if (n === 1) return "🏷 Auction tomorrow";
   return `🏷 Auction in ${n}d`;
+}
+function shortPrice(x){
+  if (x.price != null) return fmt$(x.price);
+  const label = String(x.priceLabel || "");
+  if (/placeholder/i.test(label)) return "Ask price";
+  if (/buy it now|current bid|no bid/i.test(label)) return "Bid not shown";
+  if (!label || /not stated/i.test(label)) return "Price not stated";
+  return label.length > 30 ? label.slice(0, 29).replace(/\s+\S*$/, "") + "…" : label;
+}
+function cleanCatch(x){
+  let c = String(x.catch || "");
+  if (phoneDigits(x.phone))
+    c = c.replace(/[^.;]*\bno phone\b[^.;]*(?:[.;]\s*)?/gi, "");
+  c = c.replace(/[^.;]*(?:beyond 600 mi|~?\d{3,4} mi from (?:you|South Fulton))[^.;]*(?:[.;]\s*)?/gi, "");
+  return c.replace(/\s{2,}/g, " ").trim();
 }
 /* Price-drop + first-seen history, kept on this device only.
    Updated once per data load, never on render. */
@@ -1555,19 +1580,24 @@ function priceDrop(x){
 }
 
 function visibleListings(opts){
+  opts = opts || {};
   const saved = store.saved, hidden = store.hidden;
   const q = FILTERS.q.trim().toLowerCase();
   let rows = DATA.listings.filter(x => !hidden.has(x.id)
     && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
-  if (activeTab === "saved") rows = rows.filter(x => saved.has(x.id));
-  else if (activeTab.startsWith("model-")){
-    const def = activeModelDef();
-    rows = rows.filter(x => modelOf(x) === def.key);
-    const f = modelFilters(def).find(v => v.key === modelFilterFor(def.key))
-              || modelFilters(def)[0];
-    if (f.key !== "all") rows = rows.filter(f.test);
+  if (!opts.ignoreTab){
+    if (activeTab === "saved") rows = rows.filter(x => saved.has(x.id));
+    else if (activeTab.startsWith("model-")){
+      const def = activeModelDef();
+      rows = rows.filter(x => modelOf(x) === def.key);
+      if (!opts.ignoreModelChip){
+        const f = modelFilters(def).find(v => v.key === modelFilterFor(def.key))
+                  || modelFilters(def)[0];
+        if (f.key !== "all") rows = rows.filter(f.test);
+      }
+    }
+    else if (activeTab !== "all") rows = rows.filter(x => x.category === activeTab);
   }
-  else if (activeTab !== "all") rows = rows.filter(x => x.category === activeTab);
   if (!(opts && opts.ignoreSale)) rows = rows.filter(saleMatches);
   if (FILTERS.savedOnly) rows = rows.filter(x => saved.has(x.id));
   if (FILTERS.underOnly) rows = rows.filter(x => !x.aboveGuidance && x.price != null);
@@ -1576,7 +1606,7 @@ function visibleListings(opts){
   if (FILTERS.endingSoon) rows = rows.filter(x => {
     const n = auctionDays(x); return n != null && n >= 0 && n <= 3;
   });
-  if (FILTERS.source !== "all") rows = rows.filter(x => sourceGroup(x) === FILTERS.source);
+  if (!opts.ignoreSource && FILTERS.source !== "all") rows = rows.filter(x => sourceGroup(x) === FILTERS.source);
   if (FILTERS.title !== "all") rows = rows.filter(x => titleGroup(x) === FILTERS.title);
   // A set max excludes unknown price/distance: it cannot be verified under the cap.
   if (FILTERS.maxPrice < PRICE_MAX)
@@ -1620,10 +1650,9 @@ function visibleListings(opts){
 }
 
 function renderTabs(){
-  const saved = store.saved, hidden = store.hidden;
+  const saved = store.saved;
   const counts = {};
-  for (const x of DATA.listings){
-    if (hidden.has(x.id)) continue;
+  for (const x of visibleListings({ignoreTab:true, ignoreModelChip:true})){
     counts.all = (counts.all||0) + 1;
     counts[x.category] = (counts[x.category]||0) + 1;
     const mk = modelOf(x);
@@ -1641,8 +1670,8 @@ function renderModelBar(){
   const def = activeModelDef();
   const bar = $("modelBar");
   if (!def){ bar.classList.remove("show"); $("modelChips").innerHTML = ""; return; }
-  const hidden = store.hidden;
-  const rows = DATA.listings.filter(x => !hidden.has(x.id) && modelOf(x) === def.key);
+  const rows = visibleListings({ignoreTab:true, ignoreModelChip:true})
+    .filter(x => modelOf(x) === def.key);
   const cur = modelFilterFor(def.key);
   $("modelTitle").textContent = def.label + " — All (" + rows.length + " car(s))";
   $("modelChips").innerHTML = modelFilters(def).map(f =>
@@ -1694,7 +1723,7 @@ function card(x, hero){
     </div>
     <div class="badges">${badges}</div>
     ${ph ? `<a class="phone" href="tel:+1${phDigits}">📞 Call seller: ${esc(ph)}</a>` : ""}
-    ${x.catch ? `<div class="catch">⚠ The catch: ${esc(x.catch)}</div>` : ""}
+    ${cleanCatch(x) ? `<div class="catch">⚠ The catch: ${esc(cleanCatch(x))}</div>` : ""}
     <div class="actions">
       ${adUrl ? `<a class="open" href="${esc(adUrl)}" target="_blank" rel="noopener">${primaryLabel(x)}</a>`
               : `<button class="ghost" disabled>No ad link</button>`}
@@ -1715,57 +1744,53 @@ function card(x, hero){
    models (an unscoped strip made model tabs look like they showed
    the wrong car). Hidden cars excluded; auction toggle applies. */
 function renderLatest(){
-  const hidden = store.hidden, saved = store.saved;
-  let pool = DATA.listings.filter(x => !hidden.has(x.id) && saleMatches(x)
-    && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
-  let scopeLabel = "Latest cars";
-  if (activeTab === "saved"){ pool = pool.filter(x => saved.has(x.id)); scopeLabel = "Latest saved cars"; }
-  else if (activeTab.startsWith("model-")){
-    const def = activeModelDef();
-    pool = pool.filter(x => modelOf(x) === def.key);
-    const f = modelFilters(def).find(v => v.key === modelFilterFor(def.key))
-              || modelFilters(def)[0];
-    if (f.key !== "all") pool = pool.filter(f.test);
-    scopeLabel = "Latest " + def.label;
-  }
-  else if (activeTab !== "all"){
-    pool = pool.filter(x => x.category === activeTab);
-    const cat = tabDef(activeTab);
-    scopeLabel = "Latest — " + (cat ? cat.label : activeTab);
-  }
-  const rows = pool
-    .sort((a,b) => {
-      const ta = postedTime(a), tb = postedTime(b);
-      return (tb ?? -Infinity) - (ta ?? -Infinity);
-    }).slice(0, 5);
+  const pool = visibleListings();
+  const dated = pool.filter(x => postedTime(x) != null)
+    .sort((a,b) => postedTime(b) - postedTime(a));
+  const upcoming = pool.filter(x => isAuction(x) && auctionDays(x) != null && auctionDays(x) >= 0)
+    .sort((a,b) => auctionDays(a) - auctionDays(b));
+  const useUpcoming = !dated.length && upcoming.length;
+  const rows = (useUpcoming ? upcoming : dated).slice(0, 5);
   if (!rows.length){ $("latest").innerHTML = ""; return; }
+  const def = activeModelDef();
+  const scope = def ? def.label : activeTab === "saved" ? "saved cars" : "cars";
+  const heading = useUpcoming ? `Upcoming auctions — ${scope}` : `Latest ${scope}`;
+  const note = useUpcoming
+    ? "No verified seller posting times in this filtered view; soonest future sale dates first."
+    : "Newest verified seller posting times first in this filtered view; unknown posting times are not called latest.";
   $("latest").innerHTML = `<section class="box latest">
-    <h2>🆕 ${esc(scopeLabel)}</h2>
-    <p class="sub2">Newest verified seller posting times first; unknown posting times go last.</p>` +
+    <h2>🆕 ${esc(heading)}</h2>
+    <p class="sub2">${esc(note)}</p>` +
     rows.map(x => {
       const place = [x.city, x.state].filter(Boolean).join(", ");
       const ago = timeAgo(x);
       const adUrl = primaryUrl(x);
+      const when = ago ? `<span class="ago">🕐 ${esc(ago)}</span> · `
+        : x.auctionDate ? `🏷 Sale ${esc(String(x.auctionDate).slice(0,10))} · ` : "";
       return `<a class="latestrow" href="${esc(adUrl || "#")}" target="_blank" rel="noopener">
         ${safeUrl(x.imageUrl) ? `<img src="${esc(safeUrl(x.imageUrl))}" alt="" loading="lazy" referrerpolicy="no-referrer"
              onerror="this.outerHTML='<div class=nothumb>No photo</div>'">`
                      : `<div class="nothumb">No photo</div>`}
         <span class="lt"><b>${esc(x.title)}</b>
-          <span class="lm">${ago ? `<span class="ago">🕐 ${esc(ago)}</span> · ` : ""}${esc(x.source)}${place ? " · " + esc(place) : ""}${x.distanceMiles != null ? " · 📍 ~" + x.distanceMiles + " mi from ZIP 30168" : ""}${phoneLabel(x.phone) ? " · 📞 Has phone" : ""}</span></span>
-        <span class="lp">${esc(displayPrice(x))}</span></a>`;
+          <span class="lm">${when}${esc(x.source)}${place ? " · " + esc(place) : ""}${x.distanceMiles != null ? " · 📍 ~" + x.distanceMiles + " mi from ZIP 30168" : ""}${phoneLabel(x.phone) ? " · 📞 Has phone" : ""}</span></span>
+        <span class="lp">${esc(shortPrice(x))}</span></a>`;
     }).join("") + `</section>`;
 }
 
 function renderTop3(){
-  const rows = (DATA.top3HighTrim || []).filter(x => saleMatches(x) && !store.hidden.has(x.id));
-  if ((activeTab !== "all" && activeTab !== "prius-high-trim" && activeTab !== "model-prius") || !rows.length){
+  if (activeTab !== "all" && activeTab !== "prius-high-trim" && activeTab !== "model-prius"){
     $("top3").innerHTML = ""; return;
   }
-  $("top3").innerHTML = `<section class="box"><h2>★ Top 3 high-trim Prius — best profit first</h2>` +
+  const rows = visibleListings({ignoreTab:true})
+    .filter(x => x.category === "prius-high-trim" && !isAuction(x)
+      && x.price != null && x.price <= 8000)
+    .sort((a,b) => (b.profitScore||0) - (a.profitScore||0)).slice(0, 3);
+  if (!rows.length){ $("top3").innerHTML = ""; return; }
+  $("top3").innerHTML = `<section class="box"><h2>★ Top 3 private-seller high-trim Prius — best profit first</h2>` +
     rows.map((x,i) => `<div class="top3row">
       <div><b>#${i+1}</b> <a href="${esc(primaryUrl(x) || "#")}" target="_blank" rel="noopener"
         style="color:var(--text)">${esc(x.title)}</a><br>
-        <span class="meta">Asking ${esc(displayPrice(x))} · profit score ${x.profitScore ?? "—"}/100</span></div>
+        <span class="meta">Asking ${esc(shortPrice(x))} · profit score ${x.profitScore ?? "—"}/100</span></div>
       </div>`).join("") +
     `</section>`;
 }
@@ -1779,7 +1804,7 @@ function coverageRows(){
      sources with no synced cars stay 🟡 Tap to search — never faked. */
   const canon = name => String(name || "").replace(/\s*\(synced from Muse\)\s*$/i, "").trim();
   const actual = {}, synced = {};
-  for (const x of DATA.listings){
+  for (const x of visibleListings({ignoreSource:true})){
     const name = canon(x.sourceName || x.source);
     if (!name) continue;
     actual[name] = (actual[name] || 0) + 1;
@@ -1837,7 +1862,7 @@ function renderCoverage(){
   $("coverage").innerHTML = rows.length ? rows.map(c => {
       const p = plainCoverage(c);
       return `<div class="cov">
-        <div><b>${esc(c.source)}</b>${c.actual ? ` — ${c.actual} car(s) on this page` : ""}
+        <div><b>${esc(c.source)}</b>${c.actual ? ` — ${c.actual} car(s) in this filtered view` : ""}
           <div class="note">${esc(p.note)}</div></div>
         <span class="pill ${p.auto ? "auto" : "tap"}">${p.pill}</span></div>`;
     }).join("")
@@ -1968,7 +1993,15 @@ function render(){
     ? rows.reduce((best, x) =>
         (x.profitScore ?? -1) > (best.profitScore ?? -1) ? x : best, rows[0]).id
     : null;
-  $("grid").innerHTML = rows.map(x => card(x, x.id === heroId)).join("");
+  const limit = window.__vdLimit || 60;
+  $("grid").innerHTML = rows.slice(0, limit).map(x => card(x, x.id === heroId)).join("") +
+    (rows.length > limit
+      ? `<button class="clearbtn" id="showMore" style="grid-column:1/-1">Show more cars (${rows.length - limit} remaining)</button>`
+      : "");
+  const more = $("showMore");
+  if (more) more.addEventListener("click", () => {
+    window.__vdLimit = limit + 60; render();
+  });
   const empty = $("empty");
   if (!rows.length){
     empty.hidden = false;
@@ -2004,7 +2037,7 @@ function render(){
 function statusText(){
   const excludedTxt = DATA.excludedDealerFinance
     ? ` · ${DATA.excludedDealerFinance} dealer/finance listing(s) excluded`
-    : " · private sellers + auctions only, no dealers/finance";
+    : " · dealer/finance excluded where detectable";
   if (!DATA.generatedAt && DATA.facebookSyncedAt)
     return `<b>${DATA.listings.length} car(s)</b> · Muse sync ` +
       `${new Date(DATA.facebookSyncedAt).toLocaleString()} · automatic search file unavailable right now${excludedTxt}`;
@@ -2053,6 +2086,37 @@ function dedupeListings(rows){
   return [...new Set(byKey.values())];
 }
 
+function eligibilityReason(x){
+  const text = [x.title, x.damage, x.catch, x.titleStatus, x.priceLabel]
+    .join(" ").toLowerCase();
+  if (/not a car sale|service ad|official copart lot returned 404|lot reported gone\/404|ended\/removed/.test(text))
+    return "dead/service listing";
+  if (/certificate of destruction/.test(text)) return "certificate of destruction";
+  if (x.category === "ct200h" && x.price != null && x.price > 4500)
+    return "CT 200h over $4,500 cap";
+  if (x.category === "lx570" && !isAuction(x)
+      && /very clean|good tires/.test(text)
+      && !/accident|wreck|front end|rear end|collision|flood|non[- ]running|engine issue/.test(text))
+    return "LX 570 without accident evidence";
+  const yrNum = Number(x.year);
+  if (x.category === "4runner" && /unconfirmed/i.test(String(x.drivetrain || ""))
+      && ((yrNum >= 2018 && x.price != null && x.price < 6000)
+          || (yrNum >= 2014 && x.price != null && x.price < 4000)))
+    return "suspicious late-model 4Runner bait price";
+  if (isAuction(x) && x.auctionDate){
+    const raw = String(x.auctionDate);
+    const moment = new Date(raw);
+    if (!isNaN(moment)){
+      const hasTime = /T\d{2}:\d{2}/.test(raw);
+      const today = new Date(); today.setHours(0,0,0,0);
+      if ((hasTime && moment.getTime() < Date.now())
+          || (!hasTime && moment.getTime() < today.getTime()))
+        return "past auction";
+    }
+  }
+  return null;
+}
+
 async function loadData(manual){
   const btn = $("searchBtn");
   btn.disabled = true;
@@ -2098,7 +2162,11 @@ async function loadData(manual){
     // dealer/finance cars in older data files never show.
     const dealerFiltered = filterDealerFinance(DATA.listings);
     DATA.listings = dealerFiltered.kept.filter(x =>
-      x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
+      x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES
+      && !eligibilityReason(x));
+    for (const x of DATA.listings)
+      if (x.category === "prius-high-trim" && isAuction(x))
+        x.category = "prius-2017-2026";
     DATA.excludedDealerFinance = dealerFiltered.excluded + payloadExcluded;
     const keptIds = new Set(DATA.listings.map(x => String(x.id)));
     const keptUrls = new Set(DATA.listings.map(x => primaryUrl(x)).filter(Boolean));
