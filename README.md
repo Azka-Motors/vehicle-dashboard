@@ -169,6 +169,10 @@ You need a free GitHub account. Nothing here costs money.
   max-distance sliders, a "Showing X of Y" count, and
   **Clear all filters**. A set max price/distance hides cars whose
   price/distance is not stated.
+- Large result sets render 40 cars at a time; use **Show more cars** to
+  add the next batch. Changing tabs or filters returns to the first batch.
+- Listing photos do not contact third-party image hosts until you tap
+  **Load listing photo**. Photos in the Latest strip are not fetched.
 - **Badges** call out 🆕 NEW cars (listed in the last day),
   ↓ price drops (compared with the price this device saw before),
   📞 Has phone, and auction countdowns (Today / tomorrow / in Xd).
@@ -224,30 +228,16 @@ You need a free GitHub account. Nothing here costs money.
 - The profit score is a simple estimate from price vs.
   guidance, year, mileage, title risk and distance — a sorting helper,
   not a guarantee.
-- GitHub Pages sites are public: anyone with the link can see the
-  dashboard and the listings file. No passwords, tokens, or private
-  information are in these files. Do not add any.
+- GitHub Pages sites are public: anyone can read the dashboard and listing
+  files directly, whether or not they pass the PIN screen. The PIN is a
+  convenience gate for casual visitors only, not security; its short code
+  can be guessed and the page source exposes the hash. Do not put sensitive
+  information in this repository.
 
-## Optional: make the Search button start a fresh search immediately
-
-Normally the button loads the latest results from the every-30-minutes
-search. If you later want the button to also *start* a new search run:
-
-1. On GitHub: profile photo → **Settings** → **Developer settings** →
-   **Personal access tokens** → **Fine-grained tokens** → **Generate**.
-   Limit it to only the `vehicle-dashboard` repository, with
-   **Actions: Read and write** permission, and an expiry date.
-2. On your phone, open the dashboard, and in the browser console or a
-   future settings field save two values in the page's local storage:
-   `vd-gh-token` (the token) and `vd-gh-repo`
-   (for example `your-username/vehicle-dashboard`).
-   The token stays in your phone browser only — it is **not** in the
-   code and must never be committed to the repository.
-3. Then **Search Cars Now** also triggers the `search.yml` workflow;
-   fresh cars appear about 2 minutes later.
-
-This is optional. Skip it if it sounds complicated — the scheduled
-search already keeps the dashboard fresh.
+**Search Cars Now** reloads the newest published results. It does not store a
+GitHub token or trigger Actions from the browser. To run a fresh search
+immediately, start **Search cars** manually from the repository's Actions tab;
+otherwise it runs on its 30-minute schedule.
 
 ## Uploading with git (alternative to drag-and-drop)
 
@@ -341,11 +331,10 @@ python3 -c "import hashlib,sys;print(hashlib.sha256(('azka-vehicle-dashboard-pin
 **Honest limit:** this is a convenience lock, not real security. The
 GitHub repo and the `data/listings.json` / `data/facebook.json` files are
 public, so anyone can read the car data directly, view the page source,
-or bypass the lock screen. A 5-digit code is also easy to guess/brute
-force. It keeps casual visitors who only have the link from opening the
-page. Making the data truly private would need private hosting with
-real sign-in (for example Cloudflare Access or a private server), which
-the free public GitHub Pages setup does not provide.
+or bypass the lock screen. The PIN hash is not a secret and a short PIN
+can be guessed offline. This is only suitable for non-sensitive data and
+casual privacy; real privacy requires private hosting with real sign-in,
+which public GitHub Pages does not provide.
 
 ## Theme
 
