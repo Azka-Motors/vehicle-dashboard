@@ -15,11 +15,15 @@ never bids.
 """
 import hashlib
 import json
-import math
 import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+from listing_rules import (BASE_ZIP, RADIUS_MILES, haversine_miles,
+                           normalize_iso_utc, now_iso, verified_posted_at,
+                           within_radius)
+from search import CITY_COORDS
 
 CATEGORY_MAP = {
     "prius_early": "prius-2010-2016",
@@ -32,31 +36,6 @@ CATEGORY_MAP = {
     "lexus_ct200h": "ct200h",
     "lexus_ct_200h": "ct200h",
 }
-RADIUS_MILES = 800
-
-
-def focus_area_exclusion(item):
-    """Return why a listing cannot be verified inside the search radius."""
-    try:
-        distance = float(item.get("distanceMiles"))
-    except (TypeError, ValueError):
-        return "unknown-distance"
-    if not math.isfinite(distance):
-        return "unknown-distance"
-    return "out-of-area" if distance > RADIUS_MILES else None
-
-
-def outside_focus_area(item):
-    return focus_area_exclusion(item) is not None
-
-
-def catch_text(item):
-    text = str(item.get("catchText") or item.get("catch") or item.get("profitNote")
-               or "Verify title, price and availability with seller")
-    text = re.sub(r"\b(?:beyond\s+~?\s*|far:\s*)?600\s+mi\b", "", text,
-                  flags=re.IGNORECASE)
-    text = re.sub(r"\s*[;·]\s*(?:[;·]\s*)+", " · ", text)
-    return text.strip(" ;·") or "Verify title, price and availability with seller"
 
 
 def category_for(item):
@@ -333,47 +312,52 @@ def official_auction_url(src, lot, url):
     return None
 
 
-def normalize_source_timestamp(value):
-    if value is None or value == "":
-        return None
-    if not isinstance(value, bool):
-        numeric = isinstance(value, (int, float)) or re.fullmatch(
-            r"\d{10,13}", str(value).strip())
-    else:
-        numeric = False
-    if numeric:
-        timestamp = float(value)
-        if timestamp > 10**12:
-            timestamp /= 1000
-        try:
-            return datetime.fromtimestamp(timestamp, timezone.utc).isoformat()
-        except (OverflowError, OSError, ValueError):
-            return None
-    return str(value).strip() or None
 
+def _distance_miles(item):
+    """Known distance from ZIP 30168, or None.
 
-def source_posted_at(item, is_auction):
-    """Return a source-provided posting timestamp, never a sync/seen time."""
-    for key in ("postedAt", "posted_at", "datePosted", "date_posted",
-                "publishedAt", "published_at", "publishedTime",
-                "published_time", "postDate", "post_date"):
-        value = item.get(key)
-        if value:
-            return normalize_source_timestamp(value)
-    source = str(item.get("sourceName") or item.get("source") or "").lower()
-    if "facebook" in source and item.get("created_time"):
-        return normalize_source_timestamp(item["created_time"])
-    if "offerup" in source:
-        value = item.get("dateCreated") or item.get("date_created")
-        if value:
-            return normalize_source_timestamp(value)
-    if not is_auction:
-        return normalize_source_timestamp(
-            item.get("listingDate") or item.get("listing_date"))
+    Prefer coordinates/city recomputation. A stored distance is trusted
+    only when the Muse export explicitly says it was measured from ZIP
+    30168; legacy South Fulton distances are not reused.
+    """
+    for lat_key, lon_key in (("latitude", "longitude"), ("lat", "lon"),
+                             ("locationLat", "locationLon")):
+        dist = haversine_miles(item.get(lat_key), item.get(lon_key))
+        if dist is not None:
+            return dist
+    city, state = item.get("city"), item.get("state")
+    if city and state and (city, state) in CITY_COORDS:
+        lat, lon = CITY_COORDS[(city, state)]
+        return haversine_miles(lat, lon)
+    basis = str(item.get("distanceFromZip") or item.get("distanceBasisZip")
+                or item.get("distanceZip") or "")
+    if basis == BASE_ZIP:
+        for key in ("distanceMiles", "distanceMi", "distance"):
+            try:
+                return round(float(item[key]))
+            except (KeyError, TypeError, ValueError):
+                pass
     return None
 
 
-def convert(item):
+def _posted_fields(item, src, is_auction):
+    """Verified original posting time; never fetch/sync/seen/sale time."""
+    posted, provenance = verified_posted_at(
+        src, item.get("postedAt"), item.get("postedAtSource"))
+    if posted:
+        return posted, provenance
+    # Legacy Muse rows: Facebook listingDate was verified against
+    # Marketplace listing_created_at.utc/creation_date. Other legacy
+    # listingDate values have no provenance (OfferUp date-only values and
+    # auction sale dates especially) and must remain null.
+    if src.lower().startswith("facebook") and not is_auction:
+        posted = normalize_iso_utc(item.get("listingDate"))
+        if posted:
+            return posted, "Facebook Marketplace listing_created_at.utc"
+    return None, None
+
+
+def convert(item, synced_at=None):
     url = item.get("url") or ""
     src = source_name(item)
     slug = re.sub(r"[^a-z0-9]+", "-", src.lower()).strip("-") or "muse"
@@ -389,6 +373,16 @@ def convert(item):
     label = str(item.get("priceLabel") or "").strip()
     if price and "$" not in label:
         label = f"${price:,}" + (f" · {label}" if label else "")
+    synced_at = normalize_iso_utc(synced_at) or now_iso()
+    distance = _distance_miles(item)
+    if not within_radius(distance):
+        return None
+    posted_at, posted_source = _posted_fields(item, src, is_auction)
+    fetched_at = (normalize_iso_utc(item.get("fetchedAt"))
+                  or normalize_iso_utc(item.get("lastSeenAt"))
+                  or normalize_iso_utc(item.get("firstSeenAt")))
+    auction_date = (item.get("auctionDate") or item.get("saleDate")
+                    or (item.get("listingDate") if is_auction else None))
     flags = []
     if item.get("status") == "unchecked":
         flags.append("Synced from Muse — confirm still available")
@@ -406,16 +400,17 @@ def convert(item):
         "mileage": item.get("mileage"),
         "city": item.get("city"),
         "state": item.get("state"),
-        "distanceMiles": item.get("distanceMi"),
-        "distanceApprox": True if item.get("distanceMi") is not None else None,
+        "distanceMiles": distance,
+        "distanceApprox": True,
+        "distanceFromZip": BASE_ZIP,
+        "radiusMiles": RADIUS_MILES,
         "florida": item.get("state") == "FL",
         "titleStatus": item.get("titleStatus") or "Title not stated",
         "damage": item.get("damage") or "Not stated",
         "source": f"{src} (synced from Muse)",
         "sourceName": src,
         "lotNumber": lot,
-        "auctionDate": (item.get("auctionDate") or item.get("saleDate")
-                        or (item.get("listingDate") if is_auction else None)),
+        "auctionDate": auction_date,
         "isAuction": is_auction,
         "saleType": "auction" if is_auction else "nonauction",
         "sellerType": item.get("sellerType") or "Not stated",
@@ -425,18 +420,24 @@ def convert(item):
         "sellerProfileUrl": item.get("sellerProfileUrl") or item.get("profileUrl"),
         "phone": valid_phone(item.get("phone")),
         "sellerRating": item.get("sellerRating"),
-        # Source posting dates are distinct from when Muse first/last saw
-        # the listing. Never use a sync timestamp as the listing age.
-        "listedAt": source_posted_at(item, is_auction),
-        "firstSeenAt": normalize_source_timestamp(item.get("firstSeenAt")),
-        "lastSeenAt": normalize_source_timestamp(item.get("lastSeenAt")),
+        "postedAt": posted_at,
+        "postedAtSource": posted_source,
+        "postedAtApprox": item.get("postedAtApprox"),
+        "postedAtObservedAt": normalize_iso_utc(item.get("postedAtObservedAt")),
+        "sourceUpdatedAtApprox": item.get("sourceUpdatedAtApprox"),
+        "sourceUpdatedObservedAt": normalize_iso_utc(
+            item.get("sourceUpdatedObservedAt")),
+        "fetchedAt": fetched_at,
+        "syncedAt": synced_at,
+        # Legacy alias only; exactly postedAt, never fetched/synced/seen.
+        "listedAt": posted_at,
         # Primary link opens the actual bidding site (Copart/IAA)
         # when the lot is known; mirror kept as secondary details.
         "url": official or url,
         "officialUrl": official,
         "mirrorUrl": mirror,
         "imageUrl": image,
-        "catch": catch_text(item),
+        "catch": item.get("catchText") or item.get("profitNote") or "Verify title, price and availability with seller",
         "profitScore": item.get("profitScore"),
         "aboveGuidance": bool(item.get("aboveGuidance")),
         "drivetrain": item.get("drivetrain"),
@@ -463,8 +464,8 @@ def main(argv):
     out = Path(argv[2]) if len(argv) > 2 else Path(__file__).resolve().parent.parent / "data" / "facebook.json"
     text = sys.stdin.read() if src == "-" else Path(src).read_text()
     items = extract_listings(json.loads(text))
-    candidates = []
-    excluded_dealer_finance = excluded_out_of_area = excluded_unknown_distance = 0
+    synced_at = now_iso()
+    candidates, excluded_dealer_finance, excluded_distance = [], 0, 0
     for item in items:
         if not isinstance(item, dict) or item.get("hidden"):
             continue
@@ -475,13 +476,9 @@ def main(argv):
         if dealer_finance_reason(item):
             excluded_dealer_finance += 1
             continue
-        row = convert(item)
-        exclusion = focus_area_exclusion(row)
-        if exclusion == "out-of-area":
-            excluded_out_of_area += 1
-            continue
-        if exclusion == "unknown-distance":
-            excluded_unknown_distance += 1
+        row = convert(item, synced_at=synced_at)
+        if row is None:
+            excluded_distance += 1
             continue
         if not str(row.get("url") or "").startswith(("http://", "https://")):
             continue  # no usable ad link: never show a dead card
@@ -497,6 +494,11 @@ def main(argv):
             continue
         seen.add(key); seen.add(row["id"])
         listings.append(row)
+    listings.sort(key=lambda x: (
+        x["postedAt"] is None,
+        -(datetime.fromisoformat(x["postedAt"].replace("Z", "+00:00")).timestamp()
+          if x["postedAt"] else 0),
+        x["distanceMiles"]))
     with_phone = sum(1 for x in listings if x["phone"])
     by_source = {}
     for x in listings:
@@ -515,12 +517,14 @@ def main(argv):
                          "listingsKept": len(rows), "rawFound": len(rows),
                          "note": note})
     payload = {
-        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "generatedAt": synced_at,
+        "syncedAt": synced_at,
+        "baseZip": BASE_ZIP,
+        "radiusMiles": RADIUS_MILES,
+        "excludedDistance": excluded_distance,
         "source": "All Muse Vehicle Dashboard sources synced (Facebook, Copart, IAA, etc.)",
         "excludedDealerFinance": excluded_dealer_finance,
-        "excludedUnknownDistance": excluded_unknown_distance,
-        "excludedOutOfArea": excluded_out_of_area,
-        "note": "Private sellers and auctions only — dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. All listings must have a known distance within 800 miles of ZIP 30168. Confirm price, title and availability. No seller is messaged and nothing is bid on.",
+        "note": "Private sellers and auctions only — dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Only known distances within 800 miles of ZIP 30168 are kept. postedAt is the verified original source posting time or null; fetchedAt and syncedAt are separate; auctionDate is the sale date, not postedAt. Confirm price, title and availability. No seller is messaged and nothing is bid on.",
         "listings": listings,
         "coverage": coverage,
     }
@@ -530,8 +534,7 @@ def main(argv):
     counts = ", ".join(f"{k} {len(v)}" for k, v in sorted(by_source.items(), key=lambda kv: -len(kv[1])))
     print(f"Wrote {out}: {len(listings)} car(s) [{counts}], {with_phone} with phone, "
           f"{with_photo} with photo, {excluded_dealer_finance} dealer/finance excluded, "
-          f"{excluded_out_of_area} out-of-area and "
-          f"{excluded_unknown_distance} unknown-distance excluded.")
+          f"{excluded_distance} unknown/over-800-mile excluded.")
 
 
 if __name__ == "__main__":

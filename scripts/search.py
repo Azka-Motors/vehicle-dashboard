@@ -32,13 +32,13 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 
+from listing_rules import (BASE_LAT, BASE_LON, BASE_ZIP, RADIUS_MILES,
+                           haversine_miles, normalize_iso_utc, now_iso,
+                           verified_posted_at, within_radius)
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "listings.json"
 
-BASE_ZIP = "30168"
-BASE_CITY = "Austell, GA"
-BASE_LAT, BASE_LON = 33.8126, -84.6344  # Approximate center of ZIP 30168
-RADIUS_MILES = 800
 USER_AGENT = "Mozilla/5.0 (compatible; StandaloneVehicleDashboard/1.0; personal use)"
 TIMEOUT = 12  # per-request; sources also run in parallel (see main)
 
@@ -67,7 +67,7 @@ QUERIES = [
     ("ct200h", "ct 200h hybrid needs work"),
 ]
 
-# Craigslist city subdomains within ~800 mi of Austell.
+# Craigslist city subdomains that can fall within 800 mi of ZIP 30168.
 CRAIGSLIST_CITIES = [
     "atlanta", "savannah", "macon", "augusta", "columbusga", "athensga",
     "birmingham", "huntsville", "montgomery", "mobile",
@@ -77,11 +77,7 @@ CRAIGSLIST_CITIES = [
     "jacksonville", "orlando", "tampa", "miami", "fortmyers", "daytona",
     "gainesville", "tallahassee", "pensacola", "sarasota", "westpalmbeach",
     "louisville", "lexington", "cincinnati", "indianapolis", "stlouis",
-    "richmond", "norfolk", "washingtondc", "baltimore", "neworleans",
-    "jackson", "shreveport", "littlerock", "dallas", "houston",
-    "oklahomacity", "kansascity", "chicago", "detroit", "cleveland",
-    "columbus", "pittsburgh", "philadelphia", "newyork", "buffalo",
-    "desmoines", "omaha",
+    "richmond", "norfolk", "washingtondc", "baltimore",
 ]
 
 # Approximate city coordinates for distance math (city, state) -> (lat, lon).
@@ -113,26 +109,22 @@ CITY_COORDS = {
     ("Chicago", "IL"): (41.878, -87.630), ("Dallas", "TX"): (32.777, -96.797),
     ("Houston", "TX"): (29.760, -95.370), ("Denver", "CO"): (39.739, -104.990),
     ("Killeen", "TX"): (31.117, -97.728), ("Lewisville", "TX"): (33.046, -96.994),
-    ("New Orleans", "LA"): (29.951, -90.072), ("Jackson", "MS"): (32.299, -90.184),
-    ("Shreveport", "LA"): (32.525, -93.750), ("Little Rock", "AR"): (34.747, -92.289),
-    ("Oklahoma City", "OK"): (35.468, -97.516), ("Kansas City", "MO"): (39.100, -94.578),
-    ("Detroit", "MI"): (42.331, -83.046), ("Cleveland", "OH"): (41.499, -81.694),
-    ("Columbus", "OH"): (39.961, -82.999), ("Pittsburgh", "PA"): (40.441, -79.996),
-    ("Philadelphia", "PA"): (39.953, -75.163), ("New York", "NY"): (40.713, -74.006),
-    ("Buffalo", "NY"): (42.886, -78.878), ("Des Moines", "IA"): (41.586, -93.625),
-    ("Omaha", "NE"): (41.256, -95.934),
+    ("Austell", "GA"): (33.812, -84.634), ("Marietta", "GA"): (33.953, -84.550),
+    ("Stone Mountain", "GA"): (33.808, -84.145), ("Conyers", "GA"): (33.668, -84.018),
+    ("Ocean Ridge", "FL"): (26.546, -80.050), ("Boynton Beach", "FL"): (26.525, -80.066),
+    ("Fort Lauderdale", "FL"): (26.122, -80.137), ("San Antonio", "TX"): (29.425, -98.494),
+    ("Austin", "TX"): (30.267, -97.743), ("New Orleans", "LA"): (29.951, -90.072),
+    ("Baton Rouge", "LA"): (30.451, -91.147), ("Little Rock", "AR"): (34.746, -92.289),
+    ("Jackson", "MS"): (32.299, -90.185), ("Columbia", "MO"): (38.952, -92.334),
+    ("Kansas City", "MO"): (39.100, -94.579), ("Pittsburgh", "PA"): (40.441, -79.991),
+    ("Philadelphia", "PA"): (39.953, -75.165), ("New York", "NY"): (40.713, -74.006),
+    ("Columbus", "OH"): (39.961, -82.999), ("Cleveland", "OH"): (41.499, -81.694),
+    ("Detroit", "MI"): (42.331, -83.046), ("Milwaukee", "WI"): (43.039, -87.907),
+    ("Raleigh", "NC"): (35.780, -78.639), ("Durham", "NC"): (35.994, -78.899),
+    ("Fayetteville", "NC"): (35.053, -78.879), ("Wilson", "NC"): (35.721, -77.915),
+    ("Carrboro", "NC"): (35.910, -79.075), ("La Vergne", "TN"): (36.012, -86.582),
 }
 
-STATE_CENTERS = {  # fallback when only the state is known (rough, flagged)
-    "GA": (32.7, -83.4), "FL": (28.6, -81.7), "AL": (32.8, -86.8),
-    "TN": (35.9, -86.4), "SC": (33.9, -80.9), "NC": (35.5, -79.4),
-    "KY": (37.8, -84.9), "VA": (37.5, -78.7), "MD": (39.0, -76.8),
-    "OH": (40.3, -82.8), "IN": (39.9, -86.3), "IL": (40.0, -89.2),
-    "MO": (38.4, -92.5), "TX": (31.5, -99.3), "CO": (39.0, -105.5),
-    "LA": (31.0, -92.0), "MS": (32.7, -89.7), "AR": (34.8, -92.2),
-    "OK": (35.6, -97.5), "MI": (43.3, -84.5), "PA": (40.9, -77.8),
-    "NY": (42.9, -75.5), "IA": (42.1, -93.5), "NE": (41.5, -99.8),
-}
 
 HIGH_TRIMS = ["prime advanced", "prime limited", "prime xle", "prime xse",
               "four touring", "prius four", "prius xle", "prius limited"]
@@ -351,10 +343,6 @@ def filter_dealer_finance(listings):
 
 
 # ---------------------------------------------------------------- helpers
-def now_iso():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
-
-
 def fetch(url, accept="text/html,application/xhtml+xml,application/rss+xml,*/*"):
     """One read-only GET. Returns (status, text) or raises."""
     req = urllib.request.Request(url, headers={
@@ -387,46 +375,6 @@ def money(value):
         return None
 
 
-_POSTED_DATE_FIELDS = (
-    "postedAt", "posted_at", "datePosted", "date_posted",
-    "listingDate", "listing_date",
-    "dateCreated", "date_created",
-    "publishedAt", "published_at", "publishedTime", "published_time",
-    "postDate", "post_date",
-)
-
-
-def source_posted_at(*records):
-    """Read an actual source posting time, excluding crawl/first-seen times."""
-    for record in records:
-        if not isinstance(record, dict):
-            continue
-        for key in _POSTED_DATE_FIELDS:
-            value = record.get(key)
-            if value is None or value == "":
-                continue
-            if isinstance(value, (int, float)) and not isinstance(value, bool):
-                timestamp = float(value)
-                if timestamp > 10**12:
-                    timestamp /= 1000
-                try:
-                    return datetime.fromtimestamp(timestamp, timezone.utc).isoformat()
-                except (OverflowError, OSError, ValueError):
-                    continue
-            value = str(value).strip()
-            if value:
-                if re.fullmatch(r"\d{10,13}", value):
-                    timestamp = float(value)
-                    if len(value) == 13:
-                        timestamp /= 1000
-                    try:
-                        return datetime.fromtimestamp(timestamp, timezone.utc).isoformat()
-                    except (OverflowError, OSError, ValueError):
-                        continue
-                return value
-    return None
-
-
 def extract_year(text):
     m = re.search(r"\b(19[9]\d|20[0-2]\d)\b", text or "")
     return int(m.group(1)) if m else None
@@ -443,22 +391,14 @@ def extract_mileage(text):
     return None
 
 
-def haversine_miles(lat, lon):
-    r = 3958.8
-    p1, p2 = math.radians(BASE_LAT), math.radians(lat)
-    dp = math.radians(lat - BASE_LAT)
-    dl = math.radians(lon - BASE_LON)
-    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return round(2 * r * math.asin(math.sqrt(a)))
-
-
 def distance_for(city, state):
-    """(miles or None, approximate bool)"""
+    """(miles from ZIP 30168 or None, approximate bool).
+
+    Strict rule: a state-only guess is not a known distance. Unknown
+    city/state pairs return None and classify() excludes them.
+    """
     if city and state and (city, state) in CITY_COORDS:
         lat, lon = CITY_COORDS[(city, state)]
-        return haversine_miles(lat, lon), False
-    if state and state in STATE_CENTERS:
-        lat, lon = STATE_CENTERS[state]
         return haversine_miles(lat, lon), True
     return None, True
 
@@ -537,7 +477,7 @@ def damage_note(text):
 def classify(raw):
     """
     raw: dict with title, description, price, url, imageUrl, source,
-         city, state, mileage, listedAt, sellerType
+         city, state, mileage, postedAt, postedAtSource, fetchedAt, sellerType
     Returns a finished listing dict, or None if it does not match
     Pashtunzai's rules.
     """
@@ -664,8 +604,8 @@ def classify(raw):
         city, state = parse_city_state(text)
     dist, approx = distance_for(city, state)
     florida = state == "FL"
-    if dist is None or dist > RADIUS_MILES:
-        return None
+    if not within_radius(dist):
+        return None  # strict: known distance, <=800 mi from ZIP 30168, every category
 
     mileage = raw.get("mileage") or extract_mileage(text)
 
@@ -703,6 +643,15 @@ def classify(raw):
     if real_price is None:
         catch_bits.append("Real price unknown")
 
+    posted_at, posted_source = verified_posted_at(
+        raw.get("source"), raw.get("postedAt"), raw.get("postedAtSource"))
+    fetched_at = normalize_iso_utc(raw.get("fetchedAt")) or now_iso()
+    is_auction = _is_auction_item(raw)
+    auction_date = raw.get("auctionDate") or raw.get("saleDate")
+    if is_auction and not auction_date:
+        # Legacy auction feeds put the sale date in listingDate/listedAt.
+        auction_date = raw.get("listingDate") or raw.get("listedAt")
+
     return {
         "id": hashlib.sha1(raw["url"].encode()).hexdigest()[:16],
         "category": category,
@@ -714,7 +663,9 @@ def classify(raw):
         "city": city,
         "state": state,
         "distanceMiles": dist,
-        "distanceApprox": approx if dist is not None else None,
+        "distanceApprox": approx,
+        "distanceFromZip": BASE_ZIP,
+        "radiusMiles": RADIUS_MILES,
         "florida": florida,
         "titleStatus": ts,
         "damage": damage_note(text),
@@ -726,7 +677,19 @@ def classify(raw):
         "sellerProfileUrl": raw.get("sellerProfileUrl") or raw.get("profileUrl"),
         "phone": extract_phone(raw.get("phone") or "") or extract_phone(text),
         "sellerRating": raw.get("sellerRating"),
-        "listedAt": raw.get("listedAt"),
+        "postedAt": posted_at,
+        "postedAtSource": posted_source,
+        "postedAtApprox": raw.get("postedAtApprox"),
+        "postedAtObservedAt": normalize_iso_utc(raw.get("postedAtObservedAt")),
+        "sourceUpdatedAtApprox": raw.get("sourceUpdatedAtApprox"),
+        "sourceUpdatedObservedAt": normalize_iso_utc(
+            raw.get("sourceUpdatedObservedAt")),
+        "fetchedAt": fetched_at,
+        "syncedAt": None,
+        "auctionDate": auction_date,
+        "isAuction": is_auction,
+        # Legacy alias only; it is exactly postedAt, never fetched/synced.
+        "listedAt": posted_at,
         "url": raw["url"],
         "imageUrl": raw.get("imageUrl"),
         "catch": "; ".join(catch_bits),
@@ -781,9 +744,7 @@ def search_craigslist():
     for city in CRAIGSLIST_CITIES:
         for q in city_queries:
             url = (f"https://{city}.craigslist.org/search/cto?"
-                   + urllib.parse.urlencode({
-                       "query": q, "format": "rss", "postal": BASE_ZIP,
-                       "search_distance": RADIUS_MILES}))
+                   + urllib.parse.urlencode({"query": q, "format": "rss"}))
             res.queries_run += 1
             try:
                 status, text = fetch(url, accept="application/rss+xml,*/*")
@@ -816,7 +777,10 @@ def parse_rss(text, source, city_hint=None):
         title = grab("title")
         link = grab("link")
         desc = grab("description")
-        date = grab("{http://purl.org/dc/elements/1.1/}date") or grab("pubDate")
+        dc_date = grab("{http://purl.org/dc/elements/1.1/}date")
+        pub_date = grab("pubDate")
+        date = dc_date or pub_date
+        date_field = "dc:date" if dc_date else "pubDate" if pub_date else None
         image = None
         for el in item.iter():
             if el.tag.endswith("enclosure") and el.get("resource"):
@@ -831,45 +795,25 @@ def parse_rss(text, source, city_hint=None):
             price = int(m.group(1).replace(",", ""))
         city, state = parse_city_state(desc)
         if not city and city_hint:
-            hint = {
-                "atlanta": ("Atlanta", "GA"), "savannah": ("Savannah", "GA"),
-                "macon": ("Macon", "GA"), "augusta": ("Augusta", "GA"),
-                "columbusga": ("Columbus", "GA"), "athensga": ("Athens", "GA"),
-                "birmingham": ("Birmingham", "AL"), "huntsville": ("Huntsville", "AL"),
-                "montgomery": ("Montgomery", "AL"), "mobile": ("Mobile", "AL"),
-                "nashville": ("Nashville", "TN"), "knoxville": ("Knoxville", "TN"),
-                "chattanooga": ("Chattanooga", "TN"), "memphis": ("Memphis", "TN"),
-                "charlotte": ("Charlotte", "NC"), "raleigh": ("Raleigh", "NC"),
-                "greensboro": ("Greensboro", "NC"), "asheville": ("Asheville", "NC"),
-                "wilmington": ("Wilmington", "NC"), "greenville": ("Greenville", "SC"),
-                "columbia": ("Columbia", "SC"), "charleston": ("Charleston", "SC"),
-                "jacksonville": ("Jacksonville", "FL"), "orlando": ("Orlando", "FL"),
-                "tampa": ("Tampa", "FL"), "miami": ("Miami", "FL"),
-                "fortmyers": ("Fort Myers", "FL"), "daytona": ("Daytona Beach", "FL"),
-                "gainesville": ("Gainesville", "FL"), "tallahassee": ("Tallahassee", "FL"),
-                "pensacola": ("Pensacola", "FL"), "sarasota": ("Sarasota", "FL"),
-                "westpalmbeach": ("West Palm Beach", "FL"),
-                "louisville": ("Louisville", "KY"), "lexington": ("Lexington", "KY"),
-                "cincinnati": ("Cincinnati", "OH"), "indianapolis": ("Indianapolis", "IN"),
-                "stlouis": ("St. Louis", "MO"), "richmond": ("Richmond", "VA"),
-                "norfolk": ("Norfolk", "VA"), "washingtondc": ("Washington", "DC"),
-                "baltimore": ("Baltimore", "MD"), "neworleans": ("New Orleans", "LA"),
-                "jackson": ("Jackson", "MS"), "shreveport": ("Shreveport", "LA"),
-                "littlerock": ("Little Rock", "AR"), "dallas": ("Dallas", "TX"),
-                "houston": ("Houston", "TX"), "oklahomacity": ("Oklahoma City", "OK"),
-                "kansascity": ("Kansas City", "MO"), "chicago": ("Chicago", "IL"),
-                "detroit": ("Detroit", "MI"), "cleveland": ("Cleveland", "OH"),
-                "columbus": ("Columbus", "OH"), "pittsburgh": ("Pittsburgh", "PA"),
-                "philadelphia": ("Philadelphia", "PA"), "newyork": ("New York", "NY"),
-                "buffalo": ("Buffalo", "NY"), "desmoines": ("Des Moines", "IA"),
-                "omaha": ("Omaha", "NE"),
-            }
+            hint = {"atlanta": ("Atlanta", "GA"), "savannah": ("Savannah", "GA"),
+                    "macon": ("Macon", "GA"), "augusta": ("Augusta", "GA"),
+                    "jacksonville": ("Jacksonville", "FL"), "orlando": ("Orlando", "FL"),
+                    "tampa": ("Tampa", "FL"), "miami": ("Miami", "FL"),
+                    "nashville": ("Nashville", "TN"), "charlotte": ("Charlotte", "NC"),
+                    "birmingham": ("Birmingham", "AL"), "memphis": ("Memphis", "TN"),
+                    "louisville": ("Louisville", "KY"), "richmond": ("Richmond", "VA"),
+                    "baltimore": ("Baltimore", "MD"), "indianapolis": ("Indianapolis", "IN"),
+                    "cincinnati": ("Cincinnati", "OH"), "stlouis": ("St. Louis", "MO")}
             city, state = hint.get(city_hint, (None, None))
         out.append({
             "title": re.sub(r"\s*-\s*\$[\d,]+\s*$", "", title),
             "description": desc, "price": price, "url": link,
             "imageUrl": image, "source": source, "city": city,
-            "state": state, "listedAt": date or None,
+            "state": state,
+            "postedAt": normalize_iso_utc(date),
+            "postedAtSource": (f"Craigslist RSS {date_field}"
+                               if date_field and normalize_iso_utc(date) else None),
+            "fetchedAt": now_iso(),
             "sellerType": "Private — Craigslist owner",
             "_cityHint": city_hint,
         })
@@ -893,7 +837,7 @@ OFFERUP_EXTRA_QUERIES = [
 def _offerup_query(q):
     """One OfferUp search page -> (raw listings, ok bool)."""
     url = "https://offerup.com/search?" + urllib.parse.urlencode(
-        {"q": q, "radius": str(RADIUS_MILES)})
+        {"q": q, "radius": "500"})
     try:
         status, text = fetch(url)
         if status != 200:
@@ -925,7 +869,11 @@ def _offerup_query(q):
             "imageUrl": (listing.get("image") or {}).get("url"),
             "source": "OfferUp", "city": city, "state": state,
             "mileage": listing.get("vehicleMiles"),
-            "listedAt": source_posted_at(listing, tile),
+            # The public OfferUp search feed has no posting-time field.
+            # Do not substitute fetch time or a detail page's Last updated.
+            "postedAt": None,
+            "postedAtSource": None,
+            "fetchedAt": now_iso(),
             "sellerType": "OfferUp seller (type not shown in feed)",
             "sellerName": owner.get("name") or owner.get("displayName")
                           or listing.get("sellerName"),
@@ -953,8 +901,8 @@ def search_offerup():
         res.errors.append("Site blocks automatic search")
         res.errors.append("Use the tap-to-search buttons on the dashboard")
     else:
-        res.errors.append("Searched automatically; cars outside 800 miles "
-                          "or with unknown distance are dropped")
+        res.errors.append("Searched automatically; unknown-distance cars and "
+                          "cars outside 800 miles of ZIP 30168 are dropped")
     return res
 
 
@@ -969,7 +917,7 @@ def search_truecar():
 
     def one(slug):
         url = (f"https://www.truecar.com/used-cars-for-sale/listings/{slug}"
-               f"/location-austell-ga/?searchRadius={RADIUS_MILES}")
+               "/location-atlanta-ga/?searchRadius=800")
         try:
             status, text = fetch(url)
             if status != 200:
@@ -1012,7 +960,7 @@ def search_truecar():
                         "imageUrl": image,
                         "source": "TrueCar", "city": None, "state": None,
                         "mileage": mileage,
-                        "listedAt": None,
+                        "postedAt": None, "postedAtSource": None, "fetchedAt": now_iso(),
                         "sellerType": f"Dealer on TrueCar ({seller})" if seller
                                       else "Dealer on TrueCar",
                     })
@@ -1089,7 +1037,7 @@ def generic_page_search(name, url_template, link_pattern):
                 res.raw.append({
                     "title": label, "description": "", "price": price,
                     "url": full, "imageUrl": None, "source": name,
-                    "city": None, "state": None, "listedAt": None,
+                    "city": None, "state": None, "postedAt": None, "postedAtSource": None, "fetchedAt": now_iso(),
                     "sellerType": f"{name} seller (seller type not shown)",
                 })
                 added += 1
@@ -1148,8 +1096,7 @@ def main():
         search_offerup,
         lambda: generic_page_search(
             "eBay Motors",
-            f"https://www.ebay.com/sch/Cars-Trucks/6001/i.html?_nkw={{q}}"
-            f"&_sop=10&_stpos={BASE_ZIP}&_sadis={RADIUS_MILES}",
+            "https://www.ebay.com/sch/Cars-Trucks/6001/i.html?_nkw={q}&_sop=10",
             r'href="(https://www\.ebay\.com/itm/[^"]+)"[^>]*>(.*?)</a>'),
         lambda: generic_page_search(
             "Copart",
@@ -1161,18 +1108,18 @@ def main():
             r'href="(/VehicleDetail/[^"]+|/vehicledetail/[^"]+)"[^>]*>(.*?)</a>'),
         lambda: generic_page_search(
             "Cars.com",
-            f"https://www.cars.com/shopping/results/?stock_type=used&zip={BASE_ZIP}"
-            f"&maximum_distance={RADIUS_MILES}&seller_type[]=private_seller&keyword={{q}}",
+            "https://www.cars.com/shopping/results/?stock_type=used&zip=30168"
+            "&maximum_distance=800&seller_type[]=private_seller&keyword={q}",
             r'href="(/vehicledetail/[^"]+)"[^>]*>(.*?)</a>'),
         lambda: generic_page_search(
             "Autotrader",
-            f"https://www.autotrader.com/cars-for-sale/all-cars/austell-ga"
-            f"?zip={BASE_ZIP}&searchRadius={RADIUS_MILES}&keywordPhrases={{q}}",
+            "https://www.autotrader.com/cars-for-sale/all-cars/atlanta-ga"
+            "?zip=30168&searchRadius=800&keywordPhrases={q}",
             r'href="(/cars-for-sale/vehicledetails/[^"]+)"[^>]*>(.*?)</a>'),
         lambda: generic_page_search(
             "CarGurus",
             "https://www.cargurus.com/Cars/inventorylisting/"
-            f"viewDetailsFilterViewInventoryListing.action?zip={BASE_ZIP}&distance={RADIUS_MILES}",
+            "viewDetailsFilterViewInventoryListing.action?zip=30168&distance=800",
             r'href="(/Cars/inventorylisting/[^"]+)"[^>]*>(.*?)</a>'),
     ]
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(jobs)) as pool:
@@ -1207,8 +1154,12 @@ def main():
         kept_by_source[item.get("source")] = \
             kept_by_source.get(item.get("source"), 0) + 1
 
-    listings.sort(key=lambda x: (-(x["profitScore"] or 0),
-                                 x["price"] if x["price"] is not None else 10**9))
+    listings.sort(key=lambda x: (
+        x["postedAt"] is None,
+        -(datetime.fromisoformat(x["postedAt"].replace("Z", "+00:00")).timestamp()
+          if x["postedAt"] else 0),
+        -(x["profitScore"] or 0),
+        x["price"] if x["price"] is not None else 10**9))
 
     high_trim = [x for x in listings
                  if x["category"] == "prius-high-trim" and x["price"]]
@@ -1230,13 +1181,17 @@ def main():
     payload = {
         "generatedAt": now_iso(),
         "startedAt": started,
-        "base": f"{BASE_CITY} {BASE_ZIP}",
+        "base": "Austell, GA 30168",
+        "baseZip": BASE_ZIP,
         "radiusMiles": RADIUS_MILES,
         "searchSeconds": elapsed,
         "excludedDealerFinance": excluded_dealer_finance,
         "note": ("Private sellers and auctions only — dealer, dealer-fee "
                  "and finance/down-payment/monthly-payment listings are "
-                 "excluded. No seller is messaged and nothing is bid on, ever."),
+                 "excluded. Only known distances within 800 miles of ZIP "
+                 "30168 are kept. postedAt is the verified original source "
+                 "posting time or null; fetchedAt is separate. No seller is "
+                 "messaged and nothing is bid on, ever."),
         "listings": listings,
         "top3HighTrim": top3,
         "coverage": coverage,
