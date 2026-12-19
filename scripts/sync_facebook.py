@@ -17,7 +17,7 @@ import hashlib
 import json
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date
 from pathlib import Path
 
 from listing_rules import (BASE_ZIP, RADIUS_MILES, haversine_miles,
@@ -357,6 +357,57 @@ def _posted_fields(item, src, is_auction):
     return None, None
 
 
+def _eligibility_reason(item, row):
+    text = " ".join(str(v or "") for v in (
+        item.get("title"), item.get("damage"), item.get("catchText"),
+        item.get("profitNote"), item.get("titleStatus"), row.get("catch"),
+        row.get("damage"), row.get("titleStatus"), row.get("priceLabel"))).lower()
+    if re.search(r"not a car sale|service ad|official copart lot returned 404|"
+                 r"lot reported gone/404|ended/removed", text):
+        return "dead/service listing"
+    if "certificate of destruction" in text:
+        return "certificate of destruction"
+    if row.get("category") == "ct200h" and row.get("price") and row["price"] > 4500:
+        return "CT 200h over $4,500 cap"
+    if row.get("category") == "lx570" and not row.get("isAuction") \
+            and re.search(r"very clean|good tires", text) \
+            and not re.search(r"accident|wreck|front end|rear end|collision|flood|"
+                              r"non[- ]running|engine issue", text):
+        return "LX 570 without accident evidence"
+    try:
+        year = int(row.get("year"))
+    except (TypeError, ValueError):
+        year = None
+    if row.get("category") == "4runner" and year and row.get("price") \
+            and "unconfirmed" in str(row.get("drivetrain") or "").lower() \
+            and ((year >= 2018 and row["price"] < 6000)
+                 or (year >= 2014 and row["price"] < 4000)):
+        return "suspicious late-model 4Runner bait price"
+    if row.get("isAuction") and row.get("auctionDate"):
+        raw = str(row["auctionDate"])
+        try:
+            if "T" in raw:
+                moment = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+                if moment.tzinfo is None:
+                    moment = moment.replace(tzinfo=timezone.utc)
+                if moment < datetime.now(timezone.utc):
+                    return "past auction"
+            elif date.fromisoformat(raw[:10]) < datetime.now().date():
+                return "past auction"
+        except ValueError:
+            pass
+    return None
+
+
+def _clean_catch(row):
+    catch = str(row.get("catch") or "")
+    if row.get("phone"):
+        catch = re.sub(r"[^.;]*\bno phone\b[^.;]*(?:[.;]\s*)?", "", catch, flags=re.I)
+    catch = re.sub(r"[^.;]*(?:beyond 600 mi|~?\d{3,4} mi from (?:you|South Fulton))"
+                   r"[^.;]*(?:[.;]\s*)?", "", catch, flags=re.I)
+    return re.sub(r"\s{2,}", " ", catch).strip()
+
+
 def convert(item, synced_at=None):
     url = item.get("url") or ""
     src = source_name(item)
@@ -390,9 +441,12 @@ def convert(item, synced_at=None):
         flags.append("Auction — bid only if you decide; fees/tow extra")
     if item.get("drivetrain") and "unconfirmed" in str(item["drivetrain"]).lower():
         flags.append("V6/4x4 not proven")
+    category = category_for(item)
+    if category == "prius-high-trim" and is_auction:
+        category = "prius-2017-2026"  # high-trim section is private-seller only
     return {
         "id": lid,
-        "category": category_for(item),
+        "category": category,
         "title": item.get("title") or f"{src} listing",
         "year": item.get("year"),
         "price": price,
@@ -422,7 +476,7 @@ def convert(item, synced_at=None):
         "sellerRating": item.get("sellerRating"),
         "postedAt": posted_at,
         "postedAtSource": posted_source,
-        "postedAtApprox": item.get("postedAtApprox"),
+        "postedAtApprox": item.get("postedAtApprox") if isinstance(item.get("postedAtApprox"), str) else None,
         "postedAtObservedAt": normalize_iso_utc(item.get("postedAtObservedAt")),
         "sourceUpdatedAtApprox": item.get("sourceUpdatedAtApprox"),
         "sourceUpdatedObservedAt": normalize_iso_utc(
@@ -469,7 +523,7 @@ def main(argv):
     for item in items:
         if not isinstance(item, dict) or item.get("hidden"):
             continue
-        if str(item.get("status") or "").lower() in ("sold", "removed", "deleted"):
+        if str(item.get("status") or "").lower() in ("sold", "removed", "deleted", "ended"):
             continue
         # Check the original Muse row too: it may carry description /
         # seller fields that the converted card does not keep.
@@ -482,6 +536,9 @@ def main(argv):
             continue
         if not str(row.get("url") or "").startswith(("http://", "https://")):
             continue  # no usable ad link: never show a dead card
+        if _eligibility_reason(item, row):
+            continue
+        row["catch"] = _clean_catch(row)
         candidates.append(row)
     # Dealer/finance again on converted rows + dealer-like repeat
     # sellers (same id/profile/name/phone on 3+ distinct cars).
@@ -489,10 +546,15 @@ def main(argv):
     excluded_dealer_finance += excluded_repeat
     listings, seen = [], set()
     for row in candidates:
-        key = row["url"] or row["id"]
-        if not key or key in seen or row["id"] in seen:
+        keys = {row["url"], row["id"]}
+        if row.get("lotNumber"):
+            keys.add("lot:" + str(row["lotNumber"]))
+        if row.get("title") and row.get("price") is not None and row.get("city"):
+            keys.add("t:" + "|".join(str(row.get(k) or "").lower()
+                     for k in ("title", "price", "city", "state")))
+        if keys & seen:
             continue
-        seen.add(key); seen.add(row["id"])
+        seen.update(k for k in keys if k)
         listings.append(row)
     listings.sort(key=lambda x: (
         x["postedAt"] is None,

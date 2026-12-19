@@ -497,6 +497,10 @@ def classify(raw):
             and not re.search(r"\b(19|20)\d\d\b", title):
         return None
 
+    if any(w in t for w in ("not a car sale", "service ad",
+                            "certificate of destruction")):
+        return None
+
     # Private sellers + auctions only: exclude dealers, dealer fees and
     # every finance/down-payment/monthly-payment/enganche/inicial bait.
     if dealer_finance_reason(raw):
@@ -534,15 +538,19 @@ def classify(raw):
         # Any condition; problem cars especially wanted, guidance $4,500.
         if not year or year < 2010 or year > 2017:
             return None
+        if real_price and real_price > 4500:
+            return None  # CT 200h dashboard cap is $4,500
         category = "ct200h"
-        if not problem and real_price and real_price > 4500:
-            flags.append("above guidance (CT 200h cap $4,500)")
     elif is_lx:
         if not year or year < 2010:
             return None
         if not any(w in t for w in ("accident", "salvage", "wreck", "damaged",
                                     "damage", "rebuilt", "totaled", "flood")):
             return None  # LX 570 tab is accident cars only
+        if ("very clean" in t or "good tires" in t) and not any(
+                w in t for w in ("accident", "wreck", "front end", "rear end",
+                                 "collision", "flood", "non-running", "engine issue")):
+            return None
         category = "lx570"
     elif is_4runner:
         if not year or year < 2006:
@@ -556,6 +564,9 @@ def classify(raw):
             flags.append("unconfirmed-drivetrain")
             if real_price and real_price > 7000:
                 return None  # unconfirmed + expensive = skip
+            if real_price and ((year >= 2018 and real_price < 6000)
+                               or (year >= 2014 and real_price < 4000)):
+                return None  # suspicious late-model bait price
         category = "4runner"
     elif is_prius:
         if not year or year < 2010:
