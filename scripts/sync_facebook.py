@@ -383,6 +383,17 @@ def _eligibility_reason(item, row):
             and ((year >= 2018 and row["price"] < 6000)
                  or (year >= 2014 and row["price"] < 4000)):
         return "suspicious late-model 4Runner bait price"
+    if row.get("isAuction"):
+        timed = re.search(r"(20\d\d-\d\d-\d\d)\s+(\d{1,2}):(\d\d)\s*"
+                          r"(EST|EDT|CST|CDT|MST|MDT|PST|PDT)", text, re.I)
+        if timed:
+            offsets = {"EST":"-05:00","EDT":"-04:00","CST":"-06:00","CDT":"-05:00",
+                       "MST":"-07:00","MDT":"-06:00","PST":"-08:00","PDT":"-07:00"}
+            moment = datetime.fromisoformat(
+                f"{timed.group(1)}T{int(timed.group(2)):02d}:{timed.group(3)}:00"
+                f"{offsets[timed.group(4).upper()]}")
+            if moment < datetime.now(timezone.utc):
+                return "past auction"
     if row.get("isAuction") and row.get("auctionDate"):
         raw = str(row["auctionDate"])
         try:
