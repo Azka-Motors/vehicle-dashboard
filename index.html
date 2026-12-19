@@ -493,6 +493,64 @@
     *,*::before,*::after{transition:none!important; animation:none!important}
     html{scroll-behavior:auto}
   }
+
+  /* ---- Azka Motors premium theme (2026-12-19): deep emerald + gold,
+         warm ivory light mode, charcoal-emerald dark mode. ---- */
+  :root{
+    --bg:#f6f3ec; --panel:#fffdf8; --panel2:#f0eadd; --text:#17211b; --muted:#65736a;
+    --accent:#0a6b3a; --accent-2:#0f9d58; --gold:#c9a227; --gold-soft:#f3e5b8;
+    --line:#e2dccb; --radius:18px; --tools-bg:#f6f3ec;
+    --shadow:0 1px 2px rgba(23,33,27,.05),0 12px 32px rgba(23,33,27,.09);
+    --glow:#e7ddba; --header-bg:linear-gradient(120deg,#06231a 0%,#0a3d2a 55%,#0d5c3d 100%);
+    --header-sub:#d8e8dc;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0b100e; --panel:#151c18; --panel2:#1d2620; --text:#f0f3ee;
+      --muted:#a8b5aa; --accent:#2fbf71; --accent-2:#46d98a; --gold:#d8b84a;
+      --gold-soft:#3a3218; --line:#2a362e; --tools-bg:#0b100e;
+      --shadow:0 1px 2px rgba(0,0,0,.45),0 14px 36px rgba(0,0,0,.42);
+      --glow:#173d2a; --header-bg:linear-gradient(120deg,#04150e 0%,#072a1e 55%,#0a4530 100%);
+    }
+  }
+  body{background:
+    radial-gradient(1000px 420px at 15% -140px,var(--glow) 0,transparent 58%),
+    radial-gradient(900px 380px at 90% -160px,rgba(201,162,39,.16) 0,transparent 55%),
+    var(--bg)}
+  header{border-bottom:3px solid var(--gold); box-shadow:0 10px 30px rgba(6,35,26,.28)}
+  h1{font-size:26px; letter-spacing:-.03em}
+  h1::after{content:""; display:block; width:54px; height:3px; margin-top:7px;
+    border-radius:99px; background:linear-gradient(90deg,var(--gold),transparent)}
+  .sub{font-size:13.5px}
+  #searchBtn{background:linear-gradient(180deg,#12a35c,#08703c); color:#fff;
+    border:1px solid rgba(255,255,255,.25); box-shadow:0 10px 26px rgba(8,112,60,.38)}
+  .tools{backdrop-filter:none; -webkit-backdrop-filter:none;
+    box-shadow:0 8px 24px rgba(23,33,27,.08)}
+  .tab,.modelchip,.salebtn,.sortbtn,.chip{border-radius:999px; font-weight:750}
+  .tab.active,.modelchip.active,.salebtn.active,.sortbtn.active{
+    background:linear-gradient(180deg,#0f8a4d,#0a6b3a); color:#fff;
+    border-color:#0a6b3a; box-shadow:0 6px 18px rgba(10,107,58,.32)}
+  .chip.active{background:var(--gold); border-color:var(--gold); color:#241c04}
+  .card{border-radius:20px; overflow:hidden}
+  .card img{filter:saturate(1.04) contrast(1.02)}
+  .price{color:var(--accent); font-size:31px}
+  .price.above{color:#b45309}
+  .title{font-size:18px}
+  .badge{border-radius:999px; padding:5px 10px}
+  .badge.score{background:var(--gold-soft); color:#6b5410; border-color:var(--gold)}
+  @media (prefers-color-scheme:dark){ .badge.score{color:#f0d98a} }
+  .catch{border-left:4px solid var(--gold)}
+  .phone{background:linear-gradient(180deg,#0f8a4d,#0a6b3a); color:#fff; border-color:#0a6b3a}
+  .actions .open{background:linear-gradient(180deg,#0f8a4d,#0a6b3a); color:#fff}
+  section.box{border-radius:20px}
+  section.box h2{letter-spacing:-.02em}
+  .latestrow{border-radius:14px}
+  .latestrow .lp{color:var(--accent)}
+  .tapbtn{border-radius:15px}
+  .tapbtn:hover{border-color:var(--gold)}
+  .pincard{border-top:4px solid var(--gold)}
+  #pinUnlock{background:linear-gradient(180deg,#12a35c,#08703c); color:#fff}
+  footer{border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -1511,6 +1569,8 @@ function cleanCatch(x){
   let c = String(x.catch || "");
   if (phoneDigits(x.phone))
     c = c.replace(/[^.;]*\bno phone\b[^.;]*(?:[.;]\s*)?/gi, "");
+  if (safeUrl(x.imageUrl))
+    c = c.replace(/[^.;]*\bphoto not captured\b[^.;]*(?:[.;]\s*)?/gi, "");
   c = c.replace(/[^.;]*(?:beyond 600 mi|~?\d{3,4} mi from (?:you|South Fulton))[^.;]*(?:[.;]\s*)?/gi, "");
   return c.replace(/\s{2,}/g, " ").trim();
 }
