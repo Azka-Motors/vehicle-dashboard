@@ -551,6 +551,48 @@
   .pincard{border-top:4px solid var(--gold)}
   #pinUnlock{background:linear-gradient(180deg,#12a35c,#08703c); color:#fff}
   footer{border-top:1px solid var(--line)}
+
+  /* ---- Premium theme v2: richer, calmer, more luxurious ---- */
+  :root{--gold-2:#e6c65c;--emerald-2:#0d5c3d;--ink:#101814}
+  ::selection{background:var(--gold);color:#171204}
+  body{letter-spacing:-.006em}
+  header{background:
+    radial-gradient(700px 260px at 12% -80px,rgba(230,198,92,.34),transparent 60%),
+    radial-gradient(800px 300px at 92% -100px,rgba(47,191,113,.28),transparent 62%),
+    linear-gradient(120deg,#041b13 0%,#073b29 52%,#0a5a3c 100%)}
+  h1{font-size:30px;font-weight:900;text-shadow:0 2px 14px rgba(0,0,0,.28)}
+  .sub{color:#e2efe5;font-weight:600}
+  #status{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
+    border-radius:14px;padding:9px 12px;backdrop-filter:blur(8px)}
+  #searchBtn{background:linear-gradient(180deg,#e6c65c,#c9a227);color:#211806;
+    border-color:rgba(255,255,255,.45);box-shadow:0 12px 30px rgba(201,162,39,.42)}
+  #searchBtn:hover{filter:brightness(1.06)}
+  .tools{border-bottom:1px solid var(--line)}
+  .tab,.modelchip,.salebtn,.sortbtn,.chip{box-shadow:0 1px 2px rgba(16,24,20,.05)}
+  .tab.active,.modelchip.active,.salebtn.active,.sortbtn.active{
+    background:linear-gradient(180deg,#0d7a47,#075c35);border-color:#075c35}
+  .chip.active{background:linear-gradient(180deg,#e6c65c,#c9a227);color:#211806}
+  section.box{background:linear-gradient(180deg,var(--panel),color-mix(in srgb,var(--panel) 88%,var(--gold-soft)));
+    border-color:var(--line);box-shadow:var(--shadow)}
+  section.box h2{font-size:21px;font-weight:900}
+  .card{border:1px solid var(--line);box-shadow:0 2px 5px rgba(16,24,20,.05),0 16px 38px rgba(16,24,20,.09)}
+  @media(hover:hover){.card:hover{transform:translateY(-3px);border-color:var(--gold);
+    box-shadow:0 4px 8px rgba(16,24,20,.06),0 22px 48px rgba(16,24,20,.16)}}
+  .card .body{padding:16px}
+  .price{font-size:34px;font-weight:950}
+  .title{font-size:19px;font-weight:850}
+  .dist{font-weight:850}
+  .badge{font-size:12.5px;letter-spacing:.01em}
+  .catch{background:color-mix(in srgb,var(--gold-soft) 42%,var(--panel));border-radius:12px}
+  .actions a,.actions button{border-radius:13px;font-weight:850;min-height:44px}
+  .phone{border-radius:14px;font-size:17px;box-shadow:0 8px 22px rgba(10,107,58,.28)}
+  .latestrow{background:var(--panel);box-shadow:0 2px 10px rgba(16,24,20,.06)}
+  .latestrow:hover{border-color:var(--gold);transform:translateY(-1px)}
+  .filterbar input[type=search],.filtergrid select{border-radius:14px;min-height:46px}
+  .tapbtn{background:linear-gradient(180deg,var(--panel),var(--panel2));font-weight:800}
+  #showMore{background:linear-gradient(180deg,#0d7a47,#075c35);color:#fff;border-color:#075c35;
+    border-radius:999px;padding:14px 22px;font-weight:900;box-shadow:0 10px 26px rgba(7,92,53,.30)}
+  @media(max-width:640px){h1{font-size:25px}.price{font-size:30px}.card .body{padding:14px}}
 </style>
 </head>
 <body>

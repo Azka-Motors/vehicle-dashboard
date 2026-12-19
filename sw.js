@@ -2,7 +2,7 @@
 // App shell is cached so the dashboard opens instantly (and offline).
 // data/listings.json is always fetched fresh first, falling back to the
 // last saved copy when there is no connection.
-const CACHE = "vehicle-dashboard-v29";
+const CACHE = "vehicle-dashboard-v30";
 const SHELL = [
   "./",
   "./index.html",
