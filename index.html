@@ -1223,7 +1223,7 @@ function displayPrice(x){
   if (x.price != null) return fmt$(x.price);
   const label = String(x.priceLabel || "").trim();
   if (/placeholder/i.test(label)) return "Ask price — placeholder shown";
-  if (/buy it now|current bid|no bid/i.test(label)) return "Bid not shown";
+  if (/buy it now|current bid|no bid|no price shown|minimum bid/i.test(label)) return "Bid not shown";
   if (!label || /not stated/i.test(label)) return "Price not stated — ask seller";
   return label.length > 42 ? label.slice(0, 41).replace(/\s+\S*$/, "") + "…" : label;
 }
@@ -1503,7 +1503,7 @@ function shortPrice(x){
   if (x.price != null) return fmt$(x.price);
   const label = String(x.priceLabel || "");
   if (/placeholder/i.test(label)) return "Ask price";
-  if (/buy it now|current bid|no bid/i.test(label)) return "Bid not shown";
+  if (/buy it now|current bid|no bid|no price shown|minimum bid/i.test(label)) return "Bid not shown";
   if (!label || /not stated/i.test(label)) return "Price not stated";
   return label.length > 30 ? label.slice(0, 29).replace(/\s+\S*$/, "") + "…" : label;
 }
@@ -1787,7 +1787,7 @@ function renderTop3(){
       && x.price != null && x.price <= 8000)
     .sort((a,b) => (b.profitScore||0) - (a.profitScore||0)).slice(0, 3);
   if (!rows.length){ $("top3").innerHTML = ""; return; }
-  $("top3").innerHTML = `<section class="box"><h2>★ Top 3 private-seller high-trim Prius — best profit first</h2>` +
+  $("top3").innerHTML = `<section class="box"><h2>★ Top private-seller high-trim Prius — best profit first</h2>` +
     rows.map((x,i) => `<div class="top3row">
       <div><b>#${i+1}</b> <a href="${esc(primaryUrl(x) || "#")}" target="_blank" rel="noopener"
         style="color:var(--text)">${esc(x.title)}</a><br>
