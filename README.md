@@ -19,8 +19,11 @@ needed for it to run.
 - Lexus LX 570 2010 and up — accident cars only
 - Lexus CT 200h 2010 and up (US model years 2011–2017) — any condition,
   problem cars especially wanted, guidance $4,500 or less
-- Base: South Fulton, GA 30349. 600-mile focus, plus all of Florida
-  (flagged when past 600 miles)
+- Base: Austell, GA 30168. All models except high-trim Prius focus
+  on 600 miles plus all of Florida (flagged when past 600 miles).
+  High-trim Prius results are nationwide. Listings without a known
+  distance remain visible but are labeled as unknown, not treated as
+  confirmed local results.
 
 **Private sellers and auctions only.** Dealer listings, dealer-like
 repeat sellers (same seller id/profile/name/phone on 3+ distinct cars),
@@ -187,7 +190,7 @@ You need a free GitHub account. Nothing here costs money.
   Cars.com private sellers, Autotrader, CarGurus) and Facebook each get
   one-tap buttons that open
   the site already searched for the tab you picked — car type, year
-  range, price limit and Atlanta/South Fulton area filled in, newest
+  range, price limit and Austell area filled in, newest
   first where the site allows it.
 - "Which websites were checked?" uses plain colors: **🟢 green** =
   searched automatically for you (OfferUp), **🟡 yellow** = tap a

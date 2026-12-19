@@ -35,7 +35,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "listings.json"
 
-BASE_LAT, BASE_LON = 33.606313, -84.534249  # South Fulton, GA 30349
+BASE_ZIP = "30168"
+BASE_CITY = "Austell, GA"
+BASE_LAT, BASE_LON = 33.8126, -84.6344  # Approximate center of ZIP 30168
 RADIUS_MILES = 600
 USER_AGENT = "Mozilla/5.0 (compatible; StandaloneVehicleDashboard/1.0; personal use)"
 TIMEOUT = 12  # per-request; sources also run in parallel (see main)
@@ -65,7 +67,7 @@ QUERIES = [
     ("ct200h", "ct 200h hybrid needs work"),
 ]
 
-# Craigslist city subdomains within ~600 mi of South Fulton + all Florida.
+# Craigslist city subdomains within ~600 mi of Austell + all Florida.
 CRAIGSLIST_CITIES = [
     "atlanta", "savannah", "macon", "augusta", "columbusga", "athensga",
     "birmingham", "huntsville", "montgomery", "mobile",
@@ -1121,18 +1123,18 @@ def main():
             r'href="(/VehicleDetail/[^"]+|/vehicledetail/[^"]+)"[^>]*>(.*?)</a>'),
         lambda: generic_page_search(
             "Cars.com",
-            "https://www.cars.com/shopping/results/?stock_type=used&zip=30349"
+            f"https://www.cars.com/shopping/results/?stock_type=used&zip={BASE_ZIP}"
             "&maximum_distance=500&seller_type[]=private_seller&keyword={q}",
             r'href="(/vehicledetail/[^"]+)"[^>]*>(.*?)</a>'),
         lambda: generic_page_search(
             "Autotrader",
-            "https://www.autotrader.com/cars-for-sale/all-cars/atlanta-ga"
-            "?zip=30349&searchRadius=500&keywordPhrases={q}",
+            f"https://www.autotrader.com/cars-for-sale/all-cars/austell-ga"
+            f"?zip={BASE_ZIP}&searchRadius=500&keywordPhrases={{q}}",
             r'href="(/cars-for-sale/vehicledetails/[^"]+)"[^>]*>(.*?)</a>'),
         lambda: generic_page_search(
             "CarGurus",
             "https://www.cargurus.com/Cars/inventorylisting/"
-            "viewDetailsFilterViewInventoryListing.action?zip=30349&distance=500",
+            f"viewDetailsFilterViewInventoryListing.action?zip={BASE_ZIP}&distance=500",
             r'href="(/Cars/inventorylisting/[^"]+)"[^>]*>(.*?)</a>'),
     ]
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(jobs)) as pool:
@@ -1190,7 +1192,7 @@ def main():
     payload = {
         "generatedAt": now_iso(),
         "startedAt": started,
-        "base": "South Fulton, GA 30349",
+        "base": f"{BASE_CITY} {BASE_ZIP}",
         "radiusMiles": RADIUS_MILES,
         "searchSeconds": elapsed,
         "excludedDealerFinance": excluded_dealer_finance,

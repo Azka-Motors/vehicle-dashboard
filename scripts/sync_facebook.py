@@ -15,6 +15,7 @@ never bids.
 """
 import hashlib
 import json
+import math
 import re
 import sys
 from datetime import datetime, timezone
@@ -31,6 +32,20 @@ CATEGORY_MAP = {
     "lexus_ct200h": "ct200h",
     "lexus_ct_200h": "ct200h",
 }
+RADIUS_MILES = 600
+
+
+def outside_focus_area(item):
+    """Whether a known-distance listing is outside the saved search scope."""
+    if item.get("category") == "prius-high-trim":
+        return False
+    if item.get("florida") is True or str(item.get("state") or "").upper() == "FL":
+        return False
+    try:
+        distance = float(item.get("distanceMiles"))
+    except (TypeError, ValueError):
+        return False
+    return math.isfinite(distance) and distance > RADIUS_MILES
 
 
 def category_for(item):
@@ -433,7 +448,7 @@ def main(argv):
     out = Path(argv[2]) if len(argv) > 2 else Path(__file__).resolve().parent.parent / "data" / "facebook.json"
     text = sys.stdin.read() if src == "-" else Path(src).read_text()
     items = extract_listings(json.loads(text))
-    candidates, excluded_dealer_finance = [], 0
+    candidates, excluded_dealer_finance, excluded_out_of_area = [], 0, 0
     for item in items:
         if not isinstance(item, dict) or item.get("hidden"):
             continue
@@ -445,6 +460,9 @@ def main(argv):
             excluded_dealer_finance += 1
             continue
         row = convert(item)
+        if outside_focus_area(row):
+            excluded_out_of_area += 1
+            continue
         if not str(row.get("url") or "").startswith(("http://", "https://")):
             continue  # no usable ad link: never show a dead card
         candidates.append(row)
@@ -480,7 +498,8 @@ def main(argv):
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "source": "All Muse Vehicle Dashboard sources synced (Facebook, Copart, IAA, etc.)",
         "excludedDealerFinance": excluded_dealer_finance,
-        "note": "Private sellers and auctions only — dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Confirm price, title and availability. No seller is messaged and nothing is bid on.",
+        "excludedOutOfArea": excluded_out_of_area,
+        "note": "Private sellers and auctions only — dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Non-Florida listings beyond 600 miles are excluded except high-trim Prius, which is nationwide; listings with unknown distance remain visible. Confirm price, title and availability. No seller is messaged and nothing is bid on.",
         "listings": listings,
         "coverage": coverage,
     }
@@ -489,7 +508,8 @@ def main(argv):
     with_photo = sum(1 for x in listings if x["imageUrl"])
     counts = ", ".join(f"{k} {len(v)}" for k, v in sorted(by_source.items(), key=lambda kv: -len(kv[1])))
     print(f"Wrote {out}: {len(listings)} car(s) [{counts}], {with_phone} with phone, "
-          f"{with_photo} with photo, {excluded_dealer_finance} dealer/finance excluded.")
+          f"{with_photo} with photo, {excluded_dealer_finance} dealer/finance excluded, "
+          f"{excluded_out_of_area} out-of-area excluded.")
 
 
 if __name__ == "__main__":
