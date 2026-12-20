@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-20T19:27:53Z",
-  "startedAt": "2026-12-20T19:27:49Z",
+  "generatedAt": "2026-12-20T22:41:54Z",
+  "startedAt": "2026-12-20T22:41:49Z",
   "base": "Austell, GA 30168",
   "baseZip": "30168",
   "radiusMiles": 800,
-  "searchSeconds": 4.7,
+  "searchSeconds": 5.4,
   "excludedDealerFinance": 0,
   "note": "Private sellers and auctions only \u2014 dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Only known distances within 800 miles of ZIP 30168 are kept. postedAt is the verified original source posting time or null; fetchedAt is separate. No seller is messaged and nothing is bid on, ever.",
   "listings": [
@@ -38,7 +38,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-20T19:27:49Z",
+      "fetchedAt": "2026-12-20T22:41:50Z",
       "syncedAt": null,
       "auctionDate": null,
       "isAuction": false,
@@ -83,7 +83,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-20T19:27:49Z",
+      "fetchedAt": "2026-12-20T22:41:50Z",
       "syncedAt": null,
       "auctionDate": null,
       "isAuction": false,
@@ -128,7 +128,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-20T19:27:51Z",
+      "fetchedAt": "2026-12-20T22:41:51Z",
       "syncedAt": null,
       "auctionDate": null,
       "isAuction": false,
@@ -154,7 +154,7 @@
       "queriesRun": 1,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-20T19:27:53Z"
+      "checkedAt": "2026-12-20T22:41:54Z"
     },
     {
       "source": "OfferUp",
@@ -164,7 +164,7 @@
       "queriesRun": 36,
       "pagesLoaded": 25,
       "note": "Searched automatically; unknown-distance cars and cars outside 800 miles of ZIP 30168 are dropped",
-      "checkedAt": "2026-12-20T19:27:53Z"
+      "checkedAt": "2026-12-20T22:41:54Z"
     },
     {
       "source": "eBay Motors",
@@ -174,7 +174,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-20T19:27:53Z"
+      "checkedAt": "2026-12-20T22:41:54Z"
     },
     {
       "source": "Copart",
@@ -184,7 +184,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-20T19:27:53Z"
+      "checkedAt": "2026-12-20T22:41:54Z"
     },
     {
       "source": "IAA",
@@ -194,7 +194,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-20T19:27:53Z"
+      "checkedAt": "2026-12-20T22:41:54Z"
     },
     {
       "source": "Cars.com",
@@ -204,7 +204,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-20T19:27:53Z"
+      "checkedAt": "2026-12-20T22:41:54Z"
     },
     {
       "source": "Autotrader",
@@ -214,7 +214,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-20T19:27:53Z"
+      "checkedAt": "2026-12-20T22:41:54Z"
     },
     {
       "source": "CarGurus",
@@ -224,7 +224,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-20T19:27:53Z"
+      "checkedAt": "2026-12-20T22:41:54Z"
     },
     {
       "source": "Facebook Marketplace",
@@ -234,7 +234,7 @@
       "queriesRun": 0,
       "pagesLoaded": 0,
       "note": "Needs your own Facebook login, so Facebook ads and any phone numbers in them cannot be fetched automatically. Use the blue Facebook buttons and open the ad.",
-      "checkedAt": "2026-12-20T19:27:53Z"
+      "checkedAt": "2026-12-20T22:41:54Z"
     }
   ],
   "facebookLinks": [
