@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vehicles Search Dashboard — Azka Motors</title>
-<meta name="description" content="Cheap and problem Prius, 4Runner and Lexus LX 570 cars near South Fulton, GA.">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#0b2e25">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1210">
+<meta name="description" content="Cheap and problem Prius, 4Runner, Lexus CT 200h and LX 570 cars within 800 miles of ZIP 30168.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#0b2a5b">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a101c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -641,6 +641,57 @@
   .latestrow:hover,.tapbtn:hover{border-color:#4da3ff}
   .pincard{border-top-color:#1557c0}
   #pinUnlock{background:linear-gradient(180deg,#2b83e6,#1557c0);color:#fff}
+
+  /* ---- Photo-first clean look (2026-12-20): graphite + royal blue +
+         silver. Final override layer; behaviour unchanged. ---- */
+  header{padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:2px solid #4da3ff}
+  h1{font-size:21px;font-weight:850}
+  h1::after{display:none}
+  .sub{font-size:12px;line-height:1.4}
+  #searchBtn{margin-top:9px;padding:12px 16px;font-size:16.5px;border-radius:12px}
+  #status{margin-top:7px;padding:7px 10px;font-size:12px;border-radius:10px}
+  main{padding:10px}
+  .tools{margin:-10px -10px 10px;padding:7px 10px 8px;background:var(--tools-bg)}
+  .grid{gap:14px}
+  .card{border-radius:16px;box-shadow:0 1px 3px rgba(15,35,70,.08),0 10px 26px rgba(15,35,70,.10)}
+  .ph{position:relative;aspect-ratio:16/10;background:linear-gradient(110deg,var(--panel2) 30%,var(--gold-soft) 50%,var(--panel2) 70%);background-size:200% 100%;animation:vdshimmer 1.6s linear infinite}
+  .ph.done{animation:none;background:var(--img-bg,#e8eef6)}
+  @keyframes vdshimmer{to{background-position:-200% 0}}
+  .card img{width:100%;height:100%;aspect-ratio:16/10;object-fit:cover;display:block;opacity:0;transition:opacity .35s ease}
+  .card img.loaded{opacity:1}
+  .card.hero img{min-height:0}
+  .noimg{height:100%;min-height:150px;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;color:var(--muted);background:var(--panel2);font-size:13.5px;text-align:center;padding:14px}
+  .body{padding:12px 13px 13px;gap:6px}
+  .price{font-size:27px;font-weight:900;letter-spacing:-.02em}
+  .title{font-size:16.5px;font-weight:750;line-height:1.3}
+  .meta{font-size:13px;line-height:1.5}
+  .badge{font-size:11.5px;padding:4px 8px}
+  .catch{font-size:13px;padding:8px 10px}
+  .phone{min-height:48px;font-size:16px;border-radius:12px}
+  .actions{gap:7px;padding-top:7px}
+  .actions a,.actions button{min-height:44px;font-size:13.5px;border-radius:11px;padding:9px 5px}
+  section.box{border-radius:16px;padding:13px;margin:12px 0}
+  .latestrow img,.latestrow .nothumb{width:92px;height:68px;flex:0 0 92px;border-radius:10px;object-fit:cover}
+  .latestrow img{opacity:0;transition:opacity .35s ease;background:var(--panel2)}
+  .latestrow img.loaded{opacity:1}
+  @media(max-width:700px){
+    h1{font-size:19px}
+    .grid{grid-template-columns:1fr;gap:13px}
+    .card img,.noimg{height:auto}
+    .latestrow{grid-template-columns:92px minmax(0,1fr)}
+    .latestrow img,.latestrow .nothumb{grid-row:1/span 2;width:92px;height:68px}
+    .price{font-size:26px}
+  }
+  @media(min-width:701px){
+    .headwrap,main{max-width:1440px}
+    main{padding:12px 16px}
+    .tools{margin:-12px -16px 12px;padding:7px 16px 8px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(min(275px,100%),1fr));gap:15px}
+    .card img,.noimg{height:auto}
+    .price{font-size:25px}
+    .title{font-size:15.5px}
+  }
+  @media (prefers-reduced-motion:reduce){.ph{animation:none}.card img,.latestrow img{transition:none}}
 </style>
 </head>
 <body>
@@ -1833,7 +1884,65 @@ function renderModelBar(){
     b.addEventListener("click", () => { setModelFilter(def.key, b.dataset.modelfilter); render(); }));
 }
 
-function card(x, hero){
+
+/* Photo loading (2026-12-20 fix): native loading="lazy" left most
+   photos blank on iPhone/Mac Safari. Photos now load through an
+   IntersectionObserver with a large look-ahead margin, the first
+   cards load eagerly, a failed photo retries once, and only then
+   falls back to a "no photo" box. */
+function photoImg(url, alt, eager){
+  const u = safeUrl(url);
+  if (!u) return "";
+  return `<img ${eager ? `src="${esc(u)}" fetchpriority="high"` : `data-src="${esc(u)}"`} alt="${esc(alt || "")}" decoding="async" referrerpolicy="no-referrer" class="vdphoto">`;
+}
+let vdPhotoObserver = null;
+function vdPhotoFail(img){
+  if (!img.dataset.retried){
+    img.dataset.retried = "1";
+    const u = img.dataset.src || img.getAttribute("src");
+    setTimeout(() => { if (img.isConnected && u){ img.removeAttribute("src"); img.src = u; } }, 1200);
+    return;
+  }
+  const thumb = img.closest(".latestrow");
+  const ph = img.closest(".ph");
+  if (ph) ph.classList.add("done");
+  img.outerHTML = thumb
+    ? '<div class="nothumb">No photo</div>'
+    : '<div class="noimg">Photo could not load — open the listing to see it</div>';
+}
+function vdPhotoStart(img){
+  if (img.dataset.started) return;
+  img.dataset.started = "1";
+  img.addEventListener("load", () => {
+    img.classList.add("loaded");
+    const ph = img.closest(".ph"); if (ph) ph.classList.add("done");
+  });
+  img.addEventListener("error", () => vdPhotoFail(img));
+  if (img.dataset.src && !img.getAttribute("src")) img.src = img.dataset.src;
+  if (img.complete && img.naturalWidth > 0){
+    img.classList.add("loaded");
+    const ph = img.closest(".ph"); if (ph) ph.classList.add("done");
+  }
+}
+function initPhotos(root){
+  const imgs = (root || document).querySelectorAll("img.vdphoto:not([data-started])");
+  if (!("IntersectionObserver" in window)){
+    imgs.forEach(vdPhotoStart); return;
+  }
+  if (!vdPhotoObserver){
+    vdPhotoObserver = new IntersectionObserver(entries => {
+      for (const e of entries){
+        if (e.isIntersecting){ vdPhotoObserver.unobserve(e.target); vdPhotoStart(e.target); }
+      }
+    }, {rootMargin: "900px 0px"});
+  }
+  imgs.forEach(img => {
+    if (img.getAttribute("src")) vdPhotoStart(img);   // eager first cards
+    else vdPhotoObserver.observe(img);
+  });
+}
+
+function card(x, hero, idx){
   const saved = store.saved.has(x.id);
   const place = [x.city, x.state].filter(Boolean).join(", ") || "Location not stated";
   const dist = x.distanceMiles == null ? null :
@@ -1841,8 +1950,7 @@ function card(x, hero){
   const imgUrl = safeUrl(x.imageUrl), adUrl = primaryUrl(x), mirUrl = mirrorUrl(x);
   const ph = phoneLabel(x.phone), phDigits = phoneDigits(x.phone);
   const img = imgUrl
-    ? `<img src="${esc(imgUrl)}" alt="${esc(x.title)}" loading="lazy" referrerpolicy="no-referrer"
-         onerror="this.outerHTML='<div class=noimg>No photo loaded — open the listing to see it</div>'">`
+    ? photoImg(imgUrl, x.title, hero || (idx != null && idx < 6))
     : `<div class="noimg">No photo in the feed — open the listing to see it</div>`;
   const drop = priceDrop(x);
   const auc = auctionLabel(x);
@@ -1919,8 +2027,7 @@ function renderLatest(){
       const when = ago ? `<span class="ago">🕐 ${esc(ago)}</span> · `
         : x.auctionDate ? `🏷 Sale ${esc(String(x.auctionDate).slice(0,10))} · ` : "";
       return `<a class="latestrow" href="${esc(adUrl || "#")}" target="_blank" rel="noopener">
-        ${safeUrl(x.imageUrl) ? `<img src="${esc(safeUrl(x.imageUrl))}" alt="" loading="lazy" referrerpolicy="no-referrer"
-             onerror="this.outerHTML='<div class=nothumb>No photo</div>'">`
+        ${safeUrl(x.imageUrl) ? photoImg(x.imageUrl, "", true)
                      : `<div class="nothumb">No photo</div>`}
         <span class="lt"><b>${esc(x.title)}</b>
           <span class="lm">${when}${esc(x.source)}${place ? " · " + esc(place) : ""}${x.distanceMiles != null ? " · 📍 ~" + x.distanceMiles + " mi from ZIP 30168" : ""}${phoneLabel(x.phone) ? " · 📞 Has phone" : ""}</span></span>
@@ -2144,14 +2251,14 @@ function render(){
     ? rows.reduce((best, x) =>
         (x.profitScore ?? -1) > (best.profitScore ?? -1) ? x : best, rows[0]).id
     : null;
-  const limit = window.__vdLimit || 60;
-  $("grid").innerHTML = rows.slice(0, limit).map(x => card(x, x.id === heroId)).join("") +
+  const limit = window.__vdLimit || 36;
+  $("grid").innerHTML = rows.slice(0, limit).map((x, i) => card(x, x.id === heroId, i)).join("") +
     (rows.length > limit
       ? `<button class="clearbtn" id="showMore" style="grid-column:1/-1">Show more cars (${rows.length - limit} remaining)</button>`
       : "");
   const more = $("showMore");
   if (more) more.addEventListener("click", () => {
-    window.__vdLimit = limit + 60; render();
+    window.__vdLimit = limit + 36; render();
   });
   const empty = $("empty");
   if (!rows.length){
@@ -2183,6 +2290,7 @@ function render(){
       const x = byId(b.dataset.copy); if (!x || !primaryUrl(x)) { toast("No ad link for this car"); return; }
       toast(await copyText(primaryUrl(x)) ? "Link copied" : "Could not copy the link");
     }));
+  initPhotos(document);
 }
 
 function statusText(){
