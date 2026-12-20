@@ -1,24 +1,69 @@
 {
-  "generatedAt": "2026-12-19T23:22:22Z",
-  "startedAt": "2026-12-19T23:22:18Z",
+  "generatedAt": "2026-12-20T02:08:24Z",
+  "startedAt": "2026-12-20T02:08:18Z",
   "base": "Austell, GA 30168",
   "baseZip": "30168",
   "radiusMiles": 800,
-  "searchSeconds": 4.6,
+  "searchSeconds": 5.3,
   "excludedDealerFinance": 0,
   "note": "Private sellers and auctions only \u2014 dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Only known distances within 800 miles of ZIP 30168 are kept. postedAt is the verified original source posting time or null; fetchedAt is separate. No seller is messaged and nothing is bid on, ever.",
   "listings": [
     {
-      "id": "dd94080c330e18f6",
+      "id": "09208d1e1c6d1b3a",
+      "category": "prius-2010-2016",
+      "title": "2012 Toyota Prius",
+      "year": 2012,
+      "price": 300,
+      "priceLabel": "$300",
+      "mileage": 180000,
+      "city": "Philadelphia",
+      "state": "PA",
+      "distanceMiles": 673,
+      "distanceApprox": true,
+      "distanceFromZip": "30168",
+      "radiusMiles": 800,
+      "florida": false,
+      "titleStatus": "Title not stated",
+      "damage": "No problem stated in listing text",
+      "source": "OfferUp",
+      "sellerType": "OfferUp seller (type not shown in feed)",
+      "sellerName": null,
+      "sellerId": null,
+      "sellerProfileUrl": null,
+      "phone": null,
+      "sellerRating": null,
+      "postedAt": null,
+      "postedAtSource": null,
+      "postedAtApprox": null,
+      "postedAtObservedAt": null,
+      "sourceUpdatedAtApprox": null,
+      "sourceUpdatedObservedAt": null,
+      "fetchedAt": "2026-12-20T02:08:19Z",
+      "syncedAt": null,
+      "auctionDate": null,
+      "isAuction": false,
+      "listedAt": null,
+      "url": "https://offerup.com/item/detail/e761a1b7-e8fc-35ea-9577-4458d1a23244",
+      "imageUrl": "https://images.offerup.com/tEX_XicJtY4mcTRlNBcRd3J8pwc=/333x250/854c/854cd8b489964c3d8618e8a7bfac4e73.jpg",
+      "catch": "Title not stated \u2014 ask before traveling",
+      "profitScore": 79,
+      "aboveGuidance": false,
+      "drivetrain": null,
+      "flags": [
+        "cheap \u2014 problem not stated, ask why so cheap"
+      ]
+    },
+    {
+      "id": "6aa0ab90802d3509",
       "category": "prius-2010-2016",
       "title": "2010 Toyota Prius",
       "year": 2010,
-      "price": 2500,
-      "priceLabel": "$2,500",
-      "mileage": null,
-      "city": "Chicago",
-      "state": "IL",
-      "distanceMiles": 583,
+      "price": 300,
+      "priceLabel": "$300",
+      "mileage": 180000,
+      "city": "Philadelphia",
+      "state": "PA",
+      "distanceMiles": 673,
       "distanceApprox": true,
       "distanceFromZip": "30168",
       "radiusMiles": 800,
@@ -38,109 +83,19 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-19T23:22:19Z",
+      "fetchedAt": "2026-12-20T02:08:19Z",
       "syncedAt": null,
       "auctionDate": null,
       "isAuction": false,
       "listedAt": null,
-      "url": "https://offerup.com/item/detail/5b024e32-649b-3794-93d7-e707d0781fd6",
-      "imageUrl": "https://images.offerup.com/OSzGD2RAOoCUwKWJBNtM80pph9w=/250x542/73ac/73aca4e4cc4a46d194c1ead41e70fa8c.jpg",
+      "url": "https://offerup.com/item/detail/e0456a36-e8ad-3b62-996d-0552c0534bdf",
+      "imageUrl": "https://images.offerup.com/UwVJuy-uuZx0uhiXyLoFsZgsj74=/333x250/ec95/ec954679d0f44ba68d7a2975dd76421e.jpg",
       "catch": "Title not stated \u2014 ask before traveling",
-      "profitScore": 54,
+      "profitScore": 77,
       "aboveGuidance": false,
       "drivetrain": null,
       "flags": [
         "cheap \u2014 problem not stated, ask why so cheap"
-      ]
-    },
-    {
-      "id": "31b9003e603b2915",
-      "category": "prius-2010-2016",
-      "title": "2013 Toyota Prius",
-      "year": 2013,
-      "price": 3000,
-      "priceLabel": "$3,000",
-      "mileage": 223000,
-      "city": "Milwaukee",
-      "state": "WI",
-      "distanceMiles": 664,
-      "distanceApprox": true,
-      "distanceFromZip": "30168",
-      "radiusMiles": 800,
-      "florida": false,
-      "titleStatus": "Title not stated",
-      "damage": "No problem stated in listing text",
-      "source": "OfferUp",
-      "sellerType": "OfferUp seller (type not shown in feed)",
-      "sellerName": null,
-      "sellerId": null,
-      "sellerProfileUrl": null,
-      "phone": null,
-      "sellerRating": null,
-      "postedAt": null,
-      "postedAtSource": null,
-      "postedAtApprox": null,
-      "postedAtObservedAt": null,
-      "sourceUpdatedAtApprox": null,
-      "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-19T23:22:22Z",
-      "syncedAt": null,
-      "auctionDate": null,
-      "isAuction": false,
-      "listedAt": null,
-      "url": "https://offerup.com/item/detail/9752b211-bee1-360a-a5b2-9fa7c555e7c0",
-      "imageUrl": "https://images.offerup.com/aMpQOLe-4KgyhzfAjqUVydnHxWg=/250x331/0543/0543f890ee4f4199a638f69378161dd1.jpg",
-      "catch": "Title not stated \u2014 ask before traveling",
-      "profitScore": 50,
-      "aboveGuidance": false,
-      "drivetrain": null,
-      "flags": [
-        "cheap \u2014 problem not stated, ask why so cheap"
-      ]
-    },
-    {
-      "id": "7b0906d71f001af3",
-      "category": "4runner",
-      "title": "2006 Toyota 4Runner",
-      "year": 2006,
-      "price": 5800,
-      "priceLabel": "$5,800",
-      "mileage": 208000,
-      "city": "Chicago",
-      "state": "IL",
-      "distanceMiles": 583,
-      "distanceApprox": true,
-      "distanceFromZip": "30168",
-      "radiusMiles": 800,
-      "florida": false,
-      "titleStatus": "Title not stated",
-      "damage": "No problem stated in listing text",
-      "source": "OfferUp",
-      "sellerType": "OfferUp seller (type not shown in feed)",
-      "sellerName": null,
-      "sellerId": null,
-      "sellerProfileUrl": null,
-      "phone": null,
-      "sellerRating": null,
-      "postedAt": null,
-      "postedAtSource": null,
-      "postedAtApprox": null,
-      "postedAtObservedAt": null,
-      "sourceUpdatedAtApprox": null,
-      "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-19T23:22:20Z",
-      "syncedAt": null,
-      "auctionDate": null,
-      "isAuction": false,
-      "listedAt": null,
-      "url": "https://offerup.com/item/detail/ef6a2aec-533a-3b56-a545-82a6a21378f7",
-      "imageUrl": "https://images.offerup.com/0C_-gRuZVIYmWEcU04yvZoDctPw=/250x250/db67/db67c181136e4d3197b1376f75d04bfe.jpg",
-      "catch": "Title not stated \u2014 ask before traveling; V6/4x4 not proven",
-      "profitScore": 50,
-      "aboveGuidance": false,
-      "drivetrain": "Drivetrain UNCONFIRMED \u2014 verify V6 4x4 before paying",
-      "flags": [
-        "unconfirmed-drivetrain"
       ]
     }
   ],
@@ -154,17 +109,17 @@
       "queriesRun": 1,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-19T23:22:22Z"
+      "checkedAt": "2026-12-20T02:08:24Z"
     },
     {
       "source": "OfferUp",
       "status": "checked",
-      "listingsKept": 3,
-      "rawFound": 208,
+      "listingsKept": 2,
+      "rawFound": 277,
       "queriesRun": 36,
-      "pagesLoaded": 26,
+      "pagesLoaded": 36,
       "note": "Searched automatically; unknown-distance cars and cars outside 800 miles of ZIP 30168 are dropped",
-      "checkedAt": "2026-12-19T23:22:22Z"
+      "checkedAt": "2026-12-20T02:08:24Z"
     },
     {
       "source": "eBay Motors",
@@ -174,7 +129,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-19T23:22:22Z"
+      "checkedAt": "2026-12-20T02:08:24Z"
     },
     {
       "source": "Copart",
@@ -184,7 +139,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-19T23:22:22Z"
+      "checkedAt": "2026-12-20T02:08:24Z"
     },
     {
       "source": "IAA",
@@ -194,7 +149,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-19T23:22:22Z"
+      "checkedAt": "2026-12-20T02:08:24Z"
     },
     {
       "source": "Cars.com",
@@ -204,7 +159,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-19T23:22:22Z"
+      "checkedAt": "2026-12-20T02:08:24Z"
     },
     {
       "source": "Autotrader",
@@ -214,7 +169,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-19T23:22:22Z"
+      "checkedAt": "2026-12-20T02:08:24Z"
     },
     {
       "source": "CarGurus",
@@ -224,7 +179,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-19T23:22:22Z"
+      "checkedAt": "2026-12-20T02:08:24Z"
     },
     {
       "source": "Facebook Marketplace",
@@ -234,7 +189,7 @@
       "queriesRun": 0,
       "pagesLoaded": 0,
       "note": "Needs your own Facebook login, so Facebook ads and any phone numbers in them cannot be fetched automatically. Use the blue Facebook buttons and open the ad.",
-      "checkedAt": "2026-12-19T23:22:22Z"
+      "checkedAt": "2026-12-20T02:08:24Z"
     }
   ],
   "facebookLinks": [
