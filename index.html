@@ -692,6 +692,28 @@
     .title{font-size:15.5px}
   }
   @media (prefers-reduced-motion:reduce){.ph{animation:none}.card img,.latestrow img{transition:none}}
+
+  /* ---- Latest-strip overlap fix (2026-12-24): thumbnail column must
+         match thumbnail width at every width. The photo-first layer
+         widened thumbs to 92px while the desktop grid column stayed
+         72px, so thumbs covered title/price text. ---- */
+  .latestrow{display:grid;grid-template-columns:92px minmax(0,1fr);
+    grid-template-rows:auto auto;column-gap:12px;row-gap:2px;align-items:start;min-width:0}
+  .latestrow img,.latestrow .nothumb{grid-column:1;grid-row:1/span 2;
+    width:92px;height:68px;max-width:92px;flex:none}
+  .latestrow .lt{grid-column:2;grid-row:1;min-width:0;overflow:hidden}
+  .latestrow .lt b,.latestrow .lm{overflow-wrap:break-word}
+  .latestrow .lp{grid-column:2;grid-row:2;justify-self:start;max-width:100%;
+    text-align:left;white-space:normal;overflow-wrap:break-word}
+  @media(max-width:700px){
+    .latestrow{grid-template-columns:76px minmax(0,1fr);column-gap:10px}
+    .latestrow img,.latestrow .nothumb{width:76px;height:57px;max-width:76px}
+    header{padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+    h1{font-size:18px}
+    .sub{font-size:11px;line-height:1.35}
+    #searchBtn{margin-top:7px;padding:10px 12px;font-size:15px}
+    #status{margin-top:6px;padding:6px 9px;font-size:11px}
+  }
 </style>
 </head>
 <body>
@@ -712,8 +734,7 @@
 <header id="hdr">
   <div class="headwrap">
     <h1>🚗 Vehicles Search Dashboard</h1>
-    <div class="sub">Azka Motors · problem Prius · 4Runner V6 4x4 · LX 570 accident<br>
-      ZIP 30168 · within 800 miles only · dealer/finance excluded where detectable · seller type shown on each card</div>
+    <div class="sub">Azka Motors · problem Prius · 4Runner V6 4x4 · LX 570 accident · ZIP 30168 · within 800 miles only · dealer/finance excluded where detectable · seller type shown on each card</div>
     <button id="searchBtn">🔎 Search Cars Now</button>
     <div id="status">Loading latest cars…</div>
   </div>
