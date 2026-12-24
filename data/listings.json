@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-24T08:19:24Z",
-  "startedAt": "2026-12-24T08:19:21Z",
+  "generatedAt": "2026-12-24T15:49:49Z",
+  "startedAt": "2026-12-24T15:49:45Z",
   "base": "Austell, GA 30168",
   "baseZip": "30168",
   "radiusMiles": 800,
-  "searchSeconds": 3.7,
+  "searchSeconds": 4.0,
   "excludedDealerFinance": 0,
   "note": "Private sellers and auctions only \u2014 dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Only known distances within 800 miles of ZIP 30168 are kept. postedAt is the verified original source posting time or null; fetchedAt is separate. No seller is messaged and nothing is bid on, ever.",
   "listings": [
@@ -38,7 +38,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-24T08:19:24Z",
+      "fetchedAt": "2026-12-24T15:49:49Z",
       "syncedAt": null,
       "auctionDate": null,
       "isAuction": false,
@@ -83,7 +83,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-24T08:19:21Z",
+      "fetchedAt": "2026-12-24T15:49:45Z",
       "syncedAt": null,
       "auctionDate": null,
       "isAuction": false,
@@ -128,7 +128,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-24T08:19:21Z",
+      "fetchedAt": "2026-12-24T15:49:45Z",
       "syncedAt": null,
       "auctionDate": null,
       "isAuction": false,
@@ -173,7 +173,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-24T08:19:22Z",
+      "fetchedAt": "2026-12-24T15:49:46Z",
       "syncedAt": null,
       "auctionDate": null,
       "isAuction": false,
@@ -218,7 +218,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-24T08:19:22Z",
+      "fetchedAt": "2026-12-24T15:49:46Z",
       "syncedAt": null,
       "auctionDate": null,
       "isAuction": false,
@@ -263,7 +263,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-24T08:19:23Z",
+      "fetchedAt": "2026-12-24T15:49:48Z",
       "syncedAt": null,
       "auctionDate": null,
       "isAuction": false,
@@ -289,17 +289,17 @@
       "queriesRun": 1,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-24T08:19:24Z"
+      "checkedAt": "2026-12-24T15:49:49Z"
     },
     {
       "source": "OfferUp",
       "status": "checked",
       "listingsKept": 6,
-      "rawFound": 211,
+      "rawFound": 213,
       "queriesRun": 36,
       "pagesLoaded": 23,
       "note": "Searched automatically; unknown-distance cars and cars outside 800 miles of ZIP 30168 are dropped",
-      "checkedAt": "2026-12-24T08:19:24Z"
+      "checkedAt": "2026-12-24T15:49:49Z"
     },
     {
       "source": "eBay Motors",
@@ -309,7 +309,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-24T08:19:24Z"
+      "checkedAt": "2026-12-24T15:49:49Z"
     },
     {
       "source": "Copart",
@@ -319,7 +319,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-24T08:19:24Z"
+      "checkedAt": "2026-12-24T15:49:49Z"
     },
     {
       "source": "IAA",
@@ -329,7 +329,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-24T08:19:24Z"
+      "checkedAt": "2026-12-24T15:49:49Z"
     },
     {
       "source": "Cars.com",
@@ -339,7 +339,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-24T08:19:24Z"
+      "checkedAt": "2026-12-24T15:49:49Z"
     },
     {
       "source": "Autotrader",
@@ -349,7 +349,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-24T08:19:24Z"
+      "checkedAt": "2026-12-24T15:49:49Z"
     },
     {
       "source": "CarGurus",
@@ -359,7 +359,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-24T08:19:24Z"
+      "checkedAt": "2026-12-24T15:49:49Z"
     },
     {
       "source": "Facebook Marketplace",
@@ -369,7 +369,7 @@
       "queriesRun": 0,
       "pagesLoaded": 0,
       "note": "Needs your own Facebook login, so Facebook ads and any phone numbers in them cannot be fetched automatically. Use the blue Facebook buttons and open the ad.",
-      "checkedAt": "2026-12-24T08:19:24Z"
+      "checkedAt": "2026-12-24T15:49:49Z"
     }
   ],
   "facebookLinks": [
