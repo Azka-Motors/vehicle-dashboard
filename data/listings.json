@@ -1,104 +1,13 @@
 {
-  "generatedAt": "2026-12-25T08:36:42Z",
-  "startedAt": "2026-12-25T08:36:38Z",
+  "generatedAt": "2026-12-25T16:15:26Z",
+  "startedAt": "2026-12-25T16:15:22Z",
   "base": "Austell, GA 30168",
   "baseZip": "30168",
   "radiusMiles": 800,
-  "searchSeconds": 4.0,
+  "searchSeconds": 3.9,
   "excludedDealerFinance": 0,
   "note": "Private sellers and auctions only \u2014 dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Only known distances within 800 miles of ZIP 30168 are kept. postedAt is the verified original source posting time or null; fetchedAt is separate. No seller is messaged and nothing is bid on, ever.",
-  "listings": [
-    {
-      "id": "dd94080c330e18f6",
-      "category": "prius-2010-2016",
-      "title": "2010 Toyota Prius",
-      "year": 2010,
-      "price": 2500,
-      "priceLabel": "$2,500",
-      "mileage": null,
-      "city": "Chicago",
-      "state": "IL",
-      "distanceMiles": 583,
-      "distanceApprox": true,
-      "distanceFromZip": "30168",
-      "radiusMiles": 800,
-      "florida": false,
-      "titleStatus": "Title not stated",
-      "damage": "No problem stated in listing text",
-      "source": "OfferUp",
-      "sellerType": "OfferUp seller (type not shown in feed)",
-      "sellerName": null,
-      "sellerId": null,
-      "sellerProfileUrl": null,
-      "phone": null,
-      "sellerRating": null,
-      "postedAt": null,
-      "postedAtSource": null,
-      "postedAtApprox": null,
-      "postedAtObservedAt": null,
-      "sourceUpdatedAtApprox": null,
-      "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-25T08:36:39Z",
-      "syncedAt": null,
-      "auctionDate": null,
-      "isAuction": false,
-      "listedAt": null,
-      "url": "https://offerup.com/item/detail/5b024e32-649b-3794-93d7-e707d0781fd6",
-      "imageUrl": "https://images.offerup.com/OSzGD2RAOoCUwKWJBNtM80pph9w=/250x542/73ac/73aca4e4cc4a46d194c1ead41e70fa8c.jpg",
-      "catch": "Title not stated \u2014 ask before traveling",
-      "profitScore": 54,
-      "aboveGuidance": false,
-      "drivetrain": null,
-      "flags": [
-        "cheap \u2014 problem not stated, ask why so cheap"
-      ]
-    },
-    {
-      "id": "7b0906d71f001af3",
-      "category": "4runner",
-      "title": "2006 Toyota 4Runner",
-      "year": 2006,
-      "price": 5800,
-      "priceLabel": "$5,800",
-      "mileage": 208000,
-      "city": "Chicago",
-      "state": "IL",
-      "distanceMiles": 583,
-      "distanceApprox": true,
-      "distanceFromZip": "30168",
-      "radiusMiles": 800,
-      "florida": false,
-      "titleStatus": "Title not stated",
-      "damage": "No problem stated in listing text",
-      "source": "OfferUp",
-      "sellerType": "OfferUp seller (type not shown in feed)",
-      "sellerName": null,
-      "sellerId": null,
-      "sellerProfileUrl": null,
-      "phone": null,
-      "sellerRating": null,
-      "postedAt": null,
-      "postedAtSource": null,
-      "postedAtApprox": null,
-      "postedAtObservedAt": null,
-      "sourceUpdatedAtApprox": null,
-      "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-25T08:36:40Z",
-      "syncedAt": null,
-      "auctionDate": null,
-      "isAuction": false,
-      "listedAt": null,
-      "url": "https://offerup.com/item/detail/ef6a2aec-533a-3b56-a545-82a6a21378f7",
-      "imageUrl": "https://images.offerup.com/0C_-gRuZVIYmWEcU04yvZoDctPw=/250x250/db67/db67c181136e4d3197b1376f75d04bfe.jpg",
-      "catch": "Title not stated \u2014 ask before traveling; V6/4x4 not proven",
-      "profitScore": 50,
-      "aboveGuidance": false,
-      "drivetrain": "Drivetrain UNCONFIRMED \u2014 verify V6 4x4 before paying",
-      "flags": [
-        "unconfirmed-drivetrain"
-      ]
-    }
-  ],
+  "listings": [],
   "top3HighTrim": [],
   "coverage": [
     {
@@ -109,17 +18,17 @@
       "queriesRun": 1,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-25T08:36:42Z"
+      "checkedAt": "2026-12-25T16:15:26Z"
     },
     {
       "source": "OfferUp",
       "status": "checked",
-      "listingsKept": 2,
-      "rawFound": 238,
+      "listingsKept": 0,
+      "rawFound": 0,
       "queriesRun": 36,
-      "pagesLoaded": 26,
+      "pagesLoaded": 23,
       "note": "Searched automatically; unknown-distance cars and cars outside 800 miles of ZIP 30168 are dropped",
-      "checkedAt": "2026-12-25T08:36:42Z"
+      "checkedAt": "2026-12-25T16:15:26Z"
     },
     {
       "source": "eBay Motors",
@@ -129,7 +38,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-25T08:36:42Z"
+      "checkedAt": "2026-12-25T16:15:26Z"
     },
     {
       "source": "Copart",
@@ -139,7 +48,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-25T08:36:42Z"
+      "checkedAt": "2026-12-25T16:15:26Z"
     },
     {
       "source": "IAA",
@@ -149,7 +58,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-25T08:36:42Z"
+      "checkedAt": "2026-12-25T16:15:26Z"
     },
     {
       "source": "Cars.com",
@@ -159,7 +68,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-25T08:36:42Z"
+      "checkedAt": "2026-12-25T16:15:26Z"
     },
     {
       "source": "Autotrader",
@@ -169,7 +78,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-25T08:36:42Z"
+      "checkedAt": "2026-12-25T16:15:26Z"
     },
     {
       "source": "CarGurus",
@@ -179,7 +88,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-25T08:36:42Z"
+      "checkedAt": "2026-12-25T16:15:26Z"
     },
     {
       "source": "Facebook Marketplace",
@@ -189,7 +98,7 @@
       "queriesRun": 0,
       "pagesLoaded": 0,
       "note": "Needs your own Facebook login, so Facebook ads and any phone numbers in them cannot be fetched automatically. Use the blue Facebook buttons and open the ad.",
-      "checkedAt": "2026-12-25T08:36:42Z"
+      "checkedAt": "2026-12-25T16:15:26Z"
     }
   ],
   "facebookLinks": [
