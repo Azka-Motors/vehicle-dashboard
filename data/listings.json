@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-26T15:04:16Z",
-  "startedAt": "2026-12-26T15:04:12Z",
+  "generatedAt": "2026-12-26T19:33:24Z",
+  "startedAt": "2026-12-26T19:33:19Z",
   "base": "Austell, GA 30168",
   "baseZip": "30168",
   "radiusMiles": 800,
-  "searchSeconds": 4.4,
+  "searchSeconds": 5.1,
   "excludedDealerFinance": 0,
   "note": "Private sellers and auctions only \u2014 dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Only known distances within 800 miles of ZIP 30168 are kept. postedAt is the verified original source posting time or null; fetchedAt is separate. No seller is messaged and nothing is bid on, ever.",
   "listings": [
@@ -38,7 +38,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-26T15:04:12Z",
+      "fetchedAt": "2026-12-26T19:33:20Z",
       "syncedAt": null,
       "auctionDate": null,
       "isAuction": false,
@@ -47,6 +47,51 @@
       "imageUrl": "https://images.offerup.com/EwxeM9zcAGLu7UZuYeWTPbLbnbw=/250x333/e3e0/e3e033d39a414c28a1b38ad8ab8f24ee.jpg",
       "catch": "Title not stated \u2014 ask before traveling",
       "profitScore": 58,
+      "aboveGuidance": false,
+      "drivetrain": null,
+      "flags": [
+        "cheap \u2014 problem not stated, ask why so cheap"
+      ]
+    },
+    {
+      "id": "ea4ce886bc4c666e",
+      "category": "prius-2010-2016",
+      "title": "2010 Toyota Prius",
+      "year": 2010,
+      "price": 2750,
+      "priceLabel": "$2,750",
+      "mileage": 266000,
+      "city": "Dallas",
+      "state": "TX",
+      "distanceMiles": 707,
+      "distanceApprox": true,
+      "distanceFromZip": "30168",
+      "radiusMiles": 800,
+      "florida": false,
+      "titleStatus": "Title not stated",
+      "damage": "No problem stated in listing text",
+      "source": "OfferUp",
+      "sellerType": "OfferUp seller (type not shown in feed)",
+      "sellerName": null,
+      "sellerId": null,
+      "sellerProfileUrl": null,
+      "phone": null,
+      "sellerRating": null,
+      "postedAt": null,
+      "postedAtSource": null,
+      "postedAtApprox": null,
+      "postedAtObservedAt": null,
+      "sourceUpdatedAtApprox": null,
+      "sourceUpdatedObservedAt": null,
+      "fetchedAt": "2026-12-26T19:33:20Z",
+      "syncedAt": null,
+      "auctionDate": null,
+      "isAuction": false,
+      "listedAt": null,
+      "url": "https://offerup.com/item/detail/66923822-945f-3f00-b8e4-605afa3602ce",
+      "imageUrl": "https://images.offerup.com/s8_aN1wHcbldDSk1wOfPj0178Cg=/333x250/1437/14374898541649c18f5d8e056918e2b3.jpg",
+      "catch": "Title not stated \u2014 ask before traveling",
+      "profitScore": 50,
       "aboveGuidance": false,
       "drivetrain": null,
       "flags": [
@@ -83,7 +128,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-26T15:04:14Z",
+      "fetchedAt": "2026-12-26T19:33:22Z",
       "syncedAt": null,
       "auctionDate": null,
       "isAuction": false,
@@ -109,17 +154,17 @@
       "queriesRun": 1,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-26T15:04:16Z"
+      "checkedAt": "2026-12-26T19:33:24Z"
     },
     {
       "source": "OfferUp",
       "status": "checked",
-      "listingsKept": 2,
-      "rawFound": 162,
+      "listingsKept": 3,
+      "rawFound": 213,
       "queriesRun": 36,
-      "pagesLoaded": 21,
+      "pagesLoaded": 25,
       "note": "Searched automatically; unknown-distance cars and cars outside 800 miles of ZIP 30168 are dropped",
-      "checkedAt": "2026-12-26T15:04:16Z"
+      "checkedAt": "2026-12-26T19:33:24Z"
     },
     {
       "source": "eBay Motors",
@@ -129,7 +174,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-26T15:04:16Z"
+      "checkedAt": "2026-12-26T19:33:24Z"
     },
     {
       "source": "Copart",
@@ -139,7 +184,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-26T15:04:16Z"
+      "checkedAt": "2026-12-26T19:33:24Z"
     },
     {
       "source": "IAA",
@@ -149,7 +194,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-26T15:04:16Z"
+      "checkedAt": "2026-12-26T19:33:24Z"
     },
     {
       "source": "Cars.com",
@@ -159,7 +204,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-26T15:04:16Z"
+      "checkedAt": "2026-12-26T19:33:24Z"
     },
     {
       "source": "Autotrader",
@@ -169,7 +214,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-26T15:04:16Z"
+      "checkedAt": "2026-12-26T19:33:24Z"
     },
     {
       "source": "CarGurus",
@@ -179,7 +224,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-26T15:04:16Z"
+      "checkedAt": "2026-12-26T19:33:24Z"
     },
     {
       "source": "Facebook Marketplace",
@@ -189,7 +234,7 @@
       "queriesRun": 0,
       "pagesLoaded": 0,
       "note": "Needs your own Facebook login, so Facebook ads and any phone numbers in them cannot be fetched automatically. Use the blue Facebook buttons and open the ad.",
-      "checkedAt": "2026-12-26T15:04:16Z"
+      "checkedAt": "2026-12-26T19:33:24Z"
     }
   ],
   "facebookLinks": [
