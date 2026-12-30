@@ -1,59 +1,13 @@
 {
-  "generatedAt": "2026-12-29T23:52:28Z",
-  "startedAt": "2026-12-29T23:52:25Z",
+  "generatedAt": "2026-12-30T05:02:01Z",
+  "startedAt": "2026-12-30T05:01:54Z",
   "base": "Austell, GA 30168",
   "baseZip": "30168",
   "radiusMiles": 800,
-  "searchSeconds": 3.6,
+  "searchSeconds": 7.1,
   "excludedDealerFinance": 0,
   "note": "Private sellers and auctions only \u2014 dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Only known distances within 800 miles of ZIP 30168 are kept. postedAt is the verified original source posting time or null; fetchedAt is separate. No seller is messaged and nothing is bid on, ever.",
-  "listings": [
-    {
-      "id": "35168c53d14a70c3",
-      "category": "4runner",
-      "title": "2006 Toyota 4Runner",
-      "year": 2006,
-      "price": 5800,
-      "priceLabel": "$5,800",
-      "mileage": 299700,
-      "city": "Dallas",
-      "state": "TX",
-      "distanceMiles": 707,
-      "distanceApprox": true,
-      "distanceFromZip": "30168",
-      "radiusMiles": 800,
-      "florida": false,
-      "titleStatus": "Title not stated",
-      "damage": "No problem stated in listing text",
-      "source": "OfferUp",
-      "sellerType": "OfferUp seller (type not shown in feed)",
-      "sellerName": null,
-      "sellerId": null,
-      "sellerProfileUrl": null,
-      "phone": null,
-      "sellerRating": null,
-      "postedAt": null,
-      "postedAtSource": null,
-      "postedAtApprox": null,
-      "postedAtObservedAt": null,
-      "sourceUpdatedAtApprox": null,
-      "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-29T23:52:27Z",
-      "syncedAt": null,
-      "auctionDate": null,
-      "isAuction": false,
-      "listedAt": null,
-      "url": "https://offerup.com/item/detail/8c8bfb59-8a8f-3eb6-b6bc-b02ad5390c62",
-      "imageUrl": "https://images.offerup.com/-LOM48HKp3LgkWATM7RabE5FSVE=/250x333/79aa/79aa79d428a74b64a4188bb919ced3b7.jpg",
-      "catch": "Title not stated \u2014 ask before traveling; V6/4x4 not proven",
-      "profitScore": 42,
-      "aboveGuidance": false,
-      "drivetrain": "Drivetrain UNCONFIRMED \u2014 verify V6 4x4 before paying",
-      "flags": [
-        "unconfirmed-drivetrain"
-      ]
-    }
-  ],
+  "listings": [],
   "top3HighTrim": [],
   "coverage": [
     {
@@ -64,17 +18,17 @@
       "queriesRun": 1,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-29T23:52:28Z"
+      "checkedAt": "2026-12-30T05:02:01Z"
     },
     {
       "source": "OfferUp",
       "status": "checked",
-      "listingsKept": 1,
-      "rawFound": 162,
+      "listingsKept": 0,
+      "rawFound": 320,
       "queriesRun": 36,
-      "pagesLoaded": 22,
+      "pagesLoaded": 36,
       "note": "Searched automatically; unknown-distance cars and cars outside 800 miles of ZIP 30168 are dropped",
-      "checkedAt": "2026-12-29T23:52:28Z"
+      "checkedAt": "2026-12-30T05:02:01Z"
     },
     {
       "source": "eBay Motors",
@@ -84,7 +38,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-29T23:52:28Z"
+      "checkedAt": "2026-12-30T05:02:01Z"
     },
     {
       "source": "Copart",
@@ -94,7 +48,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-29T23:52:28Z"
+      "checkedAt": "2026-12-30T05:02:01Z"
     },
     {
       "source": "IAA",
@@ -104,7 +58,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-29T23:52:28Z"
+      "checkedAt": "2026-12-30T05:02:01Z"
     },
     {
       "source": "Cars.com",
@@ -114,7 +68,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-29T23:52:28Z"
+      "checkedAt": "2026-12-30T05:02:01Z"
     },
     {
       "source": "Autotrader",
@@ -124,7 +78,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-29T23:52:28Z"
+      "checkedAt": "2026-12-30T05:02:01Z"
     },
     {
       "source": "CarGurus",
@@ -134,7 +88,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-29T23:52:28Z"
+      "checkedAt": "2026-12-30T05:02:01Z"
     },
     {
       "source": "Facebook Marketplace",
@@ -144,7 +98,7 @@
       "queriesRun": 0,
       "pagesLoaded": 0,
       "note": "Needs your own Facebook login, so Facebook ads and any phone numbers in them cannot be fetched automatically. Use the blue Facebook buttons and open the ad.",
-      "checkedAt": "2026-12-29T23:52:28Z"
+      "checkedAt": "2026-12-30T05:02:01Z"
     }
   ],
   "facebookLinks": [
