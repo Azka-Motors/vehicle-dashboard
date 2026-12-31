@@ -1270,6 +1270,7 @@ const CATS = [
    make:"lexus", modelSlug:"lexus-lx_570", cg:null},
   {key:"verify", label:"⚠️ Verify"},
   {key:"sold", label:"✅ Sold"},
+  {key:"replies", label:"🔔 Replies"},
   {key:"saved", label:"♥ Saved"},
 ];
 const catByKey = k => CATS.find(c => c.key === k);
@@ -1459,6 +1460,7 @@ function displayTabs(){
   }
   tabs.push(catByKey("verify"));
   tabs.push(catByKey("sold"));
+  tabs.push(catByKey("replies"));
   return tabs;
 }
 function tabDef(key){
@@ -2131,6 +2133,29 @@ function priceDrop(x){
     ? h.prev : null;
 }
 
+function hotAlerts(){ const a = DATA.hotDealAlerts || {};
+  return {items: Array.isArray(a.items) ? a.items : [],
+    messagedCount: Number(a.messagedCount) || (Array.isArray(a.items) ? a.items.length : 0),
+    replyCount: Number(a.replyCount) || 0,
+    newReplyCount: Number(a.newReplyCount) || 0, checkedAt: a.checkedAt || null}; }
+function alertCard(a){
+  const place = [a.city, a.state].filter(Boolean).join(", ");
+  const when = a.status === "messaged" ? a.messagedAt : (a.lastReplyAt || a.messagedAt);
+  const whenTxt = when ? new Date(when).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "";
+  const label = a.status === "new-reply" ? "🔔 New reply — full reply sent to Peace privately"
+    : a.status === "replied" ? "💬 Seller replied — details in Peace's chat"
+    : "✉️ Messaged — waiting for reply";
+  return `<article class="card"><div class="body">
+    <div class="pricerow"><div class="price">${a.price != null ? esc(fmt$(a.price)) : "Price in listing"}</div>
+    <span class="scorepill ${a.status==="new-reply" ? "hot" : ""}">${esc(a.status)}</span></div>
+    <div class="title">${esc(a.title || "HOT deal car")}</div>
+    <div class="facts"><span>${esc(label)}</span>
+    ${place ? `<span>📍 ${esc(place)}</span>` : ""}
+    ${whenTxt ? `<span>🕐 ${esc(whenTxt)}</span>` : ""}</div>
+    <div class="actions"><a class="open" href="${esc(a.url)}" target="_blank" rel="noopener">Open listing ↗</a></div>
+    </div></article>`;
+}
+
 function visibleListings(opts){
   opts = opts || {};
   const saved = store.saved, hidden = store.hidden;
@@ -2189,7 +2214,8 @@ function renderTabs(){
     && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
   const counts = {all: main.length,
     verify: (DATA.verifyListings || []).filter(x => !hidden.has(x.id)).length,
-    sold: (DATA.soldListings || []).filter(x => !hidden.has(x.id)).length};
+    sold: (DATA.soldListings || []).filter(x => !hidden.has(x.id)).length,
+    replies: hotAlerts().newReplyCount || hotAlerts().messagedCount};
   for (const x of main){
     const mk = modelOf(x);
     if (mk) counts["model-" + mk] = (counts["model-" + mk] || 0) + 1;
@@ -2351,6 +2377,9 @@ function renderLatest(){
   $("top3").innerHTML = "";
   if (activeTab === "verify"){
     $("latest").innerHTML = `<div class="notice"><b>Verify:</b> status unknown or parts excluded. These cars are not on the main page and are not marked sold.</div>`;
+  } else if (activeTab === "replies"){
+    const a = hotAlerts();
+    $("latest").innerHTML = `<div class="notice"><b>🔔 HOT-deal replies:</b> ${a.messagedCount} seller(s) messaged · ${a.replyCount} replied · ${a.newReplyCount} new. Full reply text is sent to Peace privately in chat — never published on this public page.</div>`;
   } else if (activeTab === "sold"){
     $("latest").innerHTML = `<div class="notice sold"><b>Sold:</b> only cars the source explicitly marked sold or ended.</div>`;
   } else $("latest").innerHTML = "";
@@ -2550,9 +2579,17 @@ async function shareCar(x){
 
 function render(){
   renderTabs(); renderLatest(); renderCoverage(); renderTapLinks();
-  const rows = visibleListings();
-  renderSortBar(rows.length);
-  renderFilterBar(rows.length);
+  const rows = activeTab === "replies" ? [] : visibleListings();
+  renderSortBar(activeTab === "replies" ? hotAlerts().messagedCount : rows.length);
+  renderFilterBar(activeTab === "replies" ? hotAlerts().messagedCount : rows.length);
+  if (activeTab === "replies"){
+    const items = hotAlerts().items;
+    $("grid").innerHTML = items.map(alertCard).join("");
+    const empty = $("empty");
+    empty.hidden = items.length > 0;
+    if (!items.length) empty.innerHTML = "<b>No HOT-deal sellers messaged yet.</b><br>When a HOT deal is messaged, its status will show here. Replies are sent to Peace privately in chat.";
+    initPhotos(document); return;
+  }
   // Best-deal hero stays on All cars: the highest profit-score car in
   // view gets the hero card, wherever Newest-first sorting puts it.
   const limit = window.__vdLimit || 36;
@@ -2607,7 +2644,8 @@ function statusText(){
     : "not yet";
   return `<b>${DATA.listings.length} cars</b> · Updated ${esc(updated)}` +
     ` · Verify ${(DATA.verifyListings || []).length}` +
-    ` · Sold ${(DATA.soldListings || []).length}`;
+    ` · Sold ${(DATA.soldListings || []).length}` +
+    (hotAlerts().newReplyCount ? ` · 🔔 ${hotAlerts().newReplyCount} new seller repl${hotAlerts().newReplyCount===1?"y":"ies"}` : "");
 }
 
 function dedupeListings(rows){
@@ -2686,7 +2724,7 @@ async function loadData(manual){
   btn.disabled = true;
   $("status").textContent = manual ? "Searching — loading the newest cars…" : "Loading latest cars…";
   const getJson = async path => {
-    const r = await fetch(path + "?v=44&t=" + Date.now(), {cache: "no-store"});
+    const r = await fetch(path + "?v=45&t=" + Date.now(), {cache: "no-store"});
     if (!r.ok) throw new Error(path + " " + r.status);
     return r.json();
   };
@@ -2711,6 +2749,7 @@ async function loadData(manual){
       DATA.listings = dedupeListings([...(fb.listings || []),
                                       ...(DATA.listings || [])]);
       DATA.facebookSyncedAt = fb.generatedAt || null;
+      DATA.hotDealAlerts = fb.hotDealAlerts || {messagedCount:0, replyCount:0, newReplyCount:0, checkedAt:null, items:[]};
       DATA.syncedSources = (fb.coverage || []).map(c =>
         String(c.source || "").replace(/\s*\(synced from Muse\)\s*$/i, "").trim());
       const fbCov = fb.coverage || [];
@@ -2900,7 +2939,7 @@ if ("serviceWorker" in navigator){
     sessionStorage.setItem("vd-sw-v44-reloaded", "1");
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=44", {updateViaCache: "none"})
+  navigator.serviceWorker.register("sw.js?v=45", {updateViaCache: "none"})
     .then(reg => { reg.update().catch(() => {});
       if (reg.waiting) reg.waiting.postMessage({type: "SKIP_WAITING"});
       reg.addEventListener("updatefound", () => {
