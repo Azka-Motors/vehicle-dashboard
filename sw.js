@@ -2,7 +2,7 @@
 // App shell is cached so the dashboard opens instantly (and offline).
 // data/listings.json is always fetched fresh first, falling back to the
 // last saved copy when there is no connection.
-const CACHE = "vehicle-dashboard-v37";
+const CACHE = "vehicle-dashboard-v38";
 const SHELL = [
   "./",
   "./index.html",
@@ -12,9 +12,17 @@ const SHELL = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await Promise.all(SHELL.map(async (path) => {
+      const resp = await fetch(path + "?v=38&t=" + Date.now(), {cache: "no-store"});
+      if (resp.ok) await cache.put(path, resp);
+    }));
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
@@ -32,7 +40,7 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.endsWith("/data/listings.json") || url.pathname.endsWith("/data/facebook.json")) {
     // Network first: always show the newest cars when online.
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, {cache: "no-store"})
         .then((resp) => {
           if (resp.ok) {
             const copy = resp.clone();
@@ -49,7 +57,7 @@ self.addEventListener("fetch", (event) => {
     // Network first for the shell so fixes appear immediately;
     // cached copy is only the offline fallback.
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, {cache: "no-store"})
         .then((resp) => {
           if (resp.ok) {
             const copy = resp.clone();
