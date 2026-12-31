@@ -1,0 +1,42 @@
+// Redesign regression checks (v44). Run: node tests/test_redesign.js
+const fs = require("fs"), assert = require("assert"), path = require("path");
+const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const sw = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
+
+// Simple primary navigation, in order, no duplicate category tabs.
+const tabsFn = html.split("function displayTabs(){")[1].split("function tabDef")[0];
+assert(tabsFn.includes('"prius","4runner","ct200h","lx570"'), "primary model order");
+assert(!tabsFn.includes('catByKey("saved")'), "no Saved tab clutter");
+assert(html.includes('ct200h:"CT 200h"') && html.includes('lx570:"LX 570"'), "short labels");
+
+// Visible sort dropdown + collapsed filters; sale segmented control kept.
+assert(html.includes('<select id="sortSelect"'), "sort dropdown");
+assert(html.includes('id="toolsToggle"'), "filters toggle");
+assert(html.includes('data-sale="auction"') && html.includes('data-sale="nonauction"'), "sale segmented");
+assert(html.includes('$("sortSelect").addEventListener("change"'), "sort handler");
+
+// Clutter sections removed from render path.
+assert(!html.includes("Recently checked · posting time unknown"), "no recently-checked section");
+assert(!html.includes("Top private-seller high-trim"), "no top3 section");
+assert(!html.includes("Best deal right now"), "no hero card tag");
+assert(html.includes('id="resultsTitle"') && html.includes('id="resultsMeta"'), "one results heading");
+
+// Uniform card facts.
+for (const bit of ["pricerow","scorepill","facts","listedLabel(x)","Open listing"])
+  assert(html.includes(bit), "card has " + bit);
+
+// Rules preserved in display layer.
+for (const bit of ["MIN_YEAR = 2006","isAccord(x)","isExplicitlySold(x)","isVerify(x)",
+                   "partsReason(x)","dealerFinanceReason(x)","RADIUS_MILES"])
+  assert(html.includes(bit), "rule kept " + bit);
+
+// Sticky only tab row; large tap targets; back-to-top clear of cards.
+assert(/\.tabs\{position:sticky;top:0/.test(html), "sticky tabs");
+assert(/\.tools\{position:static/.test(html), "tools not sticky overlay");
+assert(html.includes("min-height:48px") && html.includes("min-height:50px"), "tap targets");
+assert(html.includes("padding-bottom:88px"), "bottom clearance");
+
+// Cache bump.
+assert(sw.includes("vehicle-dashboard-v44"), "sw v44");
+assert(html.includes('sw.js?v=44'), "register v44");
+console.log("test_redesign.js: all assertions passed");
