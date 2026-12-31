@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-31T16:38:39Z",
-  "startedAt": "2026-12-31T16:38:32Z",
+  "generatedAt": "2026-12-31T22:29:28Z",
+  "startedAt": "2026-12-31T22:29:19Z",
   "base": "Austell, GA 30168",
   "baseZip": "30168",
   "radiusMiles": 800,
-  "searchSeconds": 7.2,
+  "searchSeconds": 8.9,
   "excludedDealerFinance": 0,
   "note": "Private sellers and auctions only \u2014 dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Only known distances within 800 miles of ZIP 30168 are kept. postedAt is the verified original source posting time or null; fetchedAt is separate. No seller is messaged and nothing is bid on, ever.",
   "listings": [
@@ -38,7 +38,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-31T16:38:37Z",
+      "fetchedAt": "2026-12-31T22:29:24Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -85,7 +85,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-31T16:38:38Z",
+      "fetchedAt": "2026-12-31T22:29:26Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -134,7 +134,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-31T16:38:33Z",
+      "fetchedAt": "2026-12-31T22:29:20Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -183,7 +183,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-31T16:38:33Z",
+      "fetchedAt": "2026-12-31T22:29:20Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -232,7 +232,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-31T16:38:36Z",
+      "fetchedAt": "2026-12-31T22:29:23Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -248,55 +248,6 @@
       "aboveGuidance": false,
       "drivetrain": "4x4 stated in listing",
       "flags": []
-    },
-    {
-      "id": "3d614b1d17c6fd5d",
-      "category": "4runner",
-      "title": "2013 Toyota 4Runner",
-      "year": 2013,
-      "price": null,
-      "priceLabel": "Price not stated",
-      "mileage": 163835,
-      "city": "Houston",
-      "state": "TX",
-      "distanceMiles": 690,
-      "distanceApprox": true,
-      "distanceFromZip": "30168",
-      "radiusMiles": 800,
-      "florida": false,
-      "titleStatus": "Title not stated",
-      "damage": "No problem stated in listing text",
-      "source": "OfferUp",
-      "sellerType": "OfferUp seller (type not shown in feed)",
-      "sellerName": null,
-      "sellerId": null,
-      "sellerProfileUrl": null,
-      "phone": null,
-      "sellerRating": null,
-      "postedAt": null,
-      "postedAtSource": null,
-      "postedAtApprox": null,
-      "postedAtObservedAt": null,
-      "sourceUpdatedAtApprox": null,
-      "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-31T16:38:36Z",
-      "sold": false,
-      "soldAt": null,
-      "soldSource": null,
-      "listingStatus": null,
-      "syncedAt": null,
-      "auctionDate": null,
-      "isAuction": false,
-      "listedAt": null,
-      "url": "https://offerup.com/item/detail/eb821713-8c3c-3fb9-87e2-b0b3a93795bc",
-      "imageUrl": "https://images.offerup.com/v6VAoeBM-BI3n1_EhHSJQiKSLdQ=/333x250/a04e/a04eaa0d64cd42a1a55f8c257d8a0e88.jpg",
-      "catch": "Title not stated \u2014 ask before traveling; V6/4x4 not proven; Real price unknown",
-      "profitScore": null,
-      "aboveGuidance": false,
-      "drivetrain": "Drivetrain UNCONFIRMED \u2014 verify V6 4x4 before paying",
-      "flags": [
-        "unconfirmed-drivetrain"
-      ]
     }
   ],
   "soldCount": 0,
@@ -311,17 +262,17 @@
       "queriesRun": 1,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-31T16:38:39Z"
+      "checkedAt": "2026-12-31T22:29:28Z"
     },
     {
       "source": "OfferUp",
       "status": "checked",
-      "listingsKept": 6,
+      "listingsKept": 5,
       "rawFound": 346,
       "queriesRun": 40,
       "pagesLoaded": 40,
       "note": "Searched automatically; unknown-distance cars and cars outside 800 miles of ZIP 30168 are dropped",
-      "checkedAt": "2026-12-31T16:38:39Z"
+      "checkedAt": "2026-12-31T22:29:28Z"
     },
     {
       "source": "eBay Motors",
@@ -331,7 +282,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-31T16:38:39Z"
+      "checkedAt": "2026-12-31T22:29:28Z"
     },
     {
       "source": "Copart",
@@ -341,7 +292,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-31T16:38:39Z"
+      "checkedAt": "2026-12-31T22:29:28Z"
     },
     {
       "source": "IAA",
@@ -351,7 +302,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-31T16:38:39Z"
+      "checkedAt": "2026-12-31T22:29:28Z"
     },
     {
       "source": "Cars.com",
@@ -361,7 +312,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-31T16:38:39Z"
+      "checkedAt": "2026-12-31T22:29:28Z"
     },
     {
       "source": "Autotrader",
@@ -371,7 +322,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-31T16:38:39Z"
+      "checkedAt": "2026-12-31T22:29:28Z"
     },
     {
       "source": "CarGurus",
@@ -381,7 +332,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-31T16:38:39Z"
+      "checkedAt": "2026-12-31T22:29:28Z"
     },
     {
       "source": "Facebook Marketplace",
@@ -391,7 +342,7 @@
       "queriesRun": 0,
       "pagesLoaded": 0,
       "note": "Needs your own Facebook login, so Facebook ads and any phone numbers in them cannot be fetched automatically. Use the blue Facebook buttons and open the ad.",
-      "checkedAt": "2026-12-31T16:38:39Z"
+      "checkedAt": "2026-12-31T22:29:28Z"
     }
   ],
   "facebookLinks": [
