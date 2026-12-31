@@ -20,16 +20,13 @@ import sys
 from datetime import datetime, timezone, date
 from pathlib import Path
 
-if __package__:
-    from .listing_rules import (BASE_ZIP, RADIUS_MILES, haversine_miles,
-                                is_sold_listing, normalize_iso_utc, now_iso,
-                                verified_posted_at, within_radius)
-    from .search import CITY_COORDS
-else:
-    from listing_rules import (BASE_ZIP, RADIUS_MILES, haversine_miles,
-                               is_sold_listing, normalize_iso_utc, now_iso,
-                               verified_posted_at, within_radius)
-    from search import CITY_COORDS
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parent))
+from listing_rules import (BASE_ZIP, RADIUS_MILES, haversine_miles,
+                           is_sold_listing, normalize_iso_utc, now_iso,
+                           verified_posted_at, within_radius)
+from search import CITY_COORDS
 
 CATEGORY_MAP = {
     "prius_early": "prius-2010-2016",
@@ -335,13 +332,18 @@ def _distance_miles(item):
     if city and state and (city, state) in CITY_COORDS:
         lat, lon = CITY_COORDS[(city, state)]
         return haversine_miles(lat, lon)
+    for key in ("distanceMi",):
+        try:
+            return round(float(item[key]))
+        except (KeyError, TypeError, ValueError):
+            pass
     basis = str(item.get("distanceFromZip") or item.get("distanceBasisZip")
                 or item.get("distanceZip") or "")
     if basis == BASE_ZIP:
         for key in ("distanceMiles", "distanceMi", "distance"):
             try:
-                return round(float(item[key]))
-            except (KeyError, TypeError, ValueError):
+                return round(float(str(item[key]).split()[0].replace(",", "")))
+            except (KeyError, TypeError, ValueError, IndexError):
                 pass
     return None
 
@@ -357,9 +359,18 @@ def _posted_fields(item, src, is_auction):
     # listingDate values have no provenance (OfferUp date-only values and
     # auction sale dates especially) and must remain null.
     if src.lower().startswith("facebook") and not is_auction:
-        posted = normalize_iso_utc(item.get("listingDate"))
-        if posted:
-            return posted, "Facebook Marketplace listing_created_at.utc"
+        for key, prov in (("listing_created_at_utc", "Facebook Marketplace listing_created_at.utc"),
+                          ("creation_date", "Facebook Marketplace creation_date"),
+                          ("created_time", "Facebook Marketplace created_time"),
+                          ("listingDate", "Facebook Marketplace listing_created_at.utc")):
+            posted = normalize_iso_utc(item.get(key))
+            if posted:
+                return posted, prov
+    if src.lower().startswith("offerup") and not is_auction:
+        for key in ("postDate", "post_date", "dateCreated"):
+            posted = normalize_iso_utc(item.get(key))
+            if posted:
+                return posted, f"OfferUp {key}"
     return None, None
 
 
@@ -422,14 +433,7 @@ def _clean_catch(row):
         catch = re.sub(r"[^.;]*\bno phone\b[^.;]*(?:[.;]\s*)?", "", catch, flags=re.I)
     if row.get("imageUrl"):
         catch = re.sub(r"[^.;]*\bphoto not captured\b[^.;]*(?:[.;]\s*)?", "", catch, flags=re.I)
-    catch = re.sub(
-        r"\s*[;,.]?\s*(?:beyond\s+~?600\s+mi|~?\d{3,4}\s+mi from "
-        r"(?:you|South Fulton))\s*[;,.]?\s*",
-        " ",
-        catch,
-        flags=re.I,
-    )
-    catch = re.sub(r"\s*([;,.])\s*", r"\1 ", catch)
+    catch = re.sub(r"[^.;]*(?:beyond ~?600 mi|~?\d{3,4} mi from (?:you|South Fulton))[^.;]*(?:[.;]\s*)?", "", catch, flags=re.I)
     return re.sub(r"\s{2,}", " ", catch).strip()
 
 
@@ -444,6 +448,11 @@ def convert(item, synced_at=None):
     is_auction = src.lower().startswith(tuple(a.lower() for a in AUCTION_SOURCES)) or bool(item.get("isAuction"))
     image = public_image(item)  # photoUrl first; internal blob paths dropped
     price = dollars(item.get("priceCents"))
+    if price is None and item.get("price") is not None:
+        try:
+            price = round(float(str(item["price"]).replace("$", "").replace(",", "").split()[0]))
+        except (TypeError, ValueError, IndexError):
+            price = None
     if price is not None and price <= 0:
         price = None
     label = str(item.get("priceLabel") or "").strip()
@@ -509,6 +518,10 @@ def convert(item, synced_at=None):
         "sourceUpdatedObservedAt": normalize_iso_utc(
             item.get("sourceUpdatedObservedAt")),
         "fetchedAt": fetched_at,
+        "firstSeenAt": item.get("firstSeenAt"),
+        "lastSeenAt": item.get("lastSeenAt"),
+        "sold": False,
+        "listingStatus": item.get("listing_status") or item.get("listingStatus") or item.get("status"),
         "syncedAt": synced_at,
         # Legacy alias only; exactly postedAt, never fetched/synced/seen.
         "listedAt": posted_at,
@@ -518,12 +531,22 @@ def convert(item, synced_at=None):
         "officialUrl": official,
         "mirrorUrl": mirror,
         "imageUrl": image,
-        "catch": item.get("catchText") or item.get("profitNote") or "Verify title, price and availability with seller",
+        "catch": _clean_catch({"catch": item.get("catchText") or item.get("profitNote") or "Verify title, price and availability with seller", "phone": valid_phone(item.get("phone")), "imageUrl": image}),
         "profitScore": item.get("profitScore"),
         "aboveGuidance": bool(item.get("aboveGuidance")),
         "drivetrain": item.get("drivetrain"),
         "flags": flags,
     }
+
+
+def outside_focus_area(row):
+    return not within_radius((row or {}).get("distanceMiles"))
+
+
+def normalize_source_timestamp(value):
+    if isinstance(value, str) and value.strip().isdigit():
+        value = int(value.strip())
+    return normalize_iso_utc(value)
 
 
 def extract_listings(payload):
@@ -544,14 +567,19 @@ def main(argv):
     src = argv[1]
     out = Path(argv[2]) if len(argv) > 2 else Path(__file__).resolve().parent.parent / "data" / "facebook.json"
     text = sys.stdin.read() if src == "-" else Path(src).read_text()
-    items = extract_listings(json.loads(text))
+    payload_in = json.loads(text)
+    items = extract_listings(payload_in)
+    source_sync_in = payload_in.get("sourceSync") if isinstance(payload_in, dict) else None
     synced_at = now_iso()
     candidates, excluded_dealer_finance, excluded_distance = [], 0, 0
+    excluded_unknown_distance, excluded_out_of_area, excluded_sold = 0, 0, 0
     for item in items:
         if not isinstance(item, dict) or item.get("hidden"):
             continue
-        if is_sold_listing(item) or str(item.get("status") or "").lower() in (
-                "removed", "deleted", "ended"):
+        if is_sold_listing(item):
+            excluded_sold += 1
+            continue
+        if str(item.get("status") or "").lower() in ("removed", "deleted", "ended"):
             continue
         # Check the original Muse row too: it may carry description /
         # seller fields that the converted card does not keep.
@@ -559,8 +587,12 @@ def main(argv):
             excluded_dealer_finance += 1
             continue
         row = convert(item, synced_at=synced_at)
-        if row is None:
+        if row is None or outside_focus_area(row):
             excluded_distance += 1
+            if _distance_miles(item) is None:
+                excluded_unknown_distance += 1
+            else:
+                excluded_out_of_area += 1
             continue
         if not str(row.get("url") or "").startswith(("http://", "https://")):
             continue  # no usable ad link: never show a dead card
@@ -603,15 +635,24 @@ def main(argv):
             note = "Auction lots synced from Muse. Seeing is public; bidding is your decision only — fees and tow are extra."
         else:
             note = f"Private sellers synced from Muse · {phones} car(s) with a seller phone number. Dealer/finance ads excluded."
-        coverage.append({"source": src, "status": "checked", "synced": True,
-                         "listingsKept": len(rows), "rawFound": len(rows),
-                         "note": note})
+        meta = (source_sync_in or {}).get(src, {}) if isinstance(source_sync_in, dict) else {}
+        coverage.append({"source": src, "status": meta.get("status", "checked"),
+                         "synced": meta.get("status", "checked") == "checked",
+                         "listingsKept": len(rows), "rawFound": meta.get("rawFound", len(rows)),
+                         "lastSuccessfulSync": meta.get("lastSuccessfulSync", synced_at),
+                         "lastAttempt": meta.get("lastAttempt", synced_at),
+                         "error": meta.get("error"),
+                         "note": meta.get("note", note)})
     payload = {
         "generatedAt": synced_at,
         "syncedAt": synced_at,
         "baseZip": BASE_ZIP,
         "radiusMiles": RADIUS_MILES,
         "excludedDistance": excluded_distance,
+        "excludedUnknownDistance": excluded_unknown_distance,
+        "excludedOutOfArea": excluded_out_of_area,
+        "excludedSold": excluded_sold,
+        "sourceSync": source_sync_in or {},
         "source": "All Muse Vehicle Dashboard sources synced (Facebook, Copart, IAA, etc.)",
         "excludedDealerFinance": excluded_dealer_finance,
         "note": "Private sellers and auctions only — dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Only known distances within 800 miles of ZIP 30168 are kept. postedAt is the verified original source posting time or null; fetchedAt and syncedAt are separate; auctionDate is the sale date, not postedAt. Confirm price, title and availability. No seller is messaged and nothing is bid on.",
