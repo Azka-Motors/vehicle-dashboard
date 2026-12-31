@@ -719,6 +719,137 @@
   .ph:has(.noimg){aspect-ratio:auto;animation:none;background:var(--panel2)}
   .noimg{height:92px;min-height:92px;aspect-ratio:auto;padding:10px}
   @media(max-width:700px){.noimg{height:76px;min-height:76px;font-size:12.5px}}
+
+  /* ---- v44 professional redesign: simple navigation, mobile first ---- */
+  :root{--bg:#f4f6f8;--panel:#fff;--panel2:#eef2f6;--text:#101828;--muted:#5b6b80;
+    --line:#d9e1ea;--accent:#1557c0;--tools-bg:rgba(244,246,248,.96);
+    --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.07);--radius:16px}
+  @media(prefers-color-scheme:dark){:root{--bg:#0a101c;--panel:#121b2a;--panel2:#18243a;
+    --text:#eef4ff;--muted:#a7b6cc;--line:#263750;--accent:#5ea8ff;
+    --tools-bg:rgba(10,16,28,.96);--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.32)}}
+  body{background:var(--bg);padding-bottom:88px;font-size:16px}
+  header{background:linear-gradient(120deg,#071426,#0b2a5b 60%,#123f7d);border-bottom:0;
+    padding:calc(14px + env(safe-area-inset-top)) 16px 14px;box-shadow:none}
+  .headwrap{max-width:1180px;display:block}
+  h1{font-size:24px;font-weight:850;letter-spacing:-.02em}
+  .sub{font-size:13px;color:#d6e6fb;margin-top:3px;font-weight:550}
+  .headrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+  #status{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);
+    border-radius:12px;padding:9px 12px;margin:0;font-size:13px;line-height:1.45;flex:1}
+  #searchBtn{width:auto;margin:0;padding:11px 16px;min-height:48px;font-size:15px;
+    border-radius:12px;background:#fff;color:#0b2a5b;box-shadow:none;white-space:nowrap}
+  main{max-width:1180px;padding:12px 14px}
+  /* Only the primary tab row sticks; it never covers the cards. */
+  .tools{position:static;margin:0 0 12px;padding:0;background:transparent;box-shadow:none;border:0}
+  .tabs{position:sticky;top:0;z-index:30;display:flex;gap:8px;overflow-x:auto;
+    padding:8px 2px 10px;margin:0 -2px;background:var(--tools-bg);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);scrollbar-width:none}
+  .tab{flex:0 0 auto;min-height:48px;padding:10px 16px;border-radius:999px;
+    background:var(--panel);border:1px solid var(--line);font-size:15px;font-weight:750}
+  .tab .n{font-size:13px;opacity:.72;margin-left:2px}
+  .tab.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:none}
+  @media(prefers-color-scheme:dark){.tab.active{color:#061426}}
+  .modelbar{display:none;margin:0 0 10px}
+  .modelbar.show{display:block}
+  .modelhead{display:none}
+  .modelchips{display:flex;gap:7px;overflow-x:auto;padding:0 0 2px;scrollbar-width:none}
+  .modelchip{flex:0 0 auto;min-height:44px;padding:8px 13px;font-size:13.5px;
+    background:var(--panel);border:1px solid var(--line)}
+  .modelchip.active{background:var(--text);color:var(--bg);border-color:var(--text);box-shadow:none}
+  .salebar{padding:0;margin:0 0 10px}
+  .salehead{display:none}
+  .salebtns{display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:4px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:14px}
+  .salebtn{min-height:48px;padding:9px 6px;border:0;border-radius:11px;background:transparent;
+    font-size:14.5px;font-weight:800;color:var(--muted);box-shadow:none}
+  .salebtn.active{background:var(--panel);color:var(--text);box-shadow:0 1px 5px rgba(16,24,40,.14)}
+  .toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:end}
+  .sortwrap label{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--muted);margin:0 0 5px 2px}
+  #sortSelect{width:100%;min-height:50px;padding:11px 38px 11px 13px;border-radius:13px;
+    border:1px solid var(--line);background:var(--panel);color:var(--text);
+    font-size:15.5px;font-weight:750}
+  #toolsToggle{display:flex;align-items:center;gap:8px;min-height:50px;padding:11px 16px;
+    border-radius:13px;border:1px solid var(--line);background:var(--panel);color:var(--text);
+    font-size:15px;font-weight:800;cursor:pointer}
+  #toolsPanel{display:none;margin-top:10px;padding:14px;background:var(--panel);
+    border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+  .tools.open #toolsPanel{display:block;position:static;max-height:none;overflow:visible}
+  .sortbar{display:none}
+  .filterbar{margin:0;display:block}
+  .filterbar input[type=search]{min-height:52px;border-radius:13px;font-size:16px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;overflow:visible;padding:12px 0 4px}
+  .chip{min-height:44px;padding:9px 13px;font-size:14px;background:var(--panel2)}
+  .filterbar summary{min-height:48px;font-size:15px}
+  .filtergrid{grid-template-columns:1fr 1fr}
+  .resultshead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    margin:16px 2px 12px}
+  .resultshead h2{margin:0;font-size:21px;letter-spacing:-.02em}
+  .resultshead span{color:var(--muted);font-size:13.5px;font-weight:650;text-align:right}
+  .notice{padding:13px 15px;margin:0 0 12px;border-radius:14px;background:var(--warn-bg);
+    border:1px solid var(--warn-line);color:var(--warn-text);font-size:14px;line-height:1.5}
+  .notice.sold{background:var(--good-bg);border-color:var(--good-line);color:var(--good-text)}
+  #latest:empty,#top3:empty{display:none}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px}
+  .card{border-radius:18px;border:1px solid var(--line);background:var(--panel);
+    box-shadow:var(--shadow);overflow:hidden}
+  .card.hero{border:1px solid var(--line);grid-column:auto}
+  .ph{aspect-ratio:16/10}
+  .card img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+  .noimg{height:100%;min-height:0;aspect-ratio:auto;font-size:14px}
+  .body{padding:15px;gap:8px}
+  .pricerow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .price{font-size:28px;line-height:1.08;color:var(--accent);overflow-wrap:anywhere}
+  .scorepill{flex:0 0 auto;padding:7px 10px;border-radius:999px;background:var(--gold-soft);
+    color:var(--good-text);border:1px solid var(--good-line);font-size:13px;font-weight:850}
+  .scorepill.hot{background:#fff1f2;color:#be123c;border-color:#fecdd3}
+  @media(prefers-color-scheme:dark){.scorepill.hot{background:#3f1220;color:#fda4af;border-color:#881337}}
+  .title{font-size:18px;line-height:1.32;font-weight:780;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .facts{display:grid;gap:5px;color:var(--muted);font-size:14px;line-height:1.45}
+  .facts b{color:var(--text);font-weight:700}
+  .badges{gap:6px}
+  .badge{font-size:12px;padding:5px 9px}
+  .catch{font-size:13.5px;line-height:1.45}
+  .phone{min-height:52px;border-radius:13px}
+  .actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;
+    margin-top:auto;padding-top:8px}
+  .actions a,.actions button{min-height:50px;padding:11px 13px;border-radius:13px;
+    font-size:14.5px;font-weight:800}
+  .actions .open{grid-column:auto}
+  .actions .ghost{background:var(--panel2);border:1px solid var(--line)}
+  .empty{padding:42px 20px;border-radius:18px}
+  .empty button{margin-top:16px;min-height:50px;padding:11px 18px;border:0;border-radius:13px;
+    background:var(--accent);color:#fff;font-size:15px;font-weight:850;cursor:pointer}
+  details.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:0;margin:14px 0;box-shadow:none;overflow:hidden}
+  details.box>summary{min-height:56px;display:flex;align-items:center;padding:14px 16px;
+    font-size:16px;font-weight:820;cursor:pointer;list-style:none}
+  details.box>summary::-webkit-details-marker{display:none}
+  details.box>summary::after{content:"›";margin-left:auto;color:var(--muted);font-size:24px}
+  details.box[open]>summary::after{transform:rotate(90deg)}
+  .boxbody{padding:0 16px 16px}
+  section.box{box-shadow:none}
+  #toTop{right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;
+    font-size:22px;background:var(--text);color:var(--bg);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  footer{padding:18px 20px 8px}
+  @media(min-width:701px){
+    main{padding:16px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:18px}
+    .headwrap{display:block}
+    h1{font-size:27px}
+    .toolbar{grid-template-columns:minmax(260px,420px) auto;justify-content:space-between}
+    .filterbar{display:block}
+  }
+  @media(max-width:430px){
+    main{padding:10px 12px}
+    .headrow{align-items:stretch}
+    #searchBtn{padding:11px 13px}
+    .salebtn{font-size:13.5px;padding:9px 3px}
+    .actions{grid-template-columns:minmax(0,1fr) auto auto}
+    .actions [data-hide]{display:none}
+    .price{font-size:26px}
+  }
 </style>
 </head>
 <body>
@@ -738,10 +869,12 @@
 <noscript><p style="padding:20px;text-align:center">This dashboard needs JavaScript turned on.</p></noscript>
 <header id="hdr">
   <div class="headwrap">
-    <h1>🚗 Vehicles Search Dashboard</h1>
-    <div class="sub">Azka Motors · problem Prius · 4Runner V6 4x4 · LX 570 accident · ZIP 30168 · within 800 miles only · 2006 or newer only · dealer/finance excluded where detectable · seller type shown on each card</div>
-    <button id="searchBtn">🔎 Search Cars Now</button>
-    <div id="status">Loading latest cars…</div>
+    <h1>Azka Motors Cars</h1>
+    <div class="sub">2006 or newer · within 800 miles of ZIP 30168</div>
+    <div class="headrow">
+      <div id="status">Loading cars…</div>
+      <button id="searchBtn">↻ Refresh</button>
+    </div>
   </div>
 </header>
 
@@ -758,15 +891,19 @@
       <div class="salehead"><b>Auction or non-auction?</b>
         <span>Copart/IAA vs private sellers. Dealers and finance listings are excluded. Remembered on this device.</span></div>
       <div class="salebtns" id="saleBtns">
-        <button class="salebtn" data-sale="all" aria-pressed="true" aria-label="All vehicles">All <span class="n" data-sale-count="all"></span></button>
-        <button class="salebtn" data-sale="auction" aria-pressed="false" aria-label="Auction only, Copart and IAA">🏷 Auction <span class="n" data-sale-count="auction"></span></button>
-        <button class="salebtn" data-sale="nonauction" aria-pressed="false" aria-label="Non-auction only, Facebook Marketplace and other sellers">🤝 Non-auction <span class="n" data-sale-count="nonauction"></span></button>
+        <button class="salebtn" data-sale="all" aria-pressed="true" aria-label="All vehicles">All types <span class="n" data-sale-count="all"></span></button>
+        <button class="salebtn" data-sale="auction" aria-pressed="false" aria-label="Auction only, Copart and IAA">Auction <span class="n" data-sale-count="auction"></span></button>
+        <button class="salebtn" data-sale="nonauction" aria-pressed="false" aria-label="Non-auction only, Facebook Marketplace and other sellers">Non-auction <span class="n" data-sale-count="nonauction"></span></button>
       </div>
     </div>
 
-    <button id="toolsToggle" aria-expanded="false" aria-controls="toolsPanel">
-      <span id="toolsToggleLabel">🔥 Best deals first · ⚙ Filters</span>
-      <span class="chev" id="toolsToggleChev">Show ▾</span></button>
+    <div class="toolbar">
+      <div class="sortwrap"><label for="sortSelect">Sort cars</label>
+        <select id="sortSelect" aria-label="Sort cars"></select></div>
+      <button id="toolsToggle" aria-expanded="false" aria-controls="toolsPanel">
+        <span id="toolsToggleLabel">Filters</span>
+        <span class="chev" id="toolsToggleChev">▾</span></button>
+    </div>
     <div id="toolsPanel">
     <div class="sortbar" aria-label="Sort cars in this section">
       <div class="sorthead"><b id="sortTitle">Sort this section</b>
@@ -827,32 +964,33 @@
     </div>
   </div>
 
+  <div class="resultshead"><h2 id="resultsTitle">Cars</h2><span id="resultsMeta"></span></div>
   <div id="latest"></div>
   <div id="top3"></div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden></div>
 
-  <section class="box" id="tapBox">
-    <h2>👆 Tap to search yourself</h2>
+  <details class="box" id="tapBox">
+    <summary>Search other websites yourself</summary><div class="boxbody">
     <p class="meta" style="margin:0">Facebook, Copart, IAA and the other Muse sources are
       synced into this app automatically. These buttons are for a live look yourself —
       each website opens <b>already searched for you</b> —
       your car type, price limit and area filled in, newest first where the site allows it.
       They follow the tab you picked above.</p>
     <div id="taplinks"></div>
-  </section>
+  </div></details>
 
-  <section class="box">
-    <h2>Which websites were checked?</h2>
+  <details class="box">
+    <summary>Websites checked</summary><div class="boxbody">
     <div class="legend">
       <span><span class="dot g"></span><b style="color:var(--text)">Green</b> = searched automatically for you</span>
       <span><span class="dot y"></span><b style="color:var(--text)">Yellow</b> = tap a button above to search yourself</span>
     </div>
     <div id="coverage"></div>
-  </section>
+  </div></details>
 
-  <section class="box" id="pinBox">
-    <h2>🔐 PIN lock</h2>
+  <details class="box" id="pinBox">
+    <summary>PIN lock</summary><div class="boxbody">
     <p class="meta" id="pinStatus" style="margin:0"></p>
     <div class="pinbtns">
       <button class="clearbtn" id="pinChangeBtn">Change PIN</button>
@@ -880,26 +1018,24 @@
     <p class="meta" style="margin-top:12px">Honest note: this is a convenience lock
       so casual visitors cannot open the page. The car data files are still public
       on GitHub, so it is not real security for the data itself.</p>
-  </section>
+  </div></details>
 
-  <section class="box install" id="installBox">
-    <h2>📱 Use it like an app</h2>
+  <details class="box install" id="installBox">
+    <summary>Use it like an app</summary><div class="boxbody">
     <p class="meta" id="installText" style="margin:0"></p>
-  </section>
+  </div></details>
 
-  <section class="box">
-    <details>
-      <summary>How the Search button works</summary>
+  <details class="box">
+      <summary>How Refresh works</summary><div class="boxbody">
       <p>The automatic search runs every 30 minutes on its own and saves fresh cars.
-      Tapping <b>Search Cars Now</b> instantly loads the newest saved results.
+      Tapping <b>Refresh</b> instantly loads the newest saved results.
       The yellow websites above block automatic search, so their buttons open the
       search for you to look at yourself — nothing is scraped, no login or password
       is used, and no seller is ever messaged and nothing is ever bid on.</p>
       <p>Optional later step: if you save a GitHub token in this page's storage
       (only on your phone, never in the code), the button can also start a fresh
       search run immediately. See README.md — it is optional.</p>
-    </details>
-  </section>
+  </div></details>
 </main>
 
 <button id="toTop" aria-label="Back to top">↑</button>
@@ -1310,24 +1446,19 @@ function displayTabs(){
     if (hidden.has(x.id)) continue;
     const mk = modelOf(x); if (mk) present.add(mk);
   }
+  const short = {prius:"Prius","4runner":"4Runner",ct200h:"CT 200h",lx570:"LX 570"};
   const tabs = [catByKey("all")];
-  for (const m of MODELS)
-    if (m.always || present.has(m.key))
-      tabs.push({key:"model-" + m.key, label:m.label + " — All", model:m.key,
-        q:m.q, q2:m.q2, years:m.years, cap:m.cap ?? null,
-        make:m.make, modelSlug:m.modelSlug, cg:m.cg});
-  for (const mk of present)
-    if (!MODELS.some(m => m.key === mk)){
-      const def = modelDef(mk);
-      tabs.push({key:"model-" + mk, label:def.label + " — All", model:mk,
-        q:def.q, q2:def.q2, years:def.years, cap:null,
-        make:def.make, modelSlug:def.modelSlug, cg:def.cg});
-    }
-  for (const c of CATS)
-    if (!["all","saved","sold","verify"].includes(c.key) && !c.key.startsWith("model-")) tabs.push(c);
+  const ordered = ["prius","4runner","ct200h","lx570",
+    ...MODELS.map(m=>m.key).filter(k=>!["prius","4runner","ct200h","lx570"].includes(k) && present.has(k)),
+    ...[...present].filter(k=>!MODELS.some(m=>m.key===k))];
+  for (const key of ordered){
+    const m = modelDef(key); if (!m) continue;
+    tabs.push({key:"model-" + key, label:short[key] || m.label, model:key,
+      q:m.q, q2:m.q2, years:m.years, cap:m.cap ?? null,
+      make:m.make, modelSlug:m.modelSlug, cg:m.cg});
+  }
   tabs.push(catByKey("verify"));
   tabs.push(catByKey("sold"));
-  tabs.push(catByKey("saved"));
   return tabs;
 }
 function tabDef(key){
@@ -2053,30 +2184,35 @@ function visibleListings(opts){
 }
 
 function renderTabs(){
-  const saved = store.saved;
-  const counts = {};
-  for (const x of visibleListings({ignoreTab:true, ignoreModelChip:true, ignoreSale:true})){
-    counts.all = (counts.all||0) + 1;
-    counts[x.category] = (counts[x.category]||0) + 1;
+  const hidden = store.hidden;
+  const main = DATA.listings.filter(x => !hidden.has(x.id)
+    && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
+  const counts = {all: main.length,
+    verify: (DATA.verifyListings || []).filter(x => !hidden.has(x.id)).length,
+    sold: (DATA.soldListings || []).filter(x => !hidden.has(x.id)).length};
+  for (const x of main){
     const mk = modelOf(x);
-    if (mk) counts["model-" + mk] = (counts["model-" + mk]||0) + 1;
-    if (saved.has(x.id)) counts.saved = (counts.saved||0) + 1;
+    if (mk) counts["model-" + mk] = (counts["model-" + mk] || 0) + 1;
   }
-  counts.sold = (DATA.soldListings || []).filter(x => !store.hidden.has(x.id)).length;
-  counts.verify = (DATA.verifyListings || []).filter(x => !store.hidden.has(x.id)).length;
   $("tabs").innerHTML = displayTabs().map(c =>
-    `<button class="tab ${c.key===activeTab?"active":""}" data-tab="${esc(c.key)}">
+    `<button class="tab ${c.key===activeTab?"active":""}" data-tab="${esc(c.key)}" aria-pressed="${c.key===activeTab}">
        ${esc(c.label)} <span class="n">${counts[c.key]||0}</span></button>`).join("");
   document.querySelectorAll(".tab").forEach(b =>
-    b.addEventListener("click", () => { activeTab = b.dataset.tab; render(); }));
+    b.addEventListener("click", () => {
+      activeTab = b.dataset.tab; window.__vdLimit = 36; render();
+      window.scrollTo({top:0, behavior:"smooth"});
+    }));
+  const active = document.querySelector(".tab.active");
+  if (active) active.scrollIntoView({block:"nearest", inline:"nearest"});
   renderModelBar();
 }
 function renderModelBar(){
   const def = activeModelDef();
   const bar = $("modelBar");
   if (!def){ bar.classList.remove("show"); $("modelChips").innerHTML = ""; return; }
-  const rows = visibleListings({ignoreTab:true, ignoreModelChip:true, ignoreSale:true})
-    .filter(x => modelOf(x) === def.key);
+  const rows = DATA.listings.filter(x => !store.hidden.has(x.id)
+    && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES
+    && modelOf(x) === def.key);
   const cur = modelFilterFor(def.key);
   $("modelTitle").textContent = def.label + " — All (" + rows.length + " car(s))";
   $("modelChips").innerHTML = modelFilters(def).map(f =>
@@ -2148,60 +2284,63 @@ function initPhotos(root){
 function card(x, hero, idx){
   const saved = store.saved.has(x.id);
   const place = [x.city, x.state].filter(Boolean).join(", ") || "Location not stated";
-  const dist = x.distanceMiles == null ? null :
-    `~${x.distanceMiles} mi from ZIP 30168`;
+  const dist = x.distanceMiles == null ? "Distance not stated" :
+    `~${x.distanceMiles} mi away`;
   const imgUrl = safeUrl(x.imageUrl), adUrl = primaryUrl(x), mirUrl = mirrorUrl(x);
   const ph = phoneLabel(x.phone), phDigits = phoneDigits(x.phone);
   const imgInner = imgUrl
-    ? photoImg(imgUrl, x.title, hero || (idx != null && idx < 12))
-    : `<div class="noimg">📷 Photo on listing site<br>Tap to open listing</div>`;
+    ? photoImg(imgUrl, x.title, idx != null && idx < 6)
+    : `<div class="noimg">📷 No photo in feed<br>Tap to open listing</div>`;
   const img = adUrl ? `<a href="${esc(adUrl)}" target="_blank" rel="noopener" aria-label="Open listing">${imgInner}</a>` : imgInner;
   const drop = priceDrop(x);
   const auc = auctionLabel(x);
+  const score = isExplicitlySold(x) ? "✅ Sold"
+    : isVerify(x) ? "⚠️ Verify"
+    : `${isHot(x) ? "🔥 HOT " : ""}${dealScore(x)}/100`;
   const badges = [
     (!isExplicitlySold(x) && isNew(x)) ? `<span class="badge new">🆕 NEW</span>` : "",
-    dealBadge(x),
-    drop != null ? `<span class="badge drop">↓ Price drop: was ${fmt$(drop)}</span>` : "",
-    ph ? `<span class="badge phoneB">📞 Has phone</span>` : "",
+    isAuction(x) && !auctionAllInVerified(x) ? `<span class="badge warn">Auction · bid not final · fees extra</span>` : "",
     auc ? `<span class="badge auction">${esc(auc)}</span>` : "",
-    x.profitScore != null ? `<span class="badge score">★ Profit ${x.profitScore}/100</span>` : "",
     x.titleStatus ? `<span class="badge title">${esc(x.titleStatus)}</span>` : "",
-    dist ? `<span class="badge dist">📍 ${esc(dist)}</span>`
-         : `<span class="badge dist">📍 Distance not stated</span>`,
-    x.price == null ? `<span class="badge warn">Price not stated — ask seller</span>` : "",
+    drop != null ? `<span class="badge drop">↓ Was ${fmt$(drop)}</span>` : "",
     x.aboveGuidance ? `<span class="badge warn">Above price guidance</span>` : "",
-    ...(unknownYear(x) ? [`<span class="badge warn">Year unknown — verify 2006 or newer</span>`] : []),
-    ...(x.flags||[]).filter(f => !/year unknown/i.test(f)).map(f => `<span class="badge warn">${esc(f)}</span>`),
+    ...(unknownYear(x) ? [`<span class="badge warn">Year unknown — verify 2006+</span>`] : []),
+    ...(x.flags||[]).filter(f => !/year unknown/i.test(f)).slice(0,2)
+      .map(f => `<span class="badge warn">${esc(f)}</span>`),
   ].join("");
-  return `<article class="card ${hero ? "hero" : ""} ${isNew(x) ? "isnew" : ""}">
-    <div class="ph">${img}${hero ? `<span class="heroTag">🏆 Best deal right now</span>` : ""}</div>
+  const status = isExplicitlySold(x) ? soldLabel(x)
+    : isVerify(x) ? (x.verifyReason || (partsReason(x)
+        ? "Parts excluded from main: " + partsReason(x)
+        : "Facebook did not return — status unknown, not sold"))
+    : (x.listingStatus || "Available");
+  return `<article class="card ${isNew(x) ? "isnew" : ""}">
+    <div class="ph">${img}</div>
     <div class="body">
-    <div class="price ${x.aboveGuidance ? "above" : ""}">${esc(displayPrice(x))}</div>
-    <div class="title">${esc(x.title || "Untitled listing")}</div>
-    <div class="meta"><b>${dist ? "📍 " + esc(dist) + " · " : ""}${esc(place)}</b> · ${esc(fmtMi(x.mileage))}<br>
-      Damage/problem: ${esc(x.damage || "Not stated")}<br>
-      ${x.drivetrain ? `Drivetrain: <b>${esc(x.drivetrain)}</b><br>` : ""}
-      Source: <b>${esc(x.source || "Not stated")}</b> · Seller: ${esc(x.sellerType || "Not stated")}
-      ${x.sellerRating ? ` · ★ ${esc(x.sellerRating)}` : ""}
-      ${x.auctionDate ? `<br>🏷 Auction date: <b>${esc(String(x.auctionDate).slice(0,10))}</b>${x.lotNumber ? ` · Lot ${esc(x.lotNumber)}` : ""}` : ""}
-      <br>🕐 <span class="ago">${esc(listedLabel(x))}</span>${checkedLabel(x) ? `<br>✓ ${esc(checkedLabel(x))}` : ""}
-    </div>
-    <div class="badges">${badges}</div>
-    ${ph ? `<a class="phone" href="tel:+1${phDigits}">📞 Call seller: ${esc(ph)}</a>` : ""}
-    ${cleanCatch(x) ? `<div class="catch">⚠ The catch: ${esc(cleanCatch(x))}</div>` : ""}
-    <div class="actions">
-      ${adUrl ? `<a class="open" href="${esc(adUrl)}" target="_blank" rel="noopener">${primaryLabel(x)}</a>`
-              : `<button class="ghost" disabled>No ad link</button>`}
-      ${mirUrl ? `<a class="ghost" href="${esc(mirUrl)}" target="_blank" rel="noopener">Mirror details ↗</a>` : ""}
-      ${ph
-        ? `<a class="callbtn" href="tel:+1${phDigits}">📞 Call</a>`
-        : `<button class="ghost ${saved ? "saved" : ""}" data-save="${esc(x.id)}">${saved ? "♥ Saved" : "♡ Save"}</button>`}
-      ${ph
-        ? `<button class="ghost ${saved ? "saved" : ""}" data-save="${esc(x.id)}">${saved ? "♥ Saved" : "♡ Save"}</button>` : ""}
-      <button class="ghost" data-share="${esc(x.id)}">↗ Share</button>
-      <button class="ghost" data-copy="${esc(x.id)}">⧉ Copy link</button>
-      <button class="ghost" data-hide="${esc(x.id)}">Hide</button>
-    </div></div></article>`;
+      <div class="pricerow">
+        <div class="price ${x.aboveGuidance ? "above" : ""}">${esc(displayPrice(x))}</div>
+        <span class="scorepill ${isHot(x) && !isExplicitlySold(x) && !isVerify(x) ? "hot" : ""}">${esc(score)}</span>
+      </div>
+      <div class="title">${esc(x.title || "Untitled listing")}</div>
+      <div class="facts">
+        <span>📍 <b>${esc(place)}</b> · ${esc(dist)}</span>
+        <span>🕐 <b>${esc(listedLabel(x))}</b></span>
+        <span>${esc(String(x.source || "Source not stated").replace(/\s*\(synced from Muse\)\s*$/i, ""))} · ${esc(status)}</span>
+        <span>${esc(fmtMi(x.mileage))}${x.drivetrain ? ` · ${esc(x.drivetrain)}` : ""} · Seller: ${esc(x.sellerType || "not stated")}${x.sellerRating ? ` · ★ ${esc(x.sellerRating)}` : ""}</span>
+        ${x.damage ? `<span>Problem: ${esc(x.damage)}</span>` : ""}
+        ${x.auctionDate ? `<span>🏷 Auction: <b>${esc(String(x.auctionDate).slice(0,10))}</b>${x.lotNumber ? ` · Lot ${esc(x.lotNumber)}` : ""}</span>` : ""}
+      </div>
+      ${badges ? `<div class="badges">${badges}</div>` : ""}
+      ${ph ? `<a class="phone" href="tel:+1${phDigits}">📞 Call seller ${esc(ph)}</a>` : ""}
+      ${cleanCatch(x) ? `<div class="catch">⚠ ${esc(cleanCatch(x))}</div>` : ""}
+      <div class="actions">
+        ${adUrl ? `<a class="open" href="${esc(adUrl)}" target="_blank" rel="noopener">Open listing ↗</a>`
+                : `<button class="ghost" disabled>No link</button>`}
+        <button class="ghost ${saved ? "saved" : ""}" data-save="${esc(x.id)}" aria-label="Save car">${saved ? "♥" : "♡"}</button>
+        <button class="ghost" data-share="${esc(x.id)}" aria-label="Share car">Share</button>
+        <button class="ghost" data-hide="${esc(x.id)}">Hide</button>
+      </div>
+      ${mirUrl ? `<a class="meta" href="${esc(mirUrl)}" target="_blank" rel="noopener">Mirror details ↗</a>` : ""}
+    </div></article>`;
 }
 
 /* Latest cars: newest 5 at the top, scoped to the tab being viewed —
@@ -2209,82 +2348,19 @@ function card(x, hero, idx){
    models (an unscoped strip made model tabs look like they showed
    the wrong car). Hidden cars excluded; auction toggle applies. */
 function renderLatest(){
-  if (activeTab === "verify"){ $("latest").innerHTML = `<section class="box latest"><h2>⚠️ Verify cars</h2><p class="sub2">Facebook did not return these cars when checked. Status unknown — not sold. They are removed from main page, Best deals and Latest, but kept here with link/photo. If Facebook returns one Available it goes back to main; explicit Sold goes to Sold tab.</p></section>`; return; }
-  if (activeTab === "sold"){ $("latest").innerHTML = `<section class="box latest"><h2>✅ Sold cars</h2><p class="sub2">Explicit Sold/ended only from source. Sold cars are removed from main page, Best deals and Latest. Disappearance alone never moves a car here.</p></section>`; return; }
-  const pool = visibleListings();
-  const dated = pool.filter(x => postedTime(x) != null)
-    .sort((a,b) => postedTime(b) - postedTime(a));
-  const recentlyChecked = pool.filter(x => {
-    if (postedTime(x) != null) return false;
-    const checkedAt = sourceCheckedTime(x);
-    return checkedAt != null && Date.now() - checkedAt <= 24 * 3600000;
-  }).sort((a,b) => sourceCheckedTime(b) - sourceCheckedTime(a));
-  const upcoming = pool.filter(x => isAuction(x) && auctionDays(x) != null && auctionDays(x) >= 0)
-    .sort((a,b) => auctionDays(a) - auctionDays(b));
-  const useUpcoming = !dated.length && upcoming.length;
-  const datedWithPhoto = dated.filter(x => safeUrl(x.imageUrl));
-  const skippedNoPhoto = dated.length - datedWithPhoto.length;
-  const rows = (useUpcoming ? upcoming : (datedWithPhoto.length ? datedWithPhoto : dated)).slice(0, 5);
-  const checkedRows = recentlyChecked.slice(0, 5);
-  if (!rows.length && !checkedRows.length){ $("latest").innerHTML = ""; return; }
-  const def = activeModelDef();
-  const scope = def ? def.label : activeTab === "saved" ? "saved cars" : "cars";
-  const heading = useUpcoming ? `Upcoming auctions — ${scope}`
-    : dated.length ? `Latest ${scope}` : `Recently checked ${scope}`;
-  const note = useUpcoming
-    ? "No verified seller posting times in this filtered view; soonest future sale dates first."
-    : dated.length
-      ? `This strip: newest verified cars with photos first. Main list below: ${sortLabel(sortFor(activeTab))}. ${skippedNoPhoto} newer/older cars have no usable photo in feed (Facebook withholds signed photo links) — they still show in main list, tap to open Facebook.`
-      : "No verified posting times are available in this filtered view.";
-  const rowHtml = (x, sourceCheck) => {
-    const place = [x.city, x.state].filter(Boolean).join(", ");
-    const when = sourceCheck
-      ? `${sourceCheckedAgo(x)} · original posting time unavailable · `
-      : useUpcoming
-        ? `🏷 Sale ${esc(String(x.auctionDate).slice(0,10))} · `
-      : `🕐 ${listedLabel(x)} · `;
-    const adUrl = primaryUrl(x);
-    return `<a class="latestrow" href="${esc(adUrl || "#")}" target="_blank" rel="noopener">
-      ${safeUrl(x.imageUrl) ? photoImg(x.imageUrl, "", true)
-                   : `<div class="nothumb">📷 Photo on listing<br>Tap to open</div>`}
-      <span class="lt"><b>${esc(x.title)}</b>
-        <span class="lm">${when}${esc(x.source)}${place ? " · " + esc(place) : ""}${x.distanceMiles != null ? " · 📍 ~" + x.distanceMiles + " mi from ZIP 30168" : ""}${phoneLabel(x.phone) ? " · 📞 Has phone" : ""}</span></span>
-      <span class="lp">${esc(shortPrice(x))}<br><small>${dealSmall(x)}</small></span></a>`;
-  };
-  $("latest").innerHTML = `<section class="box latest">
-    <h2>🆕 ${esc(heading)}</h2>
-    <p class="sub2">${esc(note)}</p>` +
-    rows.map(x => rowHtml(x, false)).join("") +
-    (checkedRows.length ? `<h3>Recently checked · posting time unknown</h3>
-      <p class="sub2">These were checked by a source recently; this is not the seller’s posting time.</p>` +
-      checkedRows.map(x => rowHtml(x, true)).join("") : "") +
-    `</section>`;
-}
-
-function renderTop3(){
-  if (activeTab === "sold" || activeTab === "verify"){ $("top3").innerHTML = ""; return; }
-  if (activeTab !== "all" && activeTab !== "prius-high-trim" && activeTab !== "model-prius"){
-    $("top3").innerHTML = ""; return;
-  }
-  const rows = visibleListings({ignoreTab:true})
-    .filter(x => x.category === "prius-high-trim" && !isAuction(x)
-      && x.price != null && x.price <= 8000)
-    .sort((a,b) => (b.profitScore||0) - (a.profitScore||0)).slice(0, 3);
-  if (!rows.length){ $("top3").innerHTML = ""; return; }
-  $("top3").innerHTML = `<section class="box"><h2>★ Top private-seller high-trim Prius — best profit first</h2>` +
-    rows.map((x,i) => `<div class="top3row">
-      <div><b>#${i+1}</b> <a href="${esc(primaryUrl(x) || "#")}" target="_blank" rel="noopener"
-        style="color:var(--text)">${esc(x.title)}</a><br>
-        <span class="meta">Asking ${esc(shortPrice(x))} · profit score ${x.profitScore ?? "—"}/100</span></div>
-      </div>`).join("") +
-    `</section>`;
+  $("top3").innerHTML = "";
+  if (activeTab === "verify"){
+    $("latest").innerHTML = `<div class="notice"><b>Verify:</b> status unknown or parts excluded. These cars are not on the main page and are not marked sold.</div>`;
+  } else if (activeTab === "sold"){
+    $("latest").innerHTML = `<div class="notice sold"><b>Sold:</b> only cars the source explicitly marked sold or ended.</div>`;
+  } else $("latest").innerHTML = "";
 }
 
 /* Plain-language coverage: green = automatic, yellow = tap yourself.
    Technical wording from older data files is translated, never shown. */
 function coverageRows(){
   /* One row per source. A source is 🟢 Automatic only when it really
-     produced cars: synced from Muse (green, labelled as synced) or
+     produced cars: synced automatically (green, labelled as synced) or
      checked automatically by the standalone search. Blocked robot
      sources with no synced cars stay 🟡 Tap to search — never faked. */
   const canon = name => String(name || "").replace(/\s*\(synced from Muse\)\s*$/i, "").trim();
@@ -2324,11 +2400,11 @@ function plainCoverage(c){
   const auto = syncedCars || c.status === "checked";
   let note;
   if (syncedCars && c.source.startsWith("Facebook"))
-    note = "Private-seller Facebook cars synced from Muse, with seller phone numbers when posted in the ad. Dealer/finance ads are excluded. Tap a green Call seller button on a card, or use the blue buttons above for a live Facebook search.";
+    note = "Private-seller Facebook cars synced automatically, with seller phone numbers when posted in the ad. Dealer/finance ads are excluded. Tap a green Call seller button on a card, or use the blue buttons above for a live Facebook search.";
   else if (syncedCars && /^(Copart|IAA|SCA|AutoBidMaster|A Better Bid|RideSafely)/.test(c.source))
-    note = c.source + " auction lots synced from Muse — seeing listings is public, bidding is your decision only. Fees and tow are extra. Tap buttons above open a live auction search.";
+    note = c.source + " auction lots synced automatically — seeing listings is public, bidding is your decision only. Fees and tow are extra. Tap buttons above open a live auction search.";
   else if (syncedCars)
-    note = c.source + " private-seller cars synced from Muse, with seller phone numbers when posted in the ad. Dealer/finance ads are excluded.";
+    note = c.source + " private-seller cars synced automatically, with seller phone numbers when posted in the ad. Dealer/finance ads are excluded.";
   else if (c.source === "Facebook Marketplace")
     note = "No Facebook cars synced yet. Use the blue buttons above and open the ad.";
   else if (auto)
@@ -2346,7 +2422,7 @@ function plainCoverage(c){
   const errNote = c.error ? ` Last attempt error: ${c.error}.` : "";
   return {auto: auto && !stale, note: note + syncNote + errNote,
           pill: stale && syncedCars ? "🟠 Stale sync"
-              : syncedCars ? "🟢 Automatic (synced from Muse)"
+              : syncedCars ? "🟢 Automatic"
               : auto ? "🟢 Automatic" : "🟡 Tap to search"};
 }
 
@@ -2380,36 +2456,24 @@ function renderTapLinks(){
 }
 
 function renderSortBar(count){
-  const cat = tabDef(activeTab);
   const cur = sortFor(activeTab);
-  $("sortTitle").textContent =
-    `Sort “${cat ? cat.label : activeTab}” — ${count} car(s)`;
-  const datedN = (DATA.listings || []).filter(x => postedTime(x) != null).length;
-  $("sortNote").textContent =
-    `Showing: ${sortLabel(cur)}${cur === "newest" ? ` — latest listed first (${datedN} with verified listed time; no-time cars last, labelled)` : ""}. Only known distances within 800 miles of ZIP 30168 are shown. ` +
-    "Each section remembers your choice on this device.";
-  $("sortBtns").innerHTML = SORTS.map(o =>
-    `<button class="sortbtn ${o.key === cur ? "active" : ""}" data-sort="${o.key}"
-       aria-pressed="${o.key === cur}">${esc(o.label)}</button>`).join("");
-  document.querySelectorAll("[data-sort]").forEach(b =>
-    b.addEventListener("click", () => {
-      setSortFor(activeTab, b.dataset.sort);
-      $("tools").classList.remove("open");
-      window.__vdLimit = 36;
-      render();
-      toast(`Sorted: ${sortLabel(b.dataset.sort)}`);
-      const g = $("grid");
-      if (g) g.scrollIntoView({behavior: "smooth", block: "start"});
-    }));
+  const sel = $("sortSelect");
+  if (!sel.options.length)
+    sel.innerHTML = SORTS.map(o =>
+      `<option value="${o.key}">${esc(o.label)}</option>`).join("");
+  sel.value = cur;
+  const cat = tabDef(activeTab);
+  $("resultsTitle").textContent = cat ? cat.label : "Cars";
+  $("resultsMeta").textContent =
+    `${count} car${count === 1 ? "" : "s"} · ${sortLabel(cur)}`;
 }
 
 function updateToolsToggle(){
   const n = activeFilterCount();
-  $("toolsToggleLabel").textContent =
-    `⇅ ${sortLabel(sortFor(activeTab))} · ⚙ Filters${n ? ` (${n} on)` : ""}`;
+  $("toolsToggleLabel").textContent = `Filters${n ? ` (${n})` : ""}`;
   const open = $("tools").classList.contains("open");
   $("toolsToggle").setAttribute("aria-expanded", open);
-  $("toolsToggleChev").textContent = open ? "Hide ▴" : "Show ▾";
+  $("toolsToggleChev").textContent = open ? "▴" : "▾";
 }
 function renderFilterBar(shown){
   const saleRows = visibleListings({ignoreSale:true});
@@ -2442,10 +2506,9 @@ function renderFilterBar(shown){
     ? "Any" : "up to " + FILTERS.maxDist + " mi";
   const n = activeFilterCount();
   $("filterSummary").textContent = n
-    ? `⚙ More filters · ${n} filter${n === 1 ? "" : "s"} on`
-    : "⚙ More filters";
-  $("resultCount").textContent =
-    `Showing ${shown} of ${saleCounts.all} car(s) in this tab${FILTERS.saleType!=="all" ? " (sale-type filter on; tab count is all sale types)" : ""}`;
+    ? `More filters · ${n} on`
+    : "More filters";
+  $("resultCount").textContent = `Showing ${shown} cars`;
   if (n && !$("moreFilters").dataset.touched) $("moreFilters").open = false;
   $("unhideAll").textContent =
     `↩ Unhide all hidden cars (${store.hidden.size})`;
@@ -2486,18 +2549,14 @@ async function shareCar(x){
 }
 
 function render(){
-  renderTabs(); renderLatest(); renderTop3(); renderCoverage(); renderTapLinks();
+  renderTabs(); renderLatest(); renderCoverage(); renderTapLinks();
   const rows = visibleListings();
   renderSortBar(rows.length);
   renderFilterBar(rows.length);
   // Best-deal hero stays on All cars: the highest profit-score car in
   // view gets the hero card, wherever Newest-first sorting puts it.
-  const heroId = (activeTab === "all" && rows.length && !isExplicitlySold(rows[0]))
-    ? rows.reduce((best, x) =>
-        (x.profitScore ?? -1) > (best.profitScore ?? -1) ? x : best, rows[0]).id
-    : null;
   const limit = window.__vdLimit || 36;
-  $("grid").innerHTML = rows.slice(0, limit).map((x, i) => card(x, x.id === heroId, i)).join("") +
+  $("grid").innerHTML = rows.slice(0, limit).map((x, i) => card(x, false, i)).join("") +
     (rows.length > limit
       ? `<button class="clearbtn" id="showMore" style="grid-column:1/-1">Show more cars (${rows.length - limit} remaining)</button>`
       : "");
@@ -2509,17 +2568,15 @@ function render(){
   if (!rows.length){
     empty.hidden = false;
     empty.innerHTML = activeTab === "sold"
-      ? "<b>No sold cars yet.</b><br>When a source explicitly marks a car Sold/ended, it moves here and leaves the main page."
+      ? "<b>No sold cars.</b><br>Explicitly sold cars will appear here."
       : activeTab === "verify"
-      ? "<b>No verify cars.</b><br>Every Facebook car was returned by Facebook at last check."
-      : DATA.listings.length
-      ? "<b>No cars match this tab/filter right now.</b><br>" +
-        "Try another tab, tap <b>⇅ Sort · ⚙ Filters → Clear all filters</b>, " +
-        "or use the tap-to-search buttons below."
-      : "<b>No automatic cars yet.</b><br>" +
-        "OfferUp is searched automatically every 30 minutes. The other websites block " +
-        "automatic search, so use the <b>tap-to-search buttons below</b> — each one opens " +
-        "that site already searched for your cars, newest first.";
+      ? "<b>Nothing to verify.</b><br>All checked cars are on the main page or Sold tab."
+      : "<b>No cars match.</b><br>Try another tab or clear the filters." +
+        `<br><button id="emptyClear">Clear filters</button>`;
+    const ec = $("emptyClear");
+    if (ec) ec.addEventListener("click", () => {
+      FILTERS = {...FILTER_DEFAULTS}; saveFilters(); render();
+    });
   } else empty.hidden = true;
   document.querySelectorAll("[data-save]").forEach(b =>
     b.addEventListener("click", () => {
@@ -2543,29 +2600,14 @@ function render(){
 }
 
 function statusText(){
-  const excludedTxt = DATA.excludedDealerFinance
-    ? ` · ${DATA.excludedDealerFinance} dealer/finance listing(s) excluded`
-    : " · dealer/finance excluded where detectable";
-  if (!DATA.generatedAt && DATA.facebookSyncedAt)
-    return `<b>${DATA.listings.length} car(s)</b> · Muse sync ` +
-      `${new Date(DATA.facebookSyncedAt).toLocaleString()} · automatic search file unavailable right now${excludedTxt}`;
-  if (!DATA.generatedAt) return "No automatic search results yet — tap-to-search buttons below work now.";
-  const gen = new Date(DATA.generatedAt);
-  const mins = Math.max(0, Math.round((Date.now() - gen) / 60000));
-  const next = new Date(gen.getTime() + 30 * 60000);
-  const nextTxt = next > new Date()
-    ? `next OfferUp auto-search about ${next.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}`
-    : "next OfferUp auto-search is scheduled every 30 min (GitHub may delay it)";
-  const fbTxt = DATA.facebookSyncedAt
-    ? ` · Muse sync (Facebook/Copart/IAA + more) ${new Date(DATA.facebookSyncedAt).toLocaleString()}`
-    : "";
-  const feedTxt = DATA.feedCount ? ` · ${DATA.feedCount} in feeds, ${Math.max(0,DATA.feedCount-DATA.listings.length)} hidden by dedupe/finance/eligibility` : "";
-  const photoN = DATA.listings.filter(x=>safeUrl(x.imageUrl)).length;
-  const photoTxt = DATA.listings.length ? ` · 📷 photos ${photoN}/${DATA.listings.length} (${Math.round(100*photoN/DATA.listings.length)}%)` : "";
-  const partsN = (DATA.verifyListings||[]).filter(x=>partsReason(x)).length + (DATA.partsExcludedListings||[]).length;
-  const soldTxt = ` · ⚠️ Verify tab ${(DATA.verifyListings||[]).length} · ✅ Sold tab ${(DATA.soldListings||[]).length} · 🔧 parts excluded ${partsN}`;
-  return `<b>${DATA.listings.length} cars shown</b>${feedTxt}${photoTxt}${soldTxt} · OfferUp auto-search ${gen.toLocaleString()} ` +
-         `(${mins} min ago) · ${nextTxt}${fbTxt}${excludedTxt}`;
+  const when = DATA.facebookSyncedAt || DATA.generatedAt;
+  const updated = when
+    ? new Date(when).toLocaleString([], {month:"short", day:"numeric",
+        hour:"numeric", minute:"2-digit"})
+    : "not yet";
+  return `<b>${DATA.listings.length} cars</b> · Updated ${esc(updated)}` +
+    ` · Verify ${(DATA.verifyListings || []).length}` +
+    ` · Sold ${(DATA.soldListings || []).length}`;
 }
 
 function dedupeListings(rows){
@@ -2644,7 +2686,7 @@ async function loadData(manual){
   btn.disabled = true;
   $("status").textContent = manual ? "Searching — loading the newest cars…" : "Loading latest cars…";
   const getJson = async path => {
-    const r = await fetch(path + "?v=43&t=" + Date.now(), {cache: "no-store"});
+    const r = await fetch(path + "?v=44&t=" + Date.now(), {cache: "no-store"});
     if (!r.ok) throw new Error(path + " " + r.status);
     return r.json();
   };
@@ -2779,6 +2821,11 @@ function setHeadHeight(){
 window.addEventListener("resize", setHeadHeight);
 
 $("searchBtn").addEventListener("click", () => loadData(true));
+$("sortSelect").addEventListener("change", () => {
+  setSortFor(activeTab, $("sortSelect").value);
+  window.__vdLimit = 36; render();
+  toast(`Sorted: ${sortLabel($("sortSelect").value)}`);
+});
 $("q").addEventListener("input", () => {
   FILTERS.q = $("q").value; saveFilters(); render();
 });
@@ -2816,7 +2863,6 @@ $("clearFilters").addEventListener("click", () => {
 });
 window.addEventListener("scroll", () => {
   $("toTop").classList.toggle("show", window.scrollY > 700);
-  $("tools").classList.toggle("compact", window.scrollY > 160);
 }, {passive: true});
 $("toolsToggle").addEventListener("click", () => {
   $("tools").classList.toggle("open");
@@ -2849,12 +2895,12 @@ setInterval(() => { if (DATA.generatedAt) $("status").innerHTML = statusText(); 
 if ("serviceWorker" in navigator){
   let vdSwReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v42-reloaded")) return;
+    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v44-reloaded")) return;
     vdSwReloaded = true;
-    sessionStorage.setItem("vd-sw-v42-reloaded", "1");
+    sessionStorage.setItem("vd-sw-v44-reloaded", "1");
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=42", {updateViaCache: "none"})
+  navigator.serviceWorker.register("sw.js?v=44", {updateViaCache: "none"})
     .then(reg => { reg.update().catch(() => {});
       if (reg.waiting) reg.waiting.postMessage({type: "SKIP_WAITING"});
       reg.addEventListener("updatefound", () => {
