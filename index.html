@@ -1889,6 +1889,41 @@ function checkedLabel(x){
   const a = sourceCheckedAgo(x);
   return a ? `Checked by source: ${a.replace(/^checked /,"")} ago`.replace(" ago ago"," ago") : null;
 }
+
+/* Parts/part-out exclusion (brake-booster screenshot 2026-12-31).
+   Component as problem ("needs hybrid battery") stays; component
+   as product, part-out wording, or non-auction <=$500 goes Verify. */
+const PART_COMPONENTS = "brake booster|abs pump|hybrid battery|battery pack|engine|motor|transmission|bumper|door|fender|hood|mirror|headlight|tail ?light|wheel|tire|rim|seat|catalytic converter|alternator|starter|radiator|inverter|ecu|airbag|floor mats?|key fob|owners? manual";
+function partsReason(x){
+  if (!x) return null;
+  if (x.partsExcludedReason) return x.partsExcludedReason;
+  const text = [x.title,x.description,x.desc,x.catch,x.damage,x.priceLabel,
+    ...(Array.isArray(x.flags)?x.flags:[])].filter(Boolean).join(" ").toLowerCase();
+  const title = String(x.title||"").toLowerCase();
+  const entire = /entire vehicle only|whole car (only|offered|for sale)|selling (the )?entire (car|vehicle)|individual parts will not be sold|not (selling|separating) (individual )?parts/.test(text);
+  if (new RegExp("\\b(?:"+PART_COMPONENTS+")\\b").test(title)
+      && !/\b(19|20)\d\d\b/.test(title))
+    return "parts listing — component in title, not a whole car";
+  const strong = [/\bpart(?:ing|ed)?[ -]?out\b/,/\bparts[ -]?only\b/,
+    /\bonly parts\b/,/\bselling (the )?parts\b/,/\bparts for sale\b/,
+    /\bparts car\b/,new RegExp("\\b(?:"+PART_COMPONENTS+")s? only\\b"),
+    new RegExp("\\b(?:"+PART_COMPONENTS+") for sale\\b"),
+    new RegExp("\\bfor parts\\s*[-–:]\\s*(?:"+PART_COMPONENTS+")\\b"),
+    /\boem part\b/];
+  for (const re of strong) if (re.test(text)){
+    if (entire && /parts[ -]?only|only parts|for parts/.test(text)) continue;
+    return "parts/part-out listing — not a confirmed whole car";
+  }
+  if (/\bfor parts\b/.test(text) && !entire)
+    return "listed for parts — whole-car sale not confirmed";
+  if (!isAuction(x) && x.price != null && Number(x.price) > 0 && Number(x.price) <= 500)
+    return "very low non-auction price — likely part/bait, verify whole car";
+  return null;
+}
+function lowPriceSuspicion(x){
+  return !isAuction(x) && x.price != null && Number(x.price) > 500 && Number(x.price) < 1000;
+}
+
 function dealScore(x){
   const rows = (DATA.listings||[]).filter(y=>y.category===x.category && y.price>0 && !isAuction(y));
   const prices = rows.map(y=>y.price).sort((a,b)=>a-b);
@@ -1906,9 +1941,11 @@ function dealScore(x){
   // Auction price is only the current bid, not final/all-in: cap score
   // unless a verified all-in price (bid + fees) is on the row.
   if (isAuction(x) && !auctionAllInVerified(x)) score = Math.min(score, 64);
+  if (partsReason(x) || lowPriceSuspicion(x)) score = Math.min(score, 40);
   return score;
 }
 function isHot(x){
+  if (partsReason(x) || lowPriceSuspicion(x)) return false;
   if (isAuction(x) && !auctionAllInVerified(x)) return false;
   return dealScore(x)>=75 && (postedTime(x)==null || Date.now()-postedTime(x)<7*86400000);
 }
@@ -1921,13 +1958,13 @@ function soldLabel(x){
    Status unknown, NOT sold: Verify tab only, never main/Best/Latest. */
 function isVerify(x){
   if (!x || isExplicitlySold(x)) return false;
-  return x.verify === true
+  return !!partsReason(x) || x.verify === true
     || /^status unknown/i.test(String(x.listingStatus || ""))
     || /^details-not-returned/i.test(String(x.photoStatus || ""));
 }
 function dealBadge(x){
   if (isExplicitlySold(x)) return `<span class="badge warn">✅ ${esc(soldLabel(x))}</span>`;
-  if (isVerify(x)) return `<span class="badge warn">⚠️ Facebook did not return — status unknown, not sold</span>`;
+  if (isVerify(x)) return `<span class="badge warn">⚠️ ${esc(x.verifyReason || (partsReason(x) ? "Parts excluded from main: " + partsReason(x) : "Facebook did not return — status unknown, not sold"))}</span>`;
   if (isAuction(x) && !auctionAllInVerified(x))
     return `<span class="badge warn">Auction score ${dealScore(x)}/100 capped · current bid, not final, fees extra</span>`;
   return isHot(x) ? `<span class="badge new">🔥 HOT DEAL ${dealScore(x)}/100</span>`
@@ -2018,7 +2055,7 @@ function visibleListings(opts){
 function renderTabs(){
   const saved = store.saved;
   const counts = {};
-  for (const x of visibleListings({ignoreTab:true, ignoreModelChip:true})){
+  for (const x of visibleListings({ignoreTab:true, ignoreModelChip:true, ignoreSale:true})){
     counts.all = (counts.all||0) + 1;
     counts[x.category] = (counts[x.category]||0) + 1;
     const mk = modelOf(x);
@@ -2038,7 +2075,7 @@ function renderModelBar(){
   const def = activeModelDef();
   const bar = $("modelBar");
   if (!def){ bar.classList.remove("show"); $("modelChips").innerHTML = ""; return; }
-  const rows = visibleListings({ignoreTab:true, ignoreModelChip:true})
+  const rows = visibleListings({ignoreTab:true, ignoreModelChip:true, ignoreSale:true})
     .filter(x => modelOf(x) === def.key);
   const cur = modelFilterFor(def.key);
   $("modelTitle").textContent = def.label + " — All (" + rows.length + " car(s))";
@@ -2408,7 +2445,7 @@ function renderFilterBar(shown){
     ? `⚙ More filters · ${n} filter${n === 1 ? "" : "s"} on`
     : "⚙ More filters";
   $("resultCount").textContent =
-    `Showing ${shown} of ${(activeTab==="sold"?(DATA.soldListings||[]):activeTab==="verify"?(DATA.verifyListings||[]):DATA.listings).length} car(s)`;
+    `Showing ${shown} of ${saleCounts.all} car(s) in this tab${FILTERS.saleType!=="all" ? " (sale-type filter on; tab count is all sale types)" : ""}`;
   if (n && !$("moreFilters").dataset.touched) $("moreFilters").open = false;
   $("unhideAll").textContent =
     `↩ Unhide all hidden cars (${store.hidden.size})`;
@@ -2525,7 +2562,8 @@ function statusText(){
   const feedTxt = DATA.feedCount ? ` · ${DATA.feedCount} in feeds, ${Math.max(0,DATA.feedCount-DATA.listings.length)} hidden by dedupe/finance/eligibility` : "";
   const photoN = DATA.listings.filter(x=>safeUrl(x.imageUrl)).length;
   const photoTxt = DATA.listings.length ? ` · 📷 photos ${photoN}/${DATA.listings.length} (${Math.round(100*photoN/DATA.listings.length)}%)` : "";
-  const soldTxt = ` · ⚠️ Verify tab ${(DATA.verifyListings||[]).length} · ✅ Sold tab ${(DATA.soldListings||[]).length}`;
+  const partsN = (DATA.verifyListings||[]).filter(x=>partsReason(x)).length + (DATA.partsExcludedListings||[]).length;
+  const soldTxt = ` · ⚠️ Verify tab ${(DATA.verifyListings||[]).length} · ✅ Sold tab ${(DATA.soldListings||[]).length} · 🔧 parts excluded ${partsN}`;
   return `<b>${DATA.listings.length} cars shown</b>${feedTxt}${photoTxt}${soldTxt} · OfferUp auto-search ${gen.toLocaleString()} ` +
          `(${mins} min ago) · ${nextTxt}${fbTxt}${excludedTxt}`;
 }
@@ -2606,7 +2644,7 @@ async function loadData(manual){
   btn.disabled = true;
   $("status").textContent = manual ? "Searching — loading the newest cars…" : "Loading latest cars…";
   const getJson = async path => {
-    const r = await fetch(path + "?v=42&t=" + Date.now(), {cache: "no-store"});
+    const r = await fetch(path + "?v=43&t=" + Date.now(), {cache: "no-store"});
     if (!r.ok) throw new Error(path + " " + r.status);
     return r.json();
   };
@@ -2653,13 +2691,20 @@ async function loadData(manual){
     const soldFromFeeds = dealerFiltered.kept.filter(x =>
       isExplicitlySold(x) && !isAccord(x) && !beforeMinYear(x)
       && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
+    DATA.partsExcludedListings = dedupeListings([
+      ...((fb && fb.partsExcludedListings) || []),
+      ...((auto && auto.partsExcludedListings) || []),
+      ...(DATA.soldListings || []).filter(x => partsReason(x))]);
     DATA.soldListings = dedupeListings([...(DATA.soldListings || []), ...soldFromFeeds])
-      .filter(x => isExplicitlySold(x) && !isAccord(x) && !beforeMinYear(x)
+      .filter(x => isExplicitlySold(x) && !partsReason(x) && !isAccord(x) && !beforeMinYear(x)
         && !dealerFinanceReason(x)
         && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
     const verifyFromFeeds = dealerFiltered.kept.filter(x =>
       isVerify(x) && !isAccord(x) && !beforeMinYear(x)
       && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
+    for (const x of verifyFromFeeds)
+      if (partsReason(x) && !x.verifyReason)
+        x.verifyReason = "Parts excluded from main: " + partsReason(x);
     DATA.verifyListings = dedupeListings([...(DATA.verifyListings || []), ...verifyFromFeeds])
       .filter(x => isVerify(x) && !isAccord(x) && !beforeMinYear(x)
         && !dealerFinanceReason(x)
