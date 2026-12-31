@@ -59,7 +59,7 @@ class PostedAtRules(unittest.TestCase):
             synced_at="2026-12-19T04:00:00Z")
         self.assertEqual(auction["auctionDate"], "2026-12-21")
 
-    def test_explicitly_sold_listings_are_rejected(self):
+    def test_explicitly_sold_listings_go_to_sold_tab(self):
         sold_rows = (
             {"status": "sold"},
             {"listingStatus": "marked_sold"},
@@ -68,7 +68,7 @@ class PostedAtRules(unittest.TestCase):
         )
         for sold in sold_rows:
             self.assertTrue(sync_facebook.is_sold_listing(sold))
-            self.assertIsNone(search.classify({
+            row = search.classify({
                 "title": "2012 Toyota Prius salvage",
                 "description": "needs repair",
                 "price": 2000,
@@ -77,7 +77,8 @@ class PostedAtRules(unittest.TestCase):
                 "city": "Atlanta",
                 "state": "GA",
                 **sold,
-            }))
+            })
+            self.assertTrue(row["sold"])
 
     def test_sold_as_is_description_is_not_a_sold_status(self):
         self.assertFalse(sync_facebook.is_sold_listing({
@@ -96,7 +97,7 @@ class PostedAtRules(unittest.TestCase):
             "state": "TX",
         }))
 
-    def test_muse_import_removes_explicitly_sold_listings(self):
+    def test_muse_import_moves_explicitly_sold_to_sold_tab(self):
         active = {
             **FACEBOOK,
             "title": "2012 Toyota Prius salvage",
@@ -120,8 +121,10 @@ class PostedAtRules(unittest.TestCase):
             exported = json.loads(output_path.read_text())
         self.assertEqual(len(exported["listings"]), 1)
         self.assertEqual(exported["listings"][0]["url"], active["url"])
+        self.assertEqual(len(exported["soldListings"]), 1)
+        self.assertTrue(exported["soldListings"][0]["sold"])
 
-    def test_offerup_search_drops_explicitly_sold_listings(self):
+    def test_offerup_search_keeps_explicitly_sold_for_sold_tab(self):
         data = {
             "props": {"pageProps": {"searchFeedResponse": {"looseTiles": [
                 {"listing": {
@@ -141,8 +144,8 @@ class PostedAtRules(unittest.TestCase):
 
         self.assertTrue(ok)
         self.assertIn("radius=800", fetch.call_args.args[0])
-        self.assertEqual(len(rows), 1)
-        self.assertTrue(rows[0]["url"].endswith("/active"))
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(any(r["sold"] and r["url"].endswith("/sold") for r in rows))
 
     def test_offerup_search_covers_high_trim_prius_variants(self):
         with patch.object(search, "_offerup_query", return_value=([], True)) as query:
