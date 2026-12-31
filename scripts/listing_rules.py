@@ -231,6 +231,8 @@ def parts_reason(record):
     Auction current bids are exempt from the low-price rule."""
     if not isinstance(record, dict):
         return None
+    if record.get("partsExcludedReason"):
+        return str(record["partsExcludedReason"])
     text = _parts_text(record)
     title = str(record.get("title") or "").lower()
     entire = any(re.search(p, text) for p in _ENTIRE_VEHICLE)
