@@ -35,7 +35,8 @@ _VERIFIED_POSTED_FIELDS = {
 
 _SOLD_STATUSES = {
     "sold", "marked sold", "sold out", "transaction complete",
-    "transaction completed",
+    "transaction completed", "ended", "closed", "listing ended",
+    "auction ended", "sale ended",
 }
 
 
@@ -63,6 +64,27 @@ def is_sold_listing(record):
         if status in _SOLD_STATUSES:
             return True
     return False
+
+
+def sold_evidence(record):
+    """Explicit sold/ended evidence only; never disappearance/inference."""
+    if not is_sold_listing(record):
+        return None
+    status = None
+    for key in ("listingStatus", "listing_status", "status", "saleStatus",
+                "sale_status", "availability", "availabilityStatus",
+                "availability_status"):
+        if record.get(key):
+            status = str(record[key]); break
+    sold_at = None
+    for key in ("soldAt", "sold_at", "soldDate", "endedAt", "ended_at", "closedAt"):
+        sold_at = normalize_iso_utc(record.get(key))
+        if sold_at: break
+    source = record.get("soldSource") or record.get("sold_source")
+    if not source:
+        source = ("explicit source status: " + status) if status else "explicit source sold flag"
+    return {"sold": True, "listingStatus": status or "Sold",
+            "soldAt": sold_at, "soldSource": source}
 
 
 def normalize_iso_utc(value):
