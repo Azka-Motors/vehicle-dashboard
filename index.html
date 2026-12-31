@@ -2150,6 +2150,7 @@ function alertCard(a){
     <span class="scorepill ${a.status==="new-reply" ? "hot" : ""}">${esc(a.status)}</span></div>
     <div class="title">${esc(a.title || "HOT deal car")}</div>
     <div class="facts"><span>${esc(label)}</span>
+    ${a.platform ? `<span>${esc(a.platform)}</span>` : ""}
     ${place ? `<span>📍 ${esc(place)}</span>` : ""}
     ${whenTxt ? `<span>🕐 ${esc(whenTxt)}</span>` : ""}</div>
     <div class="actions"><a class="open" href="${esc(a.url)}" target="_blank" rel="noopener">Open listing ↗</a></div>
@@ -2939,7 +2940,7 @@ if ("serviceWorker" in navigator){
     sessionStorage.setItem("vd-sw-v44-reloaded", "1");
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=45", {updateViaCache: "none"})
+  navigator.serviceWorker.register("sw.js?v=46", {updateViaCache: "none"})
     .then(reg => { reg.update().catch(() => {});
       if (reg.waiting) reg.waiting.postMessage({type: "SKIP_WAITING"});
       reg.addEventListener("updatefound", () => {
