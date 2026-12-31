@@ -2060,11 +2060,13 @@ function checkedLabel(x){
 
 /* Parts/part-out exclusion (brake-booster screenshot 2026-12-31).
    Component as problem ("needs hybrid battery") stays; component
-   as product, part-out wording, or non-auction <=$500 goes Verify. */
+   as product goes Verify. Part-out whole vehicles are okay (Peace
+   2026-12-31) and stay in main, labelled part-out. */
 const PART_COMPONENTS = "brake booster|abs pump|hybrid battery|battery pack|engine|motor|transmission|bumper|door|fender|hood|mirror|headlight|tail ?light|wheel|tire|rim|seat|catalytic converter|alternator|starter|radiator|inverter|ecu|airbag|floor mats?|key fob|owners? manual";
 function partsReason(x){
   if (!x) return null;
-  if (x.partsExcludedReason) return x.partsExcludedReason;
+  if (x.partsExcludedReason && !/part-out|listed for parts/i.test(x.partsExcludedReason))
+    return x.partsExcludedReason;
   const text = [x.title,x.description,x.desc,x.catch,x.damage,x.priceLabel,
     ...(Array.isArray(x.flags)?x.flags:[])].filter(Boolean).join(" ").toLowerCase();
   const title = String(x.title||"").toLowerCase();
@@ -2072,9 +2074,8 @@ function partsReason(x){
   if (new RegExp("\\b(?:"+PART_COMPONENTS+")\\b").test(title)
       && !/\b(19|20)\d\d\b/.test(title))
     return "parts listing — component in title, not a whole car";
-  const strong = [/\bpart(?:ing|ed)?[ -]?out\b/,/\bparts[ -]?only\b/,
-    /\bonly parts\b/,/\bselling (the )?parts\b/,/\bparts for sale\b/,
-    /\bparts car\b/,new RegExp("\\b(?:"+PART_COMPONENTS+")s? only\\b"),
+  const strong = [/\bselling (the )?parts\b/,/\bparts for sale\b/,
+    new RegExp("\\b(?:"+PART_COMPONENTS+")s? only\\b"),
     new RegExp("\\b(?:"+PART_COMPONENTS+") for sale\\b"),
     new RegExp("\\bfor parts\\s*[-–:]\\s*(?:"+PART_COMPONENTS+")\\b"),
     /\boem part\b/];
@@ -2082,9 +2083,8 @@ function partsReason(x){
     if (entire && /parts[ -]?only|only parts|for parts/.test(text)) continue;
     return "parts/part-out listing — not a confirmed whole car";
   }
-  if (/\bfor parts\b/.test(text) && !entire)
-    return "listed for parts — whole-car sale not confirmed";
-  if (!isAuction(x) && x.price != null && Number(x.price) > 0 && Number(x.price) <= 500)
+  const partOutVehicle = /\bpart(?:ing|ed|s)?[ -]?out\b|\bparts car\b|\bfor parts\b|\bparts[ -]?only\b|\bonly parts\b/.test(text);
+  if (!isAuction(x) && x.price != null && Number(x.price) > 0 && Number(x.price) <= 500 && !partOutVehicle)
     return "very low non-auction price — likely part/bait, verify whole car";
   return null;
 }
@@ -2365,6 +2365,7 @@ function card(x, hero, idx){
     isAuction(x) && !auctionAllInVerified(x) ? `<span class="badge warn">Auction · bid not final · fees extra</span>` : "",
     auc ? `<span class="badge auction">${esc(auc)}</span>` : "",
     x.titleStatus ? `<span class="badge title">${esc(x.titleStatus)}</span>` : "",
+    /part(?:ing|ed|s)?[ -]?out|parts car|for parts/i.test([x.title,x.description,x.damage,x.catch,...(x.flags||[])].join(" ")) ? `<span class="badge warn">Part-out vehicle — verify complete vehicle/title</span>` : "",
     drop != null ? `<span class="badge drop">↓ Was ${fmt$(drop)}</span>` : "",
     x.aboveGuidance ? `<span class="badge warn">Above price guidance</span>` : "",
     ...(unknownYear(x) ? [`<span class="badge warn">Year unknown — verify 2006+</span>`] : []),
@@ -2990,12 +2991,12 @@ setInterval(() => { if (DATA.generatedAt) $("status").innerHTML = statusText(); 
 if ("serviceWorker" in navigator){
   let vdSwReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v48-reloaded")) return;
+    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v49-reloaded")) return;
     vdSwReloaded = true;
-    sessionStorage.setItem("vd-sw-v48-reloaded", "1");
+    sessionStorage.setItem("vd-sw-v49-reloaded", "1");
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=48", {updateViaCache: "none"})
+  navigator.serviceWorker.register("sw.js?v=49", {updateViaCache: "none"})
     .then(reg => { reg.update().catch(() => {});
       if (reg.waiting) reg.waiting.postMessage({type: "SKIP_WAITING"});
       reg.addEventListener("updatefound", () => {
