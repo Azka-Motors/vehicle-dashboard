@@ -23,7 +23,7 @@ from pathlib import Path
 import sys as _sys
 from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parent))
-from listing_rules import (BASE_ZIP, RADIUS_MILES, haversine_miles,
+from listing_rules import (BASE_ZIP, RADIUS_MILES, haversine_miles, parts_reason, low_price_suspicion,
                            is_sold_listing, normalize_iso_utc, now_iso, sold_evidence,
                            verified_posted_at, within_radius)
 from search import CITY_COORDS
@@ -584,6 +584,7 @@ def convert(item, synced_at=None):
         "verifyReason": item.get("verifyReason"),
         "verifyAt": item.get("verifyAt"),
         "photoStatus": item.get("photoStatus"),
+        "partsExcludedReason": item.get("partsExcludedReason"),
         "photoRefreshedAt": item.get("photoRefreshedAt"),
         "imageExpiresAt": item.get("imageExpiresAt"),
     }
@@ -652,7 +653,7 @@ def main(argv):
     items = extract_listings(payload_in) + extract_verify(payload_in) + extract_sold(payload_in)
     source_sync_in = payload_in.get("sourceSync") if isinstance(payload_in, dict) else None
     synced_at = now_iso()
-    candidates, sold_candidates, verify_candidates = [], [], []
+    candidates, sold_candidates, verify_candidates, parts_candidates = [], [], [], []
     excluded_dealer_finance, excluded_distance = 0, 0
     excluded_unknown_distance, excluded_out_of_area, excluded_sold = 0, 0, 0
     excluded_before_min_year = 0
@@ -683,7 +684,22 @@ def main(argv):
                 excluded_before_min_year += 1
             continue
         row["catch"] = _clean_catch(row)
-        (sold_candidates if sold_item else verify_candidates if is_verify_item(item) else candidates).append(row)
+        _parts = parts_reason(item) or parts_reason(row)
+        if _parts and sold_item:
+            row["partsExcludedReason"] = _parts
+            parts_candidates.append(row)
+        elif _parts:
+            row["verify"] = True
+            row["verifyReason"] = "Parts excluded from main: " + _parts
+            row["partsExcludedReason"] = _parts
+            verify_candidates.append(row)
+        else:
+            if low_price_suspicion(row):
+                row.setdefault("flags", []).append(
+                    "very low price — verify whole car, not a part")
+                if row.get("profitScore") is not None:
+                    row["profitScore"] = min(row["profitScore"], 40)
+            (sold_candidates if sold_item else verify_candidates if is_verify_item(item) else candidates).append(row)
     # Dealer/finance again on converted rows + dealer-like repeat
     # sellers (same id/profile/name/phone on 3+ distinct cars).
     candidates, excluded_repeat = filter_dealer_finance(candidates)
@@ -723,6 +739,14 @@ def main(argv):
     listings = [r for r in listings
                 if r["url"] not in sold_seen and r["id"] not in sold_seen
                 and r["url"] not in verify_seen and r["id"] not in verify_seen]
+    parts_listings, parts_seen = [], set()
+    for row in parts_candidates:
+        keys = {row["url"], row["id"]}
+        if keys & parts_seen or keys & sold_seen:
+            continue
+        parts_seen.update(k for k in keys if k)
+        parts_listings.append(row)
+    parts_in_verify = sum(1 for r in verify_listings if r.get("partsExcludedReason"))
     excluded_sold = len(sold_listings)
     sold_listings.sort(key=lambda x: (x.get("soldAt") is None,
         -(datetime.fromisoformat(x["soldAt"].replace("Z", "+00:00")).timestamp()
@@ -767,6 +791,8 @@ def main(argv):
         "soldListings": sold_listings,
         "verifyCount": len(verify_listings),
         "verifyListings": verify_listings,
+        "partsExcludedCount": parts_in_verify + len(parts_listings),
+        "partsExcludedListings": parts_listings,
         "minYear": MIN_YEAR,
         "excludedBeforeMinYear": excluded_before_min_year,
         "unknownYearKept": sum(1 for x in listings if not x.get("year")),
