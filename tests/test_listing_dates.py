@@ -152,3 +152,11 @@ class SyncInvariantTests(unittest.TestCase):
         self.assertEqual(len(result["listings"]), 1)
         self.assertEqual(result["excludedSold"], 1)
         self.assertFalse(result["listings"][0]["sold"])
+
+class AccordCategoryTest(unittest.TestCase):
+    def test_accord_2020_2022_category(self):
+        import sys
+        sys.path.insert(0, "scripts")
+        from sync_facebook import category_for
+        self.assertEqual(category_for({"title":"2022 Honda Accord Hybrid EX-L","year":2022,"category":"accord"}), "accord-2020-2022")
+        self.assertEqual(category_for({"title":"2019 Honda Accord","year":2019,"category":"accord"}), "accord-out-of-range")
