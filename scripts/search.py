@@ -177,6 +177,7 @@ _FINANCE_PATTERNS = [
     r"\bdown\s*payment\b", r"\bdownpayment\b", r"\benganche\b",
     r"\binicial\b", r"\bno money down\b", r"\bzero down\b",
     r"\$\s*[\d,]+\s*(?:down|de enganche|de inicial)\b",
+    r"\b[\d,]+\s+down\b", r"\bw\.?\s*a\.?\s*c\.?\b",
     r"\bmoney down\b", r"\bfinancing\b", r"\bfinanciamiento\b",
     r"\bwe finance\b", r"\bin[- ]house financ\w*\b",
     r"\bfinance (?:available|options?|programs?)\b",

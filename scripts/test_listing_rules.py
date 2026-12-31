@@ -85,6 +85,17 @@ class PostedAtRules(unittest.TestCase):
             "description": "Sold as-is; needs a hybrid battery",
         }))
 
+    def test_offerup_finance_bait_is_rejected(self):
+        self.assertIsNone(search.classify({
+            "title": "2018 Toyota 4Runner 4x4 4999 down se va w.a.c",
+            "description": "",
+            "price": None,
+            "url": "https://offerup.com/item/detail/finance-bait",
+            "source": "OfferUp",
+            "city": "Houston",
+            "state": "TX",
+        }))
+
     def test_muse_import_removes_explicitly_sold_listings(self):
         active = {
             **FACEBOOK,
