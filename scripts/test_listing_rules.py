@@ -217,8 +217,13 @@ class PartsRules(unittest.TestCase):
                        "Individual parts will not be sold separately"}))
 
     def test_part_out_and_component_title(self):
-        self.assertIsNotNone(sync_facebook.parts_reason(
+        # Peace 2026-12-31: part-out whole vehicles are okay.
+        self.assertIsNone(sync_facebook.parts_reason(
             {"title": "2012 Toyota Prius part out.", "price": None}))
+        self.assertIsNone(sync_facebook.parts_reason(
+            {"title": "2010 Toyota Prius Four", "price": 3900,
+             "damage": "Parts listing",
+             "partsExcludedReason": "parts/part-out listing — not a confirmed whole car"}))
         self.assertIsNotNone(sync_facebook.parts_reason(
             {"title": "Prius hybrid battery for sale", "price": 600}))
 
