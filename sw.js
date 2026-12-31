@@ -1,73 +1,51 @@
-// Vehicles Search Dashboard service worker.
-// App shell is cached so the dashboard opens instantly (and offline).
-// data/listings.json is always fetched fresh first, falling back to the
-// last saved copy when there is no connection.
-const CACHE = "vehicle-dashboard-v49";
-const SHELL = [
-  "./",
-  "./index.html",
-  "./manifest.webmanifest",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
-    await Promise.all(SHELL.map(async (path) => {
-      const resp = await fetch(path + "?v=49&t=" + Date.now(), {cache: "no-store"});
-      if (resp.ok) await cache.put(path, resp);
-    }));
-    await self.skipWaiting();
-  })());
+// Only this hunting dashboard owns these keys. Never delete sibling app caches.
+const CACHE = "vehicle-dashboard-v51";
+const SHELL = ["./","./index.html","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png"];
+const ROOT = self.registration.scope;
+const feeds = new Set(["data/listings.json","data/facebook.json"].map(p=>new URL(p,ROOT).href));
+const pages = new Set(SHELL.map(p=>new URL(p,ROOT).href));
+self.addEventListener("install",event=>event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  await cache.addAll([...pages].map(url=>new Request(url,{cache:"reload"})));
+  await self.skipWaiting();
+})()));
+self.addEventListener("message",event=>{
+  if(event.data?.type==="SKIP_WAITING") event.waitUntil(self.skipWaiting());
 });
-self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
-});
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", (event) => {
-  const url = new URL(event.request.url);
-  if (event.request.method !== "GET") return;
-
-  if (url.pathname.endsWith("/data/listings.json") || url.pathname.endsWith("/data/facebook.json")) {
-    // Network first: always show the newest cars when online.
-    event.respondWith(
-      fetch(event.request, {cache: "no-store"})
-        .then((resp) => {
-          if (resp.ok) {
-            const copy = resp.clone();
-            caches.open(CACHE).then((c) => c.put(url.pathname.endsWith("/data/facebook.json") ? "./data/facebook.json" : "./data/listings.json", copy));
-          }
-          return resp;
-        })
-        .catch(() => caches.match(url.pathname.endsWith("/data/facebook.json") ? "./data/facebook.json" : "./data/listings.json"))
-    );
-    return;
+self.addEventListener("activate",event=>event.waitUntil((async()=>{
+  const current=await caches.open(CACHE);
+  for(const key of await caches.keys()){
+    if(!/^vehicle-dashboard-v[0-9]+$/.test(key)||key===CACHE) continue;
+    const previous=await caches.open(key);
+    for(const url of feeds){
+      const saved=await previous.match(url);
+      if(saved && !await current.match(url)) await current.put(url,saved);
+    }
+    await caches.delete(key);
   }
-
-  if (url.origin === self.location.origin) {
-    // Network first for the shell so fixes appear immediately;
-    // cached copy is only the offline fallback.
-    event.respondWith(
-      fetch(event.request, {cache: "no-store"})
-        .then((resp) => {
-          if (resp.ok) {
-            const copy = resp.clone();
-            caches.open(CACHE).then((c) => c.put(event.request, copy));
-          }
-          return resp;
-        })
-        .catch(() => caches.match(event.request, {ignoreSearch: true})
-          .then((hit) => hit || (event.request.mode === "navigate"
-            ? caches.match("./index.html") : Response.error())))
-    );
+  await self.clients.claim();
+})()));
+async function networkFirst(request,key){
+  const cache=await caches.open(CACHE);
+  try{
+    const response=await fetch(request,{cache:"no-store"});
+    if(!response.ok) throw Error("HTTP "+response.status);
+    if(feeds.has(key)){
+      const payload=await response.clone().json();
+      if(!Array.isArray(payload?.listings)||!Number.isFinite(Date.parse(payload.generatedAt))) throw Error("Invalid snapshot");
+    }
+    try{await cache.put(key,response.clone());}catch{/* Storage full. Network result is still usable. */}
+    return response;
+  }catch{
+    const saved=await cache.match(key);
+    if(!saved) return Response.error();
+    if(!feeds.has(key))return saved;
+    return new Response(await saved.text(),{headers:{"Content-Type":"application/json","X-Azka-Offline":"1"}});
   }
+}
+self.addEventListener("fetch",event=>{
+  if(event.request.method!=="GET")return;
+  const url=new URL(event.request.url);
+  const key=url.origin+url.pathname;
+  if(feeds.has(key)||pages.has(key)) event.respondWith(networkFirst(event.request,key));
 });
