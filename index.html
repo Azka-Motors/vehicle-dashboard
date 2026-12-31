@@ -739,7 +739,7 @@
 <header id="hdr">
   <div class="headwrap">
     <h1>🚗 Vehicles Search Dashboard</h1>
-    <div class="sub">Azka Motors · problem Prius · 4Runner V6 4x4 · LX 570 accident · ZIP 30168 · within 800 miles only · dealer/finance excluded where detectable · seller type shown on each card</div>
+    <div class="sub">Azka Motors · problem Prius · 4Runner V6 4x4 · LX 570 accident · ZIP 30168 · within 800 miles only · 2006 or newer only · dealer/finance excluded where detectable · seller type shown on each card</div>
     <button id="searchBtn">🔎 Search Cars Now</button>
     <div id="status">Loading latest cars…</div>
   </div>
@@ -1141,7 +1141,14 @@ const catByKey = k => CATS.find(c => c.key === k);
    model found in the data (Corolla, CT 200h, GX460, Tesla, ...) gets
    its own "Model — All" tab dynamically. Inside a model tab, optional
    chips narrow it; "All" shows every one of that model, newest first. */
-const yr = x => { const n = Number(x.year); return isNaN(n) ? null : n; };
+const MIN_YEAR = 2006; // Peace: "I don't buy less than 2006 year"
+const yr = x => { const n = Number(x && x.year); if (!isNaN(n) && n >= 1900) return n;
+  const t = String((x && x.title) || "");
+  let m = t.match(/\b(19\d\d|20\d\d)\b/); if (m) return Number(m[1]);
+  m = t.match(/^\s*['’]?(\d{2})\b/); if (m){ const yy = Number(m[1]); return yy >= 50 ? 1900+yy : 2000+yy; }
+  return null; };
+function beforeMinYear(x){ const y = yr(x); return y != null && y < MIN_YEAR; }
+function unknownYear(x){ return yr(x) == null; }
 const txt = x => [x.title, x.category, x.damage, x.trim].join(" ").toLowerCase();
 const MODELS = [
   {key:"prius", label:"Prius", always:true,
@@ -1421,12 +1428,12 @@ const sortLabel = k => (SORTS.find(x => x.key === k) || SORTS[0]).label;
    remembered an older sort (e.g. Best profit) are reset to Newest once,
    then any sort he picks after that is remembered as before. */
 try {
-  if (localStorage.getItem("vd-sort-version") !== "5-best-deals-v39"){
+  if (localStorage.getItem("vd-sort-version") !== "5-best-deals-v40"){
     const savedSorts = JSON.parse(localStorage.getItem("vd-sort-by-section") || "{}");
     for (const section of Object.keys(savedSorts)) savedSorts[section] = "bestDeal";
     savedSorts.all = "bestDeal";
     localStorage.setItem("vd-sort-by-section", JSON.stringify(savedSorts));
-    localStorage.setItem("vd-sort-version", "5-best-deals-v39");
+    localStorage.setItem("vd-sort-version", "5-best-deals-v40");
   }
 } catch(e){ /* storage unavailable: default below still applies */ }
 function sortFor(tab){
@@ -2096,7 +2103,8 @@ function card(x, hero, idx){
          : `<span class="badge dist">📍 Distance not stated</span>`,
     x.price == null ? `<span class="badge warn">Price not stated — ask seller</span>` : "",
     x.aboveGuidance ? `<span class="badge warn">Above price guidance</span>` : "",
-    ...(x.flags||[]).map(f => `<span class="badge warn">${esc(f)}</span>`),
+    ...(unknownYear(x) ? [`<span class="badge warn">Year unknown — verify 2006 or newer</span>`] : []),
+    ...(x.flags||[]).filter(f => !/year unknown/i.test(f)).map(f => `<span class="badge warn">${esc(f)}</span>`),
   ].join("");
   return `<article class="card ${hero ? "hero" : ""} ${isNew(x) ? "isnew" : ""}">
     <div class="ph">${img}${hero ? `<span class="heroTag">🏆 Best deal right now</span>` : ""}</div>
@@ -2591,7 +2599,7 @@ async function loadData(manual){
     // dealer/finance cars in older data files never show.
     const dealerFiltered = filterDealerFinance(DATA.listings);
     DATA.listings = dealerFiltered.kept.filter(x =>
-      !isAccord(x)
+      !isAccord(x) && !beforeMinYear(x)
       && !isExplicitlySold(x)
       && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES
       && !eligibilityReason(x));
@@ -2602,7 +2610,7 @@ async function loadData(manual){
     const keptIds = new Set(DATA.listings.map(x => String(x.id)));
     const keptUrls = new Set(DATA.listings.map(x => primaryUrl(x)).filter(Boolean));
     DATA.top3HighTrim = (DATA.top3HighTrim || []).filter(x =>
-      !isAccord(x) && !dealerFinanceReason(x)
+      !isAccord(x) && !beforeMinYear(x) && !dealerFinanceReason(x)
       && (keptIds.has(String(x.id)) || keptUrls.has(primaryUrl(x))));
     updateHistory();
     render();
@@ -2735,7 +2743,7 @@ if ("serviceWorker" in navigator){
     sessionStorage.setItem("vd-sw-v38-reloaded", "1");
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=39", {updateViaCache: "none"})
+  navigator.serviceWorker.register("sw.js?v=40", {updateViaCache: "none"})
     .then(reg => { reg.update().catch(() => {});
       if (reg.waiting) reg.waiting.postMessage({type: "SKIP_WAITING"});
       reg.addEventListener("updatefound", () => {
