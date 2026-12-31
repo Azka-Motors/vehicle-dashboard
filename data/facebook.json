@@ -329,8 +329,8 @@
       "category": "4runner",
       "title": "2008 Toyota 4Runner \u00b7 Limited Sport Utility 4D",
       "year": 2008,
-      "price": 1234,
-      "priceLabel": "$1,234",
+      "price": null,
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 128000,
       "city": "White",
       "state": "GA",
@@ -1211,7 +1211,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-30T03:46:38Z",
       "url": "https://www.facebook.com/marketplace/item/2442637476473698",
@@ -1222,7 +1222,9 @@
       "profitScore": 58,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1695493421803868",
@@ -1328,7 +1330,9 @@
       "profitScore": 38,
       "aboveGuidance": true,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Mileage verify"
+      ]
     },
     {
       "id": "facebook-marketplace-1607609041124720",
@@ -1423,7 +1427,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-30T01:37:56Z",
       "url": "https://www.facebook.com/marketplace/item/1860312425189850",
@@ -1435,7 +1439,8 @@
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -1531,7 +1536,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-30T00:50:02Z",
       "url": "https://www.facebook.com/marketplace/item/1184743651043111",
@@ -1542,7 +1547,9 @@
       "profitScore": 55,
       "aboveGuidance": true,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-4799511440374767",
@@ -2005,7 +2012,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-29T22:28:49Z",
       "url": "https://www.facebook.com/marketplace/item/1159046670245374",
@@ -2017,7 +2024,8 @@
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -2373,7 +2381,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-29T19:34:39Z",
       "url": "https://www.facebook.com/marketplace/item/1934273857869634",
@@ -2384,7 +2392,9 @@
       "profitScore": 70,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1675077123705101",
@@ -2708,7 +2718,7 @@
       "title": "2012 Lexus CT \u00b7 CT 200h Premium Hatchback 4D",
       "year": 2012,
       "price": null,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": null,
       "city": "Sarasota",
       "state": "FL",
@@ -2951,7 +2961,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-29T17:31:21Z",
       "url": "https://www.facebook.com/marketplace/item/2267828690756166",
@@ -2962,7 +2972,9 @@
       "profitScore": 52,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-2227941891143811",
@@ -3075,8 +3087,8 @@
       "category": "4runner",
       "title": "2007 Toyota 4Runner \u00b7 SR5 Sport Utility 4D",
       "year": 2007,
-      "price": 1234,
-      "priceLabel": "$1,234 placeholder \u2014 real price unknown, ask seller",
+      "price": null,
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 307000,
       "city": "Noble",
       "state": "IL",
@@ -3109,7 +3121,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-29T16:18:12Z",
       "url": "https://www.facebook.com/marketplace/item/1544182561151375",
@@ -3121,7 +3133,8 @@
       "aboveGuidance": false,
       "drivetrain": "4x4 \u2014 V6 unconfirmed, verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -3215,7 +3228,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-29T15:31:36Z",
       "url": "https://www.facebook.com/marketplace/item/1418964863484566",
@@ -3227,7 +3240,8 @@
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -3962,7 +3976,9 @@
       "profitScore": 38,
       "aboveGuidance": false,
       "drivetrain": "V6 4x4",
-      "flags": []
+      "flags": [
+        "Mileage verify"
+      ]
     },
     {
       "id": "facebook-marketplace-1717336736544919",
@@ -4003,7 +4019,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-29T00:16:38Z",
       "url": "https://www.facebook.com/marketplace/item/1717336736544919",
@@ -4014,7 +4030,9 @@
       "profitScore": 40,
       "aboveGuidance": false,
       "drivetrain": "4x4 stated",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-2395274351228180",
@@ -4685,7 +4703,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-28T21:05:59Z",
       "url": "https://www.facebook.com/marketplace/item/2778612462593476",
@@ -4697,7 +4715,8 @@
       "aboveGuidance": true,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -5155,7 +5174,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-28T18:12:25Z",
       "url": "https://www.facebook.com/marketplace/item/2798569503891805",
@@ -5166,7 +5185,9 @@
       "profitScore": 61,
       "aboveGuidance": false,
       "drivetrain": "4x4 (stated in ad); engine verify V6 not V8",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-2250217872519010",
@@ -5207,7 +5228,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-28T17:30:04Z",
       "url": "https://www.facebook.com/marketplace/item/2250217872519010",
@@ -5219,7 +5240,8 @@
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -5594,7 +5616,7 @@
       "title": "2010 Toyota Prius \u00b7 Five Hatchback 4D",
       "year": 2010,
       "price": null,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 300000,
       "city": "Greer",
       "state": "SC",
@@ -5794,7 +5816,9 @@
       "profitScore": null,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Mileage verify"
+      ]
     },
     {
       "id": "facebook-marketplace-1127031633629550",
@@ -6151,7 +6175,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-28T09:47:22Z",
       "url": "https://www.facebook.com/marketplace/item/1142099608821265",
@@ -6162,7 +6186,9 @@
       "profitScore": 48,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-2155276368459951",
@@ -6625,7 +6651,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-27T23:38:26Z",
       "url": "https://www.facebook.com/marketplace/item/1915244072940862",
@@ -6636,7 +6662,9 @@
       "profitScore": 53,
       "aboveGuidance": true,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1912049173283233",
@@ -6943,7 +6971,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-27T21:47:51Z",
       "url": "https://www.facebook.com/marketplace/item/1670490881228073",
@@ -6954,7 +6982,9 @@
       "profitScore": 54,
       "aboveGuidance": true,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1928879124810282",
@@ -7413,7 +7443,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-27T17:49:05Z",
       "url": "https://www.facebook.com/marketplace/item/1711644907028143",
@@ -7424,7 +7454,9 @@
       "profitScore": 61,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1553557386824746",
@@ -7465,7 +7497,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-27T17:26:44Z",
       "url": "https://www.facebook.com/marketplace/item/1553557386824746",
@@ -7477,7 +7509,8 @@
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify; V6 stated",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -7939,7 +7972,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-27T06:52:00Z",
       "url": "https://www.facebook.com/marketplace/item/2213269135929127",
@@ -7950,7 +7983,9 @@
       "profitScore": 45,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1171366145788709",
@@ -8012,7 +8047,7 @@
       "title": "2010 Toyota Prius \u00b7 Sedan 4D",
       "year": 2010,
       "price": null,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 300,
       "city": "Reading",
       "state": "PA",
@@ -8056,7 +8091,9 @@
       "profitScore": null,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Mileage verify"
+      ]
     },
     {
       "id": "facebook-marketplace-2636903736794034",
@@ -8201,7 +8238,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-27T03:23:23Z",
       "url": "https://www.facebook.com/marketplace/item/1546216824347474",
@@ -8213,7 +8250,8 @@
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -8995,7 +9033,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-26T22:26:26Z",
       "url": "https://www.facebook.com/marketplace/item/2488721895267944",
@@ -9006,7 +9044,9 @@
       "profitScore": 46,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1190518773881775",
@@ -9363,7 +9403,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-26T21:14:46Z",
       "url": "https://www.facebook.com/marketplace/item/1492707672332673",
@@ -9374,7 +9414,9 @@
       "profitScore": 55,
       "aboveGuidance": false,
       "drivetrain": "V6 4x4 stated in ad",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1453482690317279",
@@ -9885,7 +9927,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-26T14:31:20Z",
       "url": "https://www.facebook.com/marketplace/item/29712854961677659",
@@ -9896,7 +9938,9 @@
       "profitScore": 45,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1593894572499479",
@@ -9937,18 +9981,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-26T14:02:22Z",
       "url": "https://www.facebook.com/marketplace/item/1593894572499479",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.84726-6/974580745_1675157906790927_1882910046041776035_n.jpg?stp=c67.0.403.403a_dst-jpg_p403x403_tt6&_nc_cat=111&ccb=1-7&_nc_sid=fee228&_nc_ohc=-bZbKAYlSv4Q7kNvwEGWC7Y&_nc_oc=AdrBcE9TMeHoM24NZUp158ncAd4KmYZPHgko5ju2dErLK-_ZXvguCF0_DGZSwo5kPP8&_nc_zt=14&_nc_ht=scontent-den2-1.xx&_nc_gid=PuvCSuND_1QY3oKlfbw2EQ&oh=00_AQXazVweWt3Ivg9XgXOchFidKPh3EOKQ5TcuBiLs_dX6ow&oe=6B359766",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 70,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1721095769736354",
@@ -9989,7 +10035,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-26T05:56:14Z",
       "url": "https://www.facebook.com/marketplace/item/1721095769736354",
@@ -10000,7 +10046,9 @@
       "profitScore": 60,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-2124053708245461",
@@ -10165,8 +10213,8 @@
       "category": "prius-2010-2016",
       "title": "2010 Toyota Prius",
       "year": 2010,
-      "price": 2000,
-      "priceLabel": "$2 placeholder \u2014 real price unknown, ask seller (ad says 2k)",
+      "price": null,
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 373336,
       "city": "Suffern",
       "state": "NY",
@@ -10251,18 +10299,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-26T00:19:46Z",
       "url": "https://www.facebook.com/marketplace/item/2212861129347625",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-ord5-1.xx.fbcdn.net/v/t39.30808-6/978615045_29167728132910115_3758526995471780225_n.jpg?stp=c0.119.1086.1086a_dst-jpg_s403x403_tt6&_nc_cat=106&ccb=1-7&_nc_sid=015a3b&_nc_ohc=HoTi1sldM_QQ7kNvwEgEAvb&_nc_oc=Adr6qXOGbKhEqAFA7WVc91PPIehJnCwaJZ46KTI2jizG5HgBvqtoFjc7u1gf8DxOrdMS3g01KMr8EpOIH1phbKkL&_nc_zt=23&_nc_ht=scontent-ord5-1.xx&_nc_gid=6etgrNcGbv90K-DQOsBjAg&oh=00_AQaxwsLpuO9lyaxN-bgfH79JeeXcIqLveQ4L9Dt5oFxwTQ&oe=6B3627D0",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 45,
       "aboveGuidance": false,
       "drivetrain": "4WD stated in ad",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1561389665831897",
@@ -10355,7 +10405,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-25T23:11:49Z",
       "url": "https://www.facebook.com/marketplace/item/1241424658285210",
@@ -10366,7 +10416,9 @@
       "profitScore": 55,
       "aboveGuidance": false,
       "drivetrain": "V6 4x4 (stated in ad)",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1204036722276067",
@@ -10407,7 +10459,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-25T22:53:03Z",
       "url": "https://www.facebook.com/marketplace/item/1204036722276067",
@@ -10418,7 +10470,9 @@
       "profitScore": 51,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-30856754400591087",
@@ -10459,7 +10513,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-25T22:17:01Z",
       "url": "https://www.facebook.com/marketplace/item/30856754400591087",
@@ -10470,7 +10524,9 @@
       "profitScore": 62,
       "aboveGuidance": false,
       "drivetrain": "4x4 (stated in ad)",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-2730828147417748",
@@ -10563,7 +10619,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-25T21:58:54Z",
       "url": "https://www.facebook.com/marketplace/item/1696602075272934",
@@ -10574,7 +10630,9 @@
       "profitScore": 34,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1735947671482438",
@@ -10773,18 +10831,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-25T20:30:37Z",
       "url": "https://www.facebook.com/marketplace/item/1796728708091383",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.30808-6/938275810_122148382988775280_7751251854334603008_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=100&ccb=1-7&_nc_sid=015a3b&_nc_ohc=MUnJFAIe4WIQ7kNvwE8KB5F&_nc_oc=AdqmdOg05BGJiWp-pbcMat4tSVLA4lAcSmHguXtTKb3RSZOCYx52LoDvlw3xai_aYi8efd-MFGir-smWXC-0h4hG&_nc_zt=23&_nc_ht=scontent-lax3-2.xx&_nc_gid=PnJGUwdqgDykeDjQ_RRTXQ&oh=00_AQU_OgoLLGbk03wL9Nw6hML12gJOCVlkeKoXG3Htkpgt7w&oe=6B35B37F",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 55,
       "aboveGuidance": true,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1711869017019429",
@@ -10825,18 +10885,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-25T19:45:17Z",
       "url": "https://www.facebook.com/marketplace/item/1711869017019429",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.30808-6/981608482_122167184415345358_418924274535590359_n.jpg?stp=c160.0.960.960a_dst-jpg_s403x403_tt6&_nc_cat=102&ccb=1-7&_nc_sid=015a3b&_nc_ohc=iint59L_UKoQ7kNvwFsaE4T&_nc_oc=AdqXYY5E1CnnkcniAQ2SE0Rde0WbfB-QcF3Yk6-84TxlM12Uk0sAd5eh5UtQDDFvj0MY3gQ_MDuVdCBlepXHe-2I&_nc_zt=23&_nc_ht=scontent-lax3-1.xx&_nc_gid=PnJGUwdqgDykeDjQ_RRTXQ&oh=00_AQUdctFApfSaiaPyo1yHUhMRY8J6P6rctJnLLNUnnA4dAg&oe=6B359E8C",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 67,
       "aboveGuidance": true,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1655426566265390",
@@ -11345,19 +11407,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-24T23:44:24Z",
       "url": "https://www.facebook.com/marketplace/item/1526679889605116",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw5-2.xx.fbcdn.net/v/t39.30808-6/981975894_2394314411389650_2468777923594064403_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=367419&_nc_ohc=uBXpqIt48wgQ7kNvwG6hvxU&_nc_oc=Adq7_1PtdA7rW-nF3ZH59jInIWIGIK6VoktPYEPm-XKNlASvAOhdvAGQBJJBovidTvEXfiGKHM87KI2JP0KZZt-z&_nc_zt=23&_nc_ht=scontent-dfw5-2.xx&_nc_gid=bvSNkpnUt19uuwol6UMbLg&oh=00_AQVY0uJ3TECgv--f4860b0UhpQC3gzoKxBPWgwxxeNOrQw&oe=6B359709",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 45,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -11503,18 +11566,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-24T21:59:21Z",
       "url": "https://www.facebook.com/marketplace/item/2260278751221171",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-phl2-1.xx.fbcdn.net/v/t39.30808-6/984175158_122322037136213329_8114859197866249386_n.jpg?stp=c160.0.960.960a_dst-jpg_s403x403_tt6&_nc_cat=106&ccb=1-7&_nc_sid=015a3b&_nc_ohc=XD_tXas33JEQ7kNvwFScCtg&_nc_oc=Adr265elWajEPno44nwtavpA8T5IXGcdca-zgP31YPZKbb63pSJmJlDWCJaYm22rDa4&_nc_zt=23&_nc_ht=scontent-phl2-1.xx&_nc_gid=jbYpyWtEXlar4sS6FGNUHA&oh=00_AQUri-xgQOdrSwjfufC0DGJ3AVv8zUtmQnJk9jOOVhgB2A&oe=6B34F9B5",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 45,
       "aboveGuidance": true,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1171092525897432",
@@ -11975,19 +12040,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-24T15:10:00Z",
       "url": "https://www.facebook.com/marketplace/item/2707636723005384",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.30808-6/939705123_1160200246994496_2522908383401458825_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=105&ccb=1-7&_nc_sid=015a3b&_nc_ohc=EyUojfn0SFAQ7kNvwGwkNzW&_nc_oc=AdqPjWgJiZX1H9vaeIV2_q5msgJLnfo1-NDVwnl6mBvfQkFI5lZxG7u-seA9Y7wf2bM&_nc_zt=23&_nc_ht=scontent-den2-1.xx&_nc_gid=fjsm-QZGCG061v915UnVeQ&oh=00_AQUFPIgmcpYl-ifY49m3YEfzi3fIwpjaGmYJx67vqAdUGw&oe=6B35B877",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 52,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify; V6 stated",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -11995,8 +12061,8 @@
       "category": "4runner",
       "title": "2008 Toyota 4Runner",
       "year": 2008,
-      "price": 1234,
-      "priceLabel": "Asking $1,234 \u2014 verify real price, possible placeholder",
+      "price": null,
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 280000,
       "city": "Blairsville",
       "state": "GA",
@@ -12264,7 +12330,7 @@
       "title": "2010 Toyota Prius Other",
       "year": 2010,
       "price": null,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 270000,
       "city": "Chesterfield",
       "state": "VA",
@@ -12401,19 +12467,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-24T00:59:38Z",
       "url": "https://www.facebook.com/marketplace/item/1198896155945794",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-atl3-2.xx.fbcdn.net/v/t39.30808-6/980735627_122122297611330753_8658845918486183797_n.jpg?stp=c563.0.1112.1112a_dst-jpg_s403x403_tt6&_nc_cat=111&ccb=1-7&_nc_sid=015a3b&_nc_ohc=gpSyzyu2VdUQ7kNvwFAs0AA&_nc_oc=AdpCbMcL7ftMd4sa5G-dCjMQ4L6IUXH59KiOPWIyrDkGSEH-y2s-WS42UJXds104QJ5uIED0_Yed-khLreLBJOuR&_nc_zt=23&_nc_ht=scontent-atl3-2.xx&_nc_gid=uxY14LN4MPw_kOGm8LF4-A&oh=00_AQWTNtIOsoJu1x1dNcCrN3HEmzKaEwA9zdL6GuLRv4AI8g&oe=6B34A322",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 52,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -12823,7 +12890,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-23T20:59:12Z",
       "url": "https://www.facebook.com/marketplace/item/1224233576700276",
@@ -12835,7 +12902,8 @@
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -12981,18 +13049,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-23T20:16:09Z",
       "url": "https://www.facebook.com/marketplace/item/1195089270142518",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-iad3-2.xx.fbcdn.net/v/t39.30808-6/980680938_122223789806452744_6563659769841349798_n.jpg?stp=c256.0.1537.1537a_dst-jpg_s403x403_tt6&_nc_cat=103&ccb=1-7&_nc_sid=015a3b&_nc_ohc=Kg7_Yv6enqAQ7kNvwE2a5iA&_nc_oc=AdqixWerYxcfg2Rto6Pgr0-BMGsb5aoCdNFtW-j7uc44bI4GATcTV91Nx6QFaQlP01DXti9RkEJh9YDUxi_0fV5r&_nc_zt=23&_nc_ht=scontent-iad3-2.xx&_nc_gid=1ViPQqHANDeIpJebGFdGyg&oh=00_AQVeS2gk7ilooMJ_QqocpU4aGJcdqQ9dYfa1sLa-0lJVug&oe=6B326262",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 54,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1758947642456750",
@@ -13137,18 +13207,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-23T19:56:25Z",
       "url": "https://www.facebook.com/marketplace/item/1696984398478940",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.30808-6/935120163_29856818593938311_2695554865525574617_n.jpg?stp=c256.0.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=102&ccb=1-7&_nc_sid=015a3b&_nc_ohc=zLV9hPZj0lMQ7kNvwGNAk4p&_nc_oc=AdqzkFmrGWzrcSlwUxW3zdOSREJGg5fM2Mrrw10T5Yku3RJ3BiXXTHMmC2YfpWpQlTl79JA4yWM4xz3lFBeZ1APA&_nc_zt=23&_nc_ht=scontent-lax3-1.xx&_nc_gid=5bV0qtNrZN-us_i7yRTnNQ&oh=00_AQWAgpcfIO66yhAJSH-ANuLcFoJ-yUmAgrCezHw_8o_9MQ&oe=6B31FA57",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 69,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1425485876105589",
@@ -13293,18 +13365,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-23T19:07:33Z",
       "url": "https://www.facebook.com/marketplace/item/29710954608560451",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.30808-6/981441567_2566774397165808_7530828096013547011_n.jpg?stp=c0.169.1537.1537a_dst-jpg_s403x403_tt6&_nc_cat=103&ccb=1-7&_nc_sid=015a3b&_nc_ohc=rLiWXZqrYJ4Q7kNvwGT80_M&_nc_oc=Adrrc1aYXi8y0-s6JLefZZ44zUz0kCyXFcnCWzH3_7eEz2Sfngypzwtc7bbz0LXRq5DzBhCNYy1z6kMbn-ou5F-U&_nc_zt=23&_nc_ht=scontent-lax3-2.xx&_nc_gid=KEJLF3mZOnkLfuvN0sPwzQ&oh=00_AQXTu1V-YRbk6WZJEPtSMDbXEsXnoIFSfaYT015kI0VEvQ&oe=6B338E4A",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 73,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1226561383129084",
@@ -13345,18 +13419,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-23T18:55:57Z",
       "url": "https://www.facebook.com/marketplace/item/1226561383129084",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.30808-6/936173776_1150868401284442_6369300601116339078_n.jpg?stp=c0.169.1537.1537a_dst-jpg_s403x403_tt6&_nc_cat=104&ccb=1-7&_nc_sid=015a3b&_nc_ohc=trNpXiSG5GsQ7kNvwHu3-Mq&_nc_oc=AdoR-0zixKJE91_i2XVrG3kGqjENpvmAaS5LkvBGHrl7-cEJKQ0ItRd785vu8mgKUBXntxczF-CnAPvHhYy70-Zl&_nc_zt=23&_nc_ht=scontent-lax3-1.xx&_nc_gid=KEJLF3mZOnkLfuvN0sPwzQ&oh=00_AQXPH9NP5s9s8yfBZzEoDsPvTGT7hJGdbw2x0rr2c6AgAQ&oe=6B33A78F",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 68,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1022572734252052",
@@ -13555,19 +13631,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-23T17:24:02Z",
       "url": "https://www.facebook.com/marketplace/item/1169240962616799",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.30808-6/939441911_2208985929739033_5987559208196643272_n.jpg?stp=c0.48.1904.1904a_dst-jpg_s403x403_tt6&_nc_cat=111&ccb=1-7&_nc_sid=015a3b&_nc_ohc=UuF4WEht__8Q7kNvwGIjeqV&_nc_oc=AdofO_MC3CiNyOe1BwM8pzpodh4gHCfmrIsG3yYGZ5OpqVoKlGY0XvycK8rK5jKyCn0XO_mUTBhyeT2i9Qtig---&_nc_zt=23&_nc_ht=scontent-lax3-2.xx&_nc_gid=KEJLF3mZOnkLfuvN0sPwzQ&oh=00_AQUdPcyozcpJeYrkpM4YSiJHhnuUbuP4-HqSXLQ6997V1g&oe=6B3386EE",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 56,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -13609,18 +13686,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-23T16:54:45Z",
       "url": "https://www.facebook.com/marketplace/item/1632244368591673",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-sjc6-1.xx.fbcdn.net/v/t39.30808-6/941147936_122138504643436707_9095575526813338372_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=100&ccb=1-7&_nc_sid=015a3b&_nc_ohc=TAS6Xv-9raYQ7kNvwFenI7e&_nc_oc=AdoU_LOZKN4iSTiENFaGUkeHlX-qHDpA801yViPXUXS_FI_dLikP2xe6VVg3OQ3Veu5f_YKXEnJv9fWrSXvNKZzW&_nc_zt=23&_nc_ht=scontent-sjc6-1.xx&_nc_gid=XlV26AmmHwOO5BCmbkvuOQ&oh=00_AQVWhzL-SSuF_m_4zHOTQVeBw7ipzcuBpM-iMhvckXSNUQ&oe=6B31CDC3",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 71,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-5346774815548866",
@@ -13661,18 +13740,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-23T16:33:49Z",
       "url": "https://www.facebook.com/marketplace/item/5346774815548866",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.30808-6/981505059_1185338397444064_5079651517761753668_n.jpg?stp=c517.0.886.886a_dst-jpg_s403x403_tt6&_nc_cat=107&ccb=1-7&_nc_sid=015a3b&_nc_ohc=fU0FldVesxIQ7kNvwF-zZZn&_nc_oc=AdprxoOUB5K2SOQ95sAaEbsDsYLN8kD4WzKBrvUVuHOGyCZZZDgsX-4Q95RIvY5LLBA&_nc_zt=23&_nc_ht=scontent-den2-1.xx&_nc_gid=ugsS6eFarAvyOhfqr3Y-Kg&oh=00_AQXx41mr_Vi7D4YE8RKN4wnS2Iq7SUBBL1ypxg0IBXbWXQ&oe=6B32D819",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 60,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1047472825057508",
@@ -13713,18 +13794,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-23T16:13:03Z",
       "url": "https://www.facebook.com/marketplace/item/1047472825057508",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.30808-6/969929360_122113803933567808_6916954769421497884_n.jpg?stp=c0.364.945.945a_dst-jpg_s403x403_tt6&_nc_cat=108&ccb=1-7&_nc_sid=015a3b&_nc_ohc=Ca9j_OCvMW4Q7kNvwFcgkOX&_nc_oc=AdqDYbcRZw0jVB5d6PDsMuge8mP5_g6rjdyYlkPdbRk_ixQoqLBn0K8Zm40SmF2Lpeg&_nc_zt=23&_nc_ht=scontent-den2-1.xx&_nc_gid=ugsS6eFarAvyOhfqr3Y-Kg&oh=00_AQU7cXh9ZwnCJS-bm1jYPDiZWvbvbfWkbPIiA9CbBSwLIA&oe=6B32F1E1",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 60,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-2155759129160231",
@@ -13765,18 +13848,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-23T15:39:30Z",
       "url": "https://www.facebook.com/marketplace/item/2155759129160231",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-sjc3-1.xx.fbcdn.net/v/t39.30808-6/939721510_122133828561504599_6308631313251004632_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=106&ccb=1-7&_nc_sid=015a3b&_nc_ohc=JHZhofrAEfMQ7kNvwEyO-SI&_nc_oc=Adpr5Wa40BbTFB8PHxaiyCnZMg8-mxtM_xNigKoxTkIqdeZ1lBNh4uBVAnra6ahOOuOsVoa5YKj3FHIXvt0jKG7P&_nc_zt=23&_nc_ht=scontent-sjc3-1.xx&_nc_gid=XlV26AmmHwOO5BCmbkvuOQ&oh=00_AQVOU7nJMpJVMdWWn7c5myYFdfQ2q-miZOkquO3QTG3Hhw&oe=6B31E29F",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 71,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1182220910882349",
@@ -13921,18 +14006,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-23T13:42:40Z",
       "url": "https://www.facebook.com/marketplace/item/1159657576693778",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-ord5-1.xx.fbcdn.net/v/t39.30808-6/961468557_122355438932233463_984676707367268527_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=106&ccb=1-7&_nc_sid=015a3b&_nc_ohc=NUorDx9J2XEQ7kNvwFz2jPl&_nc_oc=AdqTqV2kpzPMoeFOEmoTvBIM-ayTCmuXhFalDJAwU4o8OhvOryDxmqQwLk7sSpsi9NFPH-2ptYOdVJv15pyhzu9B&_nc_zt=23&_nc_ht=scontent-ord5-1.xx&_nc_gid=Ukdgheor7p5kRDFZGgqfAA&oh=00_AQV6Z8McwS6frmnD1l1nU9Bfus-nwEj6hqatqFZlvW4iEQ&oe=6B32B7B9",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 62,
       "aboveGuidance": false,
       "drivetrain": "4x4 V6 stated in ad",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-2082440825804507",
@@ -13973,7 +14060,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-23T09:21:57Z",
       "url": "https://www.facebook.com/marketplace/item/2082440825804507",
@@ -13984,7 +14071,9 @@
       "profitScore": 56,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1437320938201568",
@@ -14079,19 +14168,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-23T04:47:44Z",
       "url": "https://www.facebook.com/marketplace/item/1032307372702532",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.30808-6/969929364_122148319989339787_5000092636817600092_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=367419&_nc_ohc=hmWLVWc4IwUQ7kNvwEqPfyJ&_nc_oc=AdoxQwCMdB1fQhxOLxVWG_FGPvLzDF0MVtJOZ-n_Jn1njz8JmKOi3J2aL0yBq-FcUCc&_nc_zt=23&_nc_ht=scontent-den2-1.xx&_nc_gid=wxZ1N-uFVF0Butu62Kp2vg&oh=00_AQXb0qzAZV7FXyS2Jxp8Q-Fn9kaEkkVUwnhk2wQYcBDZSQ&oe=6B31A6FF",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 62,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -14133,19 +14223,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-23T04:28:10Z",
       "url": "https://www.facebook.com/marketplace/item/4817941408490258",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-sjc3-1.xx.fbcdn.net/v/t39.84726-6/972159791_2499021563839686_2841727390302560272_n.jpg?stp=c0.67.403.403a_dst-jpg_p403x403_tt6&_nc_cat=105&ccb=1-7&_nc_sid=fee228&_nc_ohc=gX8aVzFEi7AQ7kNvwHCxonQ&_nc_oc=AdpxRB2A5VNOarDxlaalut5SJt3uo4OV8mQYbkiqG1KQwwSa5jRr0O5V1rlIa2nwbKrkAjaltodYven2YAlSpqAA&_nc_zt=14&_nc_ht=scontent-sjc3-1.xx&_nc_gid=smlcJzrTbN4njiSZOJ99Sg&oh=00_AQW4Vj-iZSVlAjCbyEAnwRcCVdkiaj-idVXxCs08iixO0w&oe=6B31BD6C",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 68,
       "aboveGuidance": false,
       "drivetrain": null,
       "flags": [
-        "Year unknown \u2014 verify 2006 or newer before buying"
+        "Year unknown \u2014 verify 2006 or newer before buying",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -14241,19 +14332,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-23T01:57:02Z",
       "url": "https://www.facebook.com/marketplace/item/1937489090749477",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.30808-6/939741932_1193894460289720_8779603070823001019_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=367419&_nc_ohc=ne6C-tpXMLAQ7kNvwGXVKBk&_nc_oc=AdpUzi4Vkh00Jt4dneGINoRm1HOssDQKnK6E8nf8KV3eebFo6LGvW5fwcvMjGaMscz8&_nc_zt=23&_nc_ht=scontent-den2-1.xx&_nc_gid=jMH62AD-Lw_KvekpP3VbPw&oh=00_AQX9p-QZJ-LdhMC7mlo2Vesth2RXI7PbcZ02ousFIW47zQ&oe=6B31AFCD",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 35,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -14349,18 +14441,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-23T00:29:05Z",
       "url": "https://www.facebook.com/marketplace/item/2570108393512442",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-sjc3-1.xx.fbcdn.net/v/t39.30808-6/971580612_122355217370233463_636913727458314376_n.jpg?stp=c256.0.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=110&ccb=1-7&_nc_sid=015a3b&_nc_ohc=EGVVhH9pu8AQ7kNvwGOdbmg&_nc_oc=Adp_mX0mHpm51zj4966pv3Q8Vq70lxIxNVrZfruzvIxg-49OE5-wcDej1ijXLUWRiTi_MvBnqpTnL__fd67e_aCf&_nc_zt=23&_nc_ht=scontent-sjc3-1.xx&_nc_gid=ux1HJE7up084xkrag7J8ug&oh=00_AQWMmKo31m3FSAXD6sbfMRJ3Vboc6U_asz2B_hohGRiMLA&oe=6B31D388",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 64,
       "aboveGuidance": false,
       "drivetrain": "V6 4WD (stated 4.0L 6cyl 4WD in ad)",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-2434966940243480",
@@ -14401,18 +14495,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-22T23:33:16Z",
       "url": "https://www.facebook.com/marketplace/item/2434966940243480",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-sea5-1.xx.fbcdn.net/v/t39.30808-6/936468014_10176832204700473_1240906562803047394_n.jpg?stp=c256.0.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=104&ccb=1-7&_nc_sid=015a3b&_nc_ohc=IXtl02IgkTMQ7kNvwEKDJQX&_nc_oc=Adryn0jMbE4fXhUfFuSjtlxFUUOJfs8a2HEfqDy0XonsSldFAzaHNGoB5DNOwzOlezL3_2YWPOqxGove_tYggxA8&_nc_zt=23&_nc_ht=scontent-sea5-1.xx&_nc_gid=7wIqJHX2Qn2P9bzz7XSTvA&oh=00_AQXg3jQE7OHyHiiY4sGZJAGmucx2RsaUFvjbXQnMGeerpg&oe=6B311A5A",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 50,
       "aboveGuidance": true,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1187950834086470",
@@ -14769,18 +14865,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-22T20:09:07Z",
       "url": "https://www.facebook.com/marketplace/item/1189506637117974",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw5-2.xx.fbcdn.net/v/t39.30808-6/932421255_10247307748372773_5665603507366831833_n.jpg?stp=c256.0.1537.1537a_dst-jpg_s403x403_tt6&_nc_cat=102&ccb=1-7&_nc_sid=015a3b&_nc_ohc=RrFWO0ncZSwQ7kNvwFBf_yK&_nc_oc=AdrfPjcYo6J0JMhnqE-YZXUssYp6ZlrEGFAvhNX2RtPctTDbkcl1mgTTFyk3ZwFBA8LLr_rBUI5drDMfk7CA98pe&_nc_zt=23&_nc_ht=scontent-dfw5-2.xx&_nc_gid=obGpHvlB6PYo8DBcl7z4aw&oh=00_AQX1gkQrQ8-zE0iR0gyQT1ZaPNdQH1hvDbLq1-foqlDh4w&oe=6B30DBC6",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 42,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-2205018557050327",
@@ -14873,18 +14971,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-22T19:40:45Z",
       "url": "https://www.facebook.com/marketplace/item/1527151765934108",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.30808-6/938411071_1196957496210437_6024125755069893046_n.jpg?stp=c0.132.1200.1200a_dst-jpg_s403x403_tt6&_nc_cat=111&ccb=1-7&_nc_sid=015a3b&_nc_ohc=jjGVL1JTipEQ7kNvwEiYGsh&_nc_oc=AdpBSbZLFRk2hIz1SYgKwhgwRL8vNZIqmN7zZQce-0yLgDdOIR1BG3d5JV0geFNWJciJ75bInztuJnHW2puOp8fP&_nc_zt=23&_nc_ht=scontent-lax3-2.xx&_nc_gid=CrZfJ0o_1hN5kc-htk4Qsw&oh=00_AQXHfc4YQcWQEsRCBodE-TL9dhY7UshmNRF16CErDR1Cyg&oe=6B33AB75",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 59,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1701468564772385",
@@ -15262,7 +15362,7 @@
       "title": "2017 Toyota Prius Four",
       "year": 2017,
       "price": null,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 128105,
       "city": "Chantilly",
       "state": "VA",
@@ -15526,7 +15626,7 @@
       "title": "2012 Toyota Prius",
       "year": 2012,
       "price": null,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 287000,
       "city": "Skokie",
       "state": "IL",
@@ -15559,18 +15659,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-22T14:06:18Z",
       "url": "https://www.facebook.com/marketplace/item/1697189951912984",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.30808-6/932421442_29256054804090709_6853723969498455264_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=367419&_nc_ohc=XK4cObFoo3cQ7kNvwHnUSBX&_nc_oc=Ado-fjM0Vs0StF0Sa7ylLi1TA0RkDfpwYlEVfzhfnXyJOVTx8meNGnZIDwK1pLvmCVj3-C3OQW6GjxbU8iszKdyt&_nc_zt=23&_nc_ht=scontent-lax3-1.xx&_nc_gid=OJPHyCmUgTNbfCfPGRKA4w&oh=00_AQWWb5MG4ykTEUQqif0-mLrAV4PCvp-xx-3muw2qE2d0rQ&oe=6B315A6F",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": null,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1737566467993038",
@@ -15717,18 +15819,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-22T05:03:50Z",
       "url": "https://www.facebook.com/marketplace/item/3004011193311045",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.30808-6/932577615_42242689911997028_3658295805578586934_n.jpg?_nc_cat=100&ccb=1-7&_nc_sid=367419&_nc_ohc=PGDS2WxiKhAQ7kNvwFsC3jx&_nc_oc=Ado1r_kWjgtbZepZCJVaLw8wBj0geIs2jnkJPnVvlGKkR_JGYskWo-CccTC0JY-sTpr_ObMupB3cqKcAO_kM26N2&_nc_zt=23&_nc_ht=scontent-lax3-2.xx&_nc_gid=C0DCZ-uatHgh8F7MHs_AOg&oh=00_AQUtXILHgth9nEruh0Q5_UItwhvAPvgIgYsJE7oSPf8ebw&oe=6B316CB8",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 60,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1558788252735783",
@@ -15821,18 +15925,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-22T03:15:34Z",
       "url": "https://www.facebook.com/marketplace/item/1492071549038819",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-atl3-1.xx.fbcdn.net/v/t39.84726-6/972153897_1708331624076391_7509178411781330629_n.jpg?stp=c0.156.403.403a_dst-jpg_p403x403_tt6&_nc_cat=107&ccb=1-7&_nc_sid=fee228&_nc_ohc=FS4PCRW87RgQ7kNvwHVjpQa&_nc_oc=AdqSjErefPoqObteww4CJMFwwMVtsN9flSfrGzV1zQdmgePVVIKLyhQsGTvS1q5hAALM4HwXo0eTx9kfDfe-9s5i&_nc_zt=14&_nc_ht=scontent-atl3-1.xx&_nc_gid=EAcFJYzA5iEbBfP8V8IvUw&oh=00_AQVQI1AqxoHP4odx1OLSqcLEiFiLW_r_8-wRE4GlagJvNg&oe=6B3053F6",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 70,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1196922976251930",
@@ -15873,19 +15979,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-22T03:15:27Z",
       "url": "https://www.facebook.com/marketplace/item/1196922976251930",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.30808-6/935043845_40857648553849613_1753548008611469976_n.jpg?_nc_cat=111&ccb=1-7&_nc_sid=367419&_nc_ohc=9UY0NdC3mdQQ7kNvwGg2_Up&_nc_oc=AdofC98s-OdDLM9ujqoU1b23LkREjlRpHwtSx3Czm4bo3puJRvGBcFLuGajOABgFG1eM5Bbwg9prEwVFEqbK-wuC&_nc_zt=23&_nc_ht=scontent-lax3-2.xx&_nc_gid=As0ZJ9ZTb7HcrtCsG8foCQ&oh=00_AQV5-o8l9ZXVmdiTGSnp58-m8FKqF9mCtCZIm01-Ny8Itw&oe=6B3176C5",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 53,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -15927,19 +16034,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-22T01:57:36Z",
       "url": "https://www.facebook.com/marketplace/item/1640599891293858",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lga3-3.xx.fbcdn.net/v/t39.84726-6/964400276_1052807153831031_6426772442004627094_n.jpg?stp=c0.67.403.403a_dst-jpg_p403x403_tt6&_nc_cat=104&ccb=1-7&_nc_sid=fee228&_nc_ohc=iKukXOcsa1sQ7kNvwE9tJRh&_nc_oc=AdrID_8e55qY9G8PtWepXKdMnnJ6VPU4W608AuJaFL6Kj9zwP4HTG_GB1ezCnLvL1N7-JBqisdKTxyFuEVIuffnE&_nc_zt=14&_nc_ht=scontent-lga3-3.xx&_nc_gid=No-J2kc9aYEEE0JlXzOtdQ&oh=00_AQUPWqttWjSuXJcshv_XROD95B1Ab1-ux-GXKEA8G-C50Q&oe=6B3004B7",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 50,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -15981,19 +16089,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-22T00:42:20Z",
       "url": "https://www.facebook.com/marketplace/item/1698674852052793",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-iad6-1.xx.fbcdn.net/v/t39.30808-6/939719783_1724272959309166_5732881473004279585_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=107&ccb=1-7&_nc_sid=015a3b&_nc_ohc=alFyG5PETIwQ7kNvwHN3l6G&_nc_oc=Adp3FcCLALDsEaUPmTny7-vQmTdFUQbe6WggDpZQLLJxLpFFRuv9fDOyCn1wHA-BgurUhr0Zo1XKdG_LJlQfgDUh&_nc_zt=23&_nc_ht=scontent-iad6-1.xx&_nc_gid=ygFJ5p-Kt3kxaogdAKSh9w&oh=00_AQUXw9WCuH7RFtr5xP7WGkdIMVRchvNY8Jwnsg6u-wlnbg&oe=6B32659E",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 57,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -16035,19 +16144,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-22T00:07:39Z",
       "url": "https://www.facebook.com/marketplace/item/1008231075313601",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lga3-2.xx.fbcdn.net/v/t39.30808-6/980482427_122294318918188764_5188229027798533616_n.jpg?stp=c322.0.1404.1404a_dst-jpg_s403x403_tt6&_nc_cat=107&ccb=1-7&_nc_sid=015a3b&_nc_ohc=KNSOj_sHHFoQ7kNvwEuszZ2&_nc_oc=AdolRfIclo0Frd9flz369a8LIoT_SkAhfVHnreijGlqZRRFq2k2upMaOgBqjoPxHuP9nr52INjRalNqksUwW6SML&_nc_zt=23&_nc_ht=scontent-lga3-2.xx&_nc_gid=U82OrXhGqnUTxPHDmZrmmQ&oh=00_AQWwGZ4StkyMov2S8Meqh8QrfJCXXsUwvf_TmyUnvopEpA&oe=6B2FF252",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 47,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -16089,18 +16199,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T23:40:38Z",
       "url": "https://www.facebook.com/marketplace/item/1161147119972017",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-sjc6-1.xx.fbcdn.net/v/t39.30808-6/974506152_122194099016741230_2750969961357577234_n.jpg?stp=c0.132.1200.1200a_dst-jpg_s403x403_tt6&_nc_cat=111&ccb=1-7&_nc_sid=015a3b&_nc_ohc=FDQk4SPT8VgQ7kNvwFJzAY9&_nc_oc=Adp8Ww4VWJjZV0LT-xmgLTr5gsVVkd2r3N9_uhX5VsVDIx_61Wz3395maaJFZgtYfBHg8LX1cq3MeA7eHSqohF3z&_nc_zt=23&_nc_ht=scontent-sjc6-1.xx&_nc_gid=MWWHrvOSRsoaS2OGztIWPA&oh=00_AQXicXYicAlQF1MuCPIkHAs8wt79mxUtqARfVNrTQPbf-Q&oe=6B31C24A",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 63,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1887970842397063",
@@ -16141,18 +16253,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T23:03:25Z",
       "url": "https://www.facebook.com/marketplace/item/1887970842397063",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-sea5-1.xx.fbcdn.net/v/t39.30808-6/963956257_41852511201002505_3556216759019722108_n.jpg?stp=c256.0.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=100&ccb=1-7&_nc_sid=015a3b&_nc_ohc=BgAjPiRIaQ8Q7kNvwFK43WT&_nc_oc=AdpNpmcd_IVTJQtNN3anJtevGBpTQnRekGTHhI9DR-7nU5gPHifTTi66MGAD8aUYM6FYUwmUEmzGgYbopKKTGPnB&_nc_zt=23&_nc_ht=scontent-sea5-1.xx&_nc_gid=bpIJZ--kVf81dwZGkJ1Ebw&oh=00_AQX8cPVW193wZSKXTlve6--qxpwD0-b6G5AYelIc8eQPEQ&oe=6B2FCD12",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 64,
       "aboveGuidance": false,
       "drivetrain": "V6 4x4 (stated in ad)",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1173896965557697",
@@ -16193,18 +16307,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T22:56:38Z",
       "url": "https://www.facebook.com/marketplace/item/1173896965557697",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lax7-1.xx.fbcdn.net/v/t39.30808-6/963983527_1191557683357958_1613260697751855138_n.jpg?_nc_cat=105&ccb=1-7&_nc_sid=367419&_nc_ohc=wIuYIU1P-GcQ7kNvwECSm0r&_nc_oc=AdpIQkCO0w3kv9Wmd7QFf_sk2s7Up8UhM34tp2icoRsgY6-uMlanDOSr3V89UouyVoXFX-Z0UU-UxgFoSVY-WL1f&_nc_zt=23&_nc_ht=scontent-lax7-1.xx&_nc_gid=0dKDddKZjPCvHYOnG_Qq4A&oh=00_AQUXcsTSbzOiVs67ZK5n6MJXD7Y5dfA5XdSbJnP2OHTVpw&oe=6B315289",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 80,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1526669812889714",
@@ -16245,18 +16361,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T22:37:43Z",
       "url": "https://www.facebook.com/marketplace/item/1526669812889714",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-mia5-1.xx.fbcdn.net/v/t39.30808-6/940395518_1202997625811459_1755381372449666184_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=106&ccb=1-7&_nc_sid=015a3b&_nc_ohc=ZVN5QAXTAMgQ7kNvwFhKKIv&_nc_oc=AdpWnXhCyciHNGupyqVgQVUlV9rWA1ikwW9e7na0x3j3FnElR6MPzjNni2l3ODDkFSB6bqv0pXQ7C4gr5_n3WsBI&_nc_zt=23&_nc_ht=scontent-mia5-1.xx&_nc_gid=cCgpEcdR3X9WtuKWQrwtnw&oh=00_AQV4H0Gm62JKV3fPSi33kFQb_RqaJS4BYHU7mG33lejSrQ&oe=6B2F9001",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 68,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1552579916682925",
@@ -16370,7 +16488,7 @@
       "title": "2010 Toyota Prius",
       "year": 2010,
       "price": null,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 130000,
       "city": "Trenton",
       "state": "NJ",
@@ -16455,18 +16573,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T22:22:26Z",
       "url": "https://www.facebook.com/marketplace/item/28625047093864148",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-mia5-2.xx.fbcdn.net/v/t39.30808-6/939720626_4731648143779930_391456033871456492_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=108&ccb=1-7&_nc_sid=015a3b&_nc_ohc=yZSn7g3_xjwQ7kNvwHsFmC0&_nc_oc=AdopLgnkvNngoTdJxg8iQGptNk2bqUoHsmtRPkQxO6gORW2fyLytQ3iHo7FEptpJjJTxQBbBj3N7hx0qmov7L9mq&_nc_zt=23&_nc_ht=scontent-mia5-2.xx&_nc_gid=m-1gdmHOpExkfD-bRLKZJw&oh=00_AQWSM73pf_JRIrpgK7EP9bMde5P2BKOofcaObMHW5Au59A&oe=6B2F778E",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 63,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1719792796249113",
@@ -16507,18 +16627,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T22:12:54Z",
       "url": "https://www.facebook.com/marketplace/item/1719792796249113",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.30808-6/936121546_10165330602859243_1934652641380706005_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=367419&_nc_ohc=ZbXPY4cqPGgQ7kNvwF6H0gJ&_nc_oc=AdpcCENWxSCMuEGnlPTJnQLxPEqQu27Ng6aKTMtjYtA2OVDbmkRpKl5t45A7UfoFrlus-TGqiYXqd9y4IMU-Uatc&_nc_zt=23&_nc_ht=scontent-lax3-1.xx&_nc_gid=C0DCZ-uatHgh8F7MHs_AOg&oh=00_AQUz9sCMr53BnnX_IolmGzaKEE5vCvgjFqhg2IZgqSzqHw&oe=6B317B35",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 64,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-2709929959436845",
@@ -16559,18 +16681,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T22:10:13Z",
       "url": "https://www.facebook.com/marketplace/item/2709929959436845",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-atl3-2.xx.fbcdn.net/v/t39.30808-6/938795417_1148795238158425_8489624020346920804_n.jpg?stp=c0.169.1537.1537a_dst-jpg_s403x403_tt6&_nc_cat=111&ccb=1-7&_nc_sid=015a3b&_nc_ohc=OOdRPxS1Mw8Q7kNvwHXO62x&_nc_oc=AdqnZ03AJ8hG1LZXSUuGV3VBXQoPLFsVtD2AZLYsYv6X0REJOQdA3oTisRPi-aSAmO43cEFLJgJPs5P121ulrwDn&_nc_zt=23&_nc_ht=scontent-atl3-2.xx&_nc_gid=i6hwtgIC-RZU6wvPh2ue6A&oh=00_AQVfXeGQlRmZIFCBNZW2-Xdtdmdofk6Ve7HAz6nbthactQ&oe=6B305D35",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 60,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1639822557473073",
@@ -16578,7 +16702,7 @@
       "title": "2012 Toyota Prius \u00b7 Hatchback 4D",
       "year": 2012,
       "price": null,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 20000,
       "city": "Washington",
       "state": "DC",
@@ -16717,19 +16841,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T20:55:46Z",
       "url": "https://www.facebook.com/marketplace/item/1183636727389751",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-iad3-1.xx.fbcdn.net/v/t39.30808-6/938795764_1518975366999182_2445623967840754274_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=104&ccb=1-7&_nc_sid=015a3b&_nc_ohc=E_DrJdPvNZQQ7kNvwHedPXs&_nc_oc=AdqEbo-HFnWrbulEWcNqbF5bghJA-PlZ4znttmw7PrgSOpXugoOyyKCnTgvWTbM7FZFIEMPtW7gN79zXgj0826Oa&_nc_zt=23&_nc_ht=scontent-iad3-1.xx&_nc_gid=is4UzFCbvPboNx4V5TmnFA&oh=00_AQWdIStWQWGDeNf3BKpJUFJ9RqNlKVbOtGqqrrp4X01Shw&oe=6B313F1E",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 48,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -16823,18 +16948,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T18:29:50Z",
       "url": "https://www.facebook.com/marketplace/item/1022714453767587",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-atl3-1.xx.fbcdn.net/v/t39.84726-6/925442716_4176667499136433_8497039733973960371_n.jpg?stp=c0.67.403.403a_dst-jpg_p403x403_tt6&_nc_cat=110&ccb=1-7&_nc_sid=fee228&_nc_ohc=7bSW0aq0a7AQ7kNvwHXzlQX&_nc_oc=AdqkSS-5-mGFaGm7av8e3ZBqwvX7MdhZl_yNe3TpL0OJ79iFzMC459y0fitv5r9Klr7jf3tSzRY3gQ2apeWxx_ib&_nc_zt=14&_nc_ht=scontent-atl3-1.xx&_nc_gid=-E5W8eR761T6NyiTUCEYOA&oh=00_AQVSbwSpIGWbiI2QtAwL0gRdw-ZdINnA5grZbKw1m949xg&oe=6B30305B",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 73,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1172909988956419",
@@ -16929,18 +17056,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T18:16:17Z",
       "url": "https://www.facebook.com/marketplace/item/1847242663058371",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw6-1.xx.fbcdn.net/v/t39.30808-6/936173514_10236915952503956_2395540532899524344_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=367419&_nc_ohc=R8Lhj6HNZmsQ7kNvwHDy_vG&_nc_oc=AdrG_6X_O4nfi1dAmW-LmyQC5tB3edBB_4DOFRSgzPvBcClw0f4zmaCgY-CA8r0WC1mVbQhX7wC0KbrS8-U5s3Ee&_nc_zt=23&_nc_ht=scontent-dfw6-1.xx&_nc_gid=MLdC4nTrSgW-b_xMRyEftA&oh=00_AQUMXxODJ3F5sjM5OVbtcshQhC5tY4rtnST0yrh-Q0w60w&oe=6B359BC6",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 73,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1659440605469953",
@@ -17033,19 +17162,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T17:51:40Z",
       "url": "https://www.facebook.com/marketplace/item/1923128632445699",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw5-3.xx.fbcdn.net/v/t39.30808-6/936173084_122304222998186609_7522930538919958697_n.jpg?_nc_cat=109&ccb=1-7&_nc_sid=367419&_nc_ohc=L47AYbNeH6sQ7kNvwFUkhND&_nc_oc=Ado5bJ88v1hBVVXyTAQOL-SLTiPnSpDtCK7bWCi63vzEndPI-2NyzLBi0pW093RPv6QqCS4UWEFnEqq86AnlyH1N&_nc_zt=23&_nc_ht=scontent-dfw5-3.xx&_nc_gid=qhOUp_RGWoN3ATBfH6uNNg&oh=00_AQU1wlf2wfBrfSsV7rAeGwR9QfesLQSoq0v8N4OqgpqHjg&oe=6B303453",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 57,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -17087,18 +17217,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T17:40:05Z",
       "url": "https://www.facebook.com/marketplace/item/1342073688053373",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-mia5-1.xx.fbcdn.net/v/t39.30808-6/938734154_30090363090582360_8837721679894615994_n.jpg?stp=c0.169.1537.1537a_dst-jpg_s403x403_tt6&_nc_cat=102&ccb=1-7&_nc_sid=015a3b&_nc_ohc=YiUgubM7rIYQ7kNvwHNNvUi&_nc_oc=AdpYsBFJYI_v3mzvEPu4yXyXrMsicbqtgsyNz2Nlke2cWexhYRFjBpHkHTS0rUNVpzDsM3PBVTrGSjMjgKDXXMMf&_nc_zt=23&_nc_ht=scontent-mia5-1.xx&_nc_gid=m-1gdmHOpExkfD-bRLKZJw&oh=00_AQX8RucyllRbzQhgzRKdJ8OIh-WZNE6hbpIpFIa7ZuLIMg&oe=6B2F9472",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 67,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1485861627002651",
@@ -17160,7 +17292,7 @@
       "title": "2018 Toyota 4Runner \u00b7 TRD Off-Road Premium Sport Utility 4D",
       "year": 2018,
       "price": null,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 15000,
       "city": "Nashville",
       "state": "TN",
@@ -17213,8 +17345,8 @@
       "category": "4runner",
       "title": "2007 Toyota 4Runner \u00b7 SR5 Premium Sport Utility 4D",
       "year": 2007,
-      "price": 1234,
-      "priceLabel": "$1234 placeholder \u2014 real price unknown, ask seller",
+      "price": null,
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 260000,
       "city": "Taylorsville",
       "state": "NC",
@@ -17301,18 +17433,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T17:08:17Z",
       "url": "https://www.facebook.com/marketplace/item/1323748223250577",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.30808-6/935044040_122113054665567808_4542261808386700678_n.jpg?_nc_cat=109&ccb=1-7&_nc_sid=367419&_nc_ohc=FGu1b2IRWEkQ7kNvwFj0QMI&_nc_oc=AdrnXVKDKXL_i5ZiFqHgj3VpCMSqauVC1l-7tiQuowS3W7O8mtrp2hlkG4PL2YROUtx7lNqcNLBehOLGvD3DnItC&_nc_zt=23&_nc_ht=scontent-lax3-1.xx&_nc_gid=OJPHyCmUgTNbfCfPGRKA4w&oh=00_AQUEIM-lRFRcnY_0_vtj0oTwifes8ft1bZjp8Aua8PnxPQ&oe=6B315FA9",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 57,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-4847156428851835",
@@ -17372,7 +17506,7 @@
       "title": "2011 Toyota Prius",
       "year": 2011,
       "price": null,
-      "priceLabel": "$1,234 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": null,
       "city": "Jasper",
       "state": "AR",
@@ -17405,18 +17539,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T16:56:47Z",
       "url": "https://www.facebook.com/marketplace/item/28778490041825701",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw5-1.xx.fbcdn.net/v/t39.84726-6/935090009_1208720498179424_4117337046430845216_n.jpg?stp=c66.0.403.403a_dst-jpg_p403x403_tt6&_nc_cat=103&ccb=1-7&_nc_sid=fee228&_nc_ohc=Is76DZstDTcQ7kNvwH8jG6S&_nc_oc=AdrNC7MiFPLGGAOgOE0sKZYGuQIGkLSXLmIWONIDccLT8EDv1TeHsH4yQiYERn4iK98ZyLo0Jpu_UCkNnB_rTtb8&_nc_zt=14&_nc_ht=scontent-dfw5-1.xx&_nc_gid=-30Laqxodaid2Nc7QMX4pQ&oh=00_AQWYr6fsh7r-xyfmv3skQOjUTzypfayaOFR7l53b9CFPWw&oe=6B2F5411",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": null,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1142821092091065",
@@ -17561,18 +17697,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T16:20:00Z",
       "url": "https://www.facebook.com/marketplace/item/4988026434762078",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-atl3-1.xx.fbcdn.net/v/t39.30808-6/937274722_122194267340971296_175927575733246106_n.jpg?stp=c0.364.945.945a_dst-jpg_s403x403_tt6&_nc_cat=107&ccb=1-7&_nc_sid=015a3b&_nc_ohc=ULbuE3kuX4kQ7kNvwFzaupi&_nc_oc=Adp9p5ILVDnV00MGfSawK0sjQswdwuRgqV8baa3MUan8OVkVOL8GD0H_quqf-55xB8WkBFCp1idE_Em3S8aYMMyR&_nc_zt=23&_nc_ht=scontent-atl3-1.xx&_nc_gid=utxzgVpOu_4s8gxiILypRA&oh=00_AQXh5UTohVDM2Cd2Onj_5ScnxUmY2spihFxOVzU6RcfIpw&oe=6B3037F0",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 66,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1896533191533716",
@@ -17665,19 +17803,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T14:41:26Z",
       "url": "https://www.facebook.com/marketplace/item/1736640381411791",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lga3-2.xx.fbcdn.net/v/t39.30808-6/970670186_1199258179226220_4222081560716840097_n.jpg?stp=c256.0.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=100&ccb=1-7&_nc_sid=015a3b&_nc_ohc=Lm8jYYndOSgQ7kNvwF_SUS3&_nc_oc=AdpESa0iLjcXwMCeqcPAhlrRIwY00c2id0PoWg23VtLDiHxw-Tf6vBLtvxJyrVQAiaroaiaSBB-7ltPU_mOydlBK&_nc_zt=23&_nc_ht=scontent-lga3-2.xx&_nc_gid=Wmh5X-8JDRfjFMzhrSaBDw&oh=00_AQWABUsoeeNXALaxgTHm8rOLeSWR_2OhdiCPLHgCRZj4iQ&oe=6B2FEF01",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 33,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -17719,19 +17858,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T14:37:51Z",
       "url": "https://www.facebook.com/marketplace/item/1866063101898043",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw6-2.xx.fbcdn.net/v/t39.30808-6/936689674_30319980677586749_7359429612937008453_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=107&ccb=1-7&_nc_sid=015a3b&_nc_ohc=dypWyv9qB1kQ7kNvwGzMv9K&_nc_oc=AdoWC1AzVonC4nIAkiPx-9P5T6HTr6xnWB8vAvuWoCHSsjicOwbn8To3mkuMGaJF6P82oWJRyWEd32dcxNru_sv3&_nc_zt=23&_nc_ht=scontent-dfw6-2.xx&_nc_gid=obGpHvlB6PYo8DBcl7z4aw&oh=00_AQXMNVBgGaSvafiO_xRJ8QZlPH2Z40ub5YxKsg5c8JBRag&oe=6B3103D8",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 56,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -17773,18 +17913,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T14:21:13Z",
       "url": "https://www.facebook.com/marketplace/item/1973964673984746",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-atl3-1.xx.fbcdn.net/v/t39.30808-6/938214708_1190263823544456_5682381028453919263_n.jpg?stp=c256.0.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=107&ccb=1-7&_nc_sid=015a3b&_nc_ohc=lITsin2Zwu0Q7kNvwFsXHWz&_nc_oc=Adp8yZwO3c3mVNYkStdRNjqQjQeDTtVuC3H_835pEG-VjrJZRNoOh8pfYmmzRoKw--RyjoDzIFpPBz1mLfHiemYB&_nc_zt=23&_nc_ht=scontent-atl3-1.xx&_nc_gid=oY34EmU40N3tI2AFEZ_LbQ&oh=00_AQVFYBgDjO8nOjSGsNXSZU8lIdECSPwOrepFaY3BnQCfWw&oe=6B303D97",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 60,
       "aboveGuidance": false,
       "drivetrain": "4x4 (stated in ad)",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-997034046551741",
@@ -17836,7 +17978,9 @@
       "profitScore": 62,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Part-out \u2014 confirm whole car"
+      ]
     },
     {
       "id": "facebook-marketplace-1248005977551449",
@@ -17947,8 +18091,8 @@
       "category": "prius-2010-2016",
       "title": "2014 Toyota Prius v \u00b7 Three Wagon 4D",
       "year": 2014,
-      "price": 1234,
-      "priceLabel": "$1,234 listed \u2014 parts-only ad, whole-car price unconfirmed",
+      "price": null,
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 150000,
       "city": "Cowpens",
       "state": "SC",
@@ -18000,7 +18144,7 @@
       "title": "2012 Toyota Prius part out.",
       "year": 2012,
       "price": null,
-      "priceLabel": "$1,234 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": null,
       "city": "Rockford",
       "state": "IL",
@@ -18044,7 +18188,9 @@
       "profitScore": null,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Part-out \u2014 confirm whole car"
+      ]
     },
     {
       "id": "facebook-marketplace-2099383270714812",
@@ -18085,18 +18231,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T01:56:05Z",
       "url": "https://www.facebook.com/marketplace/item/2099383270714812",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.30808-6/924001584_10166528464713836_2672508548905182024_n.jpg?stp=c0.141.1622.1622a_dst-jpg_s403x403_tt6&_nc_cat=105&ccb=1-7&_nc_sid=015a3b&_nc_ohc=NSAnHyDqqksQ7kNvwEQuoaM&_nc_oc=AdrPWfZSyvQfMfKdj4z_Mb3Fxm0xfhRz4xTe-sKQqTsbeJiREOyDVYcsln3rIJZ12iZ3sdqvYfj9qS4VDqutenH7&_nc_zt=23&_nc_ht=scontent-den2-1.xx&_nc_gid=pXmkKUXVRX4aCmYZH4CXBg&oh=00_AQX3ol7S9QyBC2M6h6JsD4xR8s7byP6qwcpxS_RsmATJpg&oe=6B2EE5BD",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 11,
       "aboveGuidance": false,
       "drivetrain": "V6 4WD",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1883993779406445",
@@ -18243,18 +18391,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-21T00:34:29Z",
       "url": "https://www.facebook.com/marketplace/item/1154149587488022",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-atl3-2.xx.fbcdn.net/v/t39.84726-6/935606224_1490180573272156_7199118310014983654_n.jpg?stp=c0.66.403.403a_dst-jpg_p403x403_tt6&_nc_cat=111&ccb=1-7&_nc_sid=fee228&_nc_ohc=YRL1VwQh24IQ7kNvwGoMbH_&_nc_oc=AdowK9JTPRT4-ZyVJRWnqOx1RXIlg4IXxXUhd0hvXAj41uQF9viFxeHjN7NQxf-6Wbg0QT1zoIHJCeuaLDouc5br&_nc_zt=14&_nc_ht=scontent-atl3-2.xx&_nc_gid=ZJuygLn2FBaaaawcgnTq3g&oh=00_AQW5GRRI1UEVaSA-At-ayslte5fgw1cLiSKWQwRtcNIycQ&oe=6B2F238D",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 57,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1497915782470276",
@@ -18403,19 +18553,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-20T23:24:57Z",
       "url": "https://www.facebook.com/marketplace/item/1109247065489744",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw5-1.xx.fbcdn.net/v/t39.30808-6/935396047_10249778627267483_949791107744858733_n.jpg?stp=c256.0.1537.1537a_dst-jpg_s403x403_tt6&_nc_cat=104&ccb=1-7&_nc_sid=015a3b&_nc_ohc=WM3jHxTlcicQ7kNvwGjnDmh&_nc_oc=Adq-s2Ijnvjj7CxlbJu3Uci4zLDJGNgH3nsyiqwo5ScUXWiaNbWJf6rKVZcx3KPnpGc66Xm6NnxpRY5FNz1goiY3&_nc_zt=23&_nc_ht=scontent-dfw5-1.xx&_nc_gid=vK_OaHI4M6L5sKdux13DbA&oh=00_AQWFM0Swn-P5-z4DYHcYC9OWpydTszzgbvtJZRh77R37tQ&oe=6B2F4E52",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 56,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -18511,18 +18662,21 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-20T23:14:17Z",
       "url": "https://www.facebook.com/marketplace/item/4337467086543825",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-atl3-2.xx.fbcdn.net/v/t39.84726-6/939721160_1196719809966965_6935185755725343768_n.jpg?stp=c0.66.403.403a_dst-jpg_p403x403_tt6&_nc_cat=101&ccb=1-7&_nc_sid=fee228&_nc_ohc=UUn72qU-sVsQ7kNvwFSJIFJ&_nc_oc=AdqlfCAjC-BChLDMYEjutPRPaYw6qfBnKRxiQRMsZmfxT8yrxvIpH1rjoc1qqGOHzza8ujx49mrJhNLf8E-CxZ6S&_nc_zt=14&_nc_ht=scontent-atl3-2.xx&_nc_gid=ZJuygLn2FBaaaawcgnTq3g&oh=00_AQVOEw0-OrMYPwQCIMYbKJqd1lCUoURTSI7gjQEKRccgHA&oe=6B2EEECE",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 78,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling",
+        "Mileage verify"
+      ]
     },
     {
       "id": "facebook-marketplace-2175538776654841",
@@ -18563,19 +18717,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-20T23:01:00Z",
       "url": "https://www.facebook.com/marketplace/item/2175538776654841",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw5-1.xx.fbcdn.net/v/t39.30808-6/941123692_122162592537354343_5193628300213327517_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=104&ccb=1-7&_nc_sid=015a3b&_nc_ohc=PrdzaV-VM3AQ7kNvwHlEfZh&_nc_oc=Ado0cxW-VDJLJm4zoNFHTz73eGD9mPk_d2cR3cEvODBBX2aC8mO_DqLxVp3UagwjNt6LUMbqf_3wgupAZKo1qsSu&_nc_zt=23&_nc_ht=scontent-dfw5-1.xx&_nc_gid=vK_OaHI4M6L5sKdux13DbA&oh=00_AQXIPdrAuQIcpQEXD_HUNTEtkBDOlfRZmZTJEAqldc1gRQ&oe=6B2F2547",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 60,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -18617,18 +18772,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-20T22:39:25Z",
       "url": "https://www.facebook.com/marketplace/item/2066772467335506",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.30808-6/932812708_122187973688729264_3783740458532604657_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=105&ccb=1-7&_nc_sid=015a3b&_nc_ohc=6n4Lm3VH1l8Q7kNvwEgp-wf&_nc_oc=AdrvIudX0L0bPxcWu_UjEk301EIO9jyFeOQ6yuQcCYFlf6wWEAfoMw-V76cayVa32gLpXlb-bOtDRjdH1qSKDf_-&_nc_zt=23&_nc_ht=scontent-den2-1.xx&_nc_gid=pXmkKUXVRX4aCmYZH4CXBg&oh=00_AQVHe2Lf3BIeq8CjTbhEjgwgfouHvjQOqcQk_JfVR-Z1FA&oe=6B2EF1E9",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 39,
       "aboveGuidance": false,
       "drivetrain": "AWD stated \u2014 verify V6",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1058765403912255",
@@ -18721,26 +18878,28 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-20T22:15:09Z",
       "url": "https://www.facebook.com/marketplace/item/1188195194067247",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-atl3-1.xx.fbcdn.net/v/t39.30808-6/939641276_1918162072937353_4036991983189404365_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=103&ccb=1-7&_nc_sid=015a3b&_nc_ohc=JkwrmiH9Wt4Q7kNvwFHSRCW&_nc_oc=Adqbp5bjKZtsUPuojhomBMYjhHwjTs5m5vwkPCSF743RnI36kkVVWtXMKPLcxOaOOmwDhPxu1lRUDb0I5A8kWu3R&_nc_zt=23&_nc_ht=scontent-atl3-1.xx&_nc_gid=ZJuygLn2FBaaaawcgnTq3g&oh=00_AQWC2uk0r-Nrf7LSsvn1QJXcSEugcXPRD0KCQyACAdFMlQ&oe=6B2F10FC",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 58,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1578692427384077",
       "category": "4runner",
       "title": "2006 Toyota 4Runner \u00b7 SR5 Sport Utility 4D",
       "year": 2006,
-      "price": 1234,
-      "priceLabel": "$1,234",
+      "price": null,
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 150000,
       "city": "Montgomery",
       "state": "IN",
@@ -18827,18 +18986,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-20T20:54:47Z",
       "url": "https://www.facebook.com/marketplace/item/1552791000243761",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw5-1.xx.fbcdn.net/v/t39.30808-6/939139161_10120456169414373_3091625233961380805_n.jpg?stp=c303.0.1367.1367a_dst-jpg_s403x403_tt6&_nc_cat=109&ccb=1-7&_nc_sid=015a3b&_nc_ohc=fgj2_oSv9zgQ7kNvwHw8ECz&_nc_oc=Ado76fX5jzTN6B7LlDVp2wia6FiKno9f3zcDyf9RqRmn7ixmAK1uArq6lIIJNsFpulXYMm2ROh_3fd6U9iGjGOgM&_nc_zt=23&_nc_ht=scontent-dfw5-1.xx&_nc_gid=vK_OaHI4M6L5sKdux13DbA&oh=00_AQXkqG7qjEK6BtDqi4X-Uh2EFSSnQha_wwnSPEmYfyH3jQ&oe=6B2F2AB0",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 46,
       "aboveGuidance": false,
       "drivetrain": "V6 4x4",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1482843390016138",
@@ -19093,19 +19254,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-20T19:41:52Z",
       "url": "https://www.facebook.com/marketplace/item/28744957571845637",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-ord5-2.xx.fbcdn.net/v/t39.30808-6/939781452_3082511215415366_7307280459807907732_n.jpg?stp=c256.0.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=110&ccb=1-7&_nc_sid=015a3b&_nc_ohc=z5RFfQPH3qcQ7kNvwFbQl-7&_nc_oc=AdrfaiTspvV1KYdLS7BDMhCRTZWc49rax5mpaUorSsSYaXO2cYpiY-Lve0V_xFpIcQc4CEdrKwf8YxoBRN1uUAKU&_nc_zt=23&_nc_ht=scontent-ord5-2.xx&_nc_gid=T3mNGj_VaqGYvCFN2Ogh2w&oh=00_AQUS5A6SLU0r6oB7LMmf2zfX8wIm9-sJZO8aD1AhQMgRtQ&oe=6B2E09BC",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 62,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -19147,18 +19309,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-20T19:38:43Z",
       "url": "https://www.facebook.com/marketplace/item/29520978364261239",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-ord5-2.xx.fbcdn.net/v/t39.30808-6/933195475_10176206837705015_2567287114131319761_n.jpg?stp=c256.0.1537.1537a_dst-jpg_s403x403_tt6&_nc_cat=107&ccb=1-7&_nc_sid=015a3b&_nc_ohc=nEounFF7kQQQ7kNvwEkB7vY&_nc_oc=AdoRcpIgcFZvXuNXqk7W7VTss__ZVYfmsgOIXZfiCapoww4iWK_kpJDsl6_pNU2XvZXi9KNMf9zqWpxZB6CmkGhM&_nc_zt=23&_nc_ht=scontent-ord5-2.xx&_nc_gid=T3mNGj_VaqGYvCFN2Ogh2w&oh=00_AQV5eZnkLZZq07AJpIHkRGDE2Y-MKQATRcqGx6_DFNwn3w&oe=6B2E1386",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 60,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1874577040356150",
@@ -19303,18 +19467,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-20T19:04:40Z",
       "url": "https://www.facebook.com/marketplace/item/1820468999182428",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.30808-6/962602021_4184714028499742_1611230153815865624_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=108&ccb=1-7&_nc_sid=015a3b&_nc_ohc=-u4ALZDhJSoQ7kNvwGwxL90&_nc_oc=Ado_UjADNCVsgZhZyOFv-A6--HFIP7FRBnVsidu3WOWNcR04jNfu1abrpTczKaHLH39LDDtT9TWz-VJty-J1qegL&_nc_zt=23&_nc_ht=scontent-lax3-1.xx&_nc_gid=fqL2eFVS3dJzNuc2ng8jlg&oh=00_AQWw8sQghgX1yBzWR_vr-2oBZwK0BciupNw26rHev91_kQ&oe=6B2E35EC",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 51,
       "aboveGuidance": false,
       "drivetrain": "V6 4x4",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1697988998478197",
@@ -19721,19 +19887,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-20T17:25:02Z",
       "url": "https://www.facebook.com/marketplace/item/2412095989620470",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-sjc6-1.xx.fbcdn.net/v/t39.30808-6/941123528_2205886283382331_685694319594684957_n.jpg?stp=c65.0.1918.1918a_dst-jpg_s403x403_tt6&_nc_cat=107&ccb=1-7&_nc_sid=015a3b&_nc_ohc=-xpNg7cGU9cQ7kNvwFrGEQj&_nc_oc=AdpcEjMmt99jRWJRMc9BXhxSFwoOjdYE74xkMN_s7hGfDlmpLuMHxpBaMdy6ByFc3cKfAaHF0JXXp0qF2lKkzQ5q&_nc_zt=23&_nc_ht=scontent-sjc6-1.xx&_nc_gid=v41YP8n6B0nKsasbsmN4Sg&oh=00_AQW7KK44HSVr95GfYB1Pm1xRtTPhrbZrUnO99NxYhuvV2Q&oe=6B2ED48D",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 57,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -19827,19 +19994,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-20T17:02:22Z",
       "url": "https://www.facebook.com/marketplace/item/1030176026252946",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.30808-6/938815068_122222542982591563_4184155166361682748_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=106&ccb=1-7&_nc_sid=015a3b&_nc_ohc=2eeNrIB4SXkQ7kNvwFilMX3&_nc_oc=Adpx1HxcONlF8_pYRMmsXV116lIvVxw-lAQe-8PQvOwutUE7ICjNXqsxxsZywzQZpitkaNkc_h-XilFEFmM5ZY5b&_nc_zt=23&_nc_ht=scontent-den2-1.xx&_nc_gid=pXmkKUXVRX4aCmYZH4CXBg&oh=00_AQXRJcY_LIJHPu9jk-x150rpi9FQuB2kpF6psg9AgX7dmw&oe=6B2EFCE7",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 34,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -19881,19 +20049,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-20T14:37:25Z",
       "url": "https://www.facebook.com/marketplace/item/2888010754903458",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw5-1.xx.fbcdn.net/v/t39.30808-6/938549697_3299558386897853_939209839557489772_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=108&ccb=1-7&_nc_sid=015a3b&_nc_ohc=YWMfuy6k10UQ7kNvwFLFWqK&_nc_oc=AdrkvARUpyoPzRoJSszE05OqzY0xq2YO3yEC2sugjKhwSgbPOBetIGFW993ssfruGoQbRKiWfxktldNg_nHeuHyy&_nc_zt=23&_nc_ht=scontent-dfw5-1.xx&_nc_gid=0K2YgYekldYjUjVWWNeCMg&oh=00_AQVH6--SudSXMlDrsYypaBkpqWcC-uaUOuX-tLQthnFkvA&oe=6B2DDD1D",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 61,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -19935,18 +20104,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-20T05:43:19Z",
       "url": "https://www.facebook.com/marketplace/item/2835951436860008",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-mia3-3.xx.fbcdn.net/v/t39.30808-6/922417007_1761612798911701_4826506476888312873_n.jpg?stp=c0.296.1152.1152a_dst-jpg_s403x403_tt6&_nc_cat=107&ccb=1-7&_nc_sid=015a3b&_nc_ohc=51zPuIbRL0kQ7kNvwEDGFhZ&_nc_oc=AdoUCmvDgoHKn-V3thJlCpzGT-4-0THqI_TuNP9j5ACLL0KOQ0CG7DEWDCZHF2hE0mUC9vaMZrg3UVc9rzQABhYK&_nc_zt=23&_nc_ht=scontent-mia3-3.xx&_nc_gid=obp4vgNwdcQIa4brohwCBw&oh=00_AQVOUsUEvsdHcI4gYbNqjfHOY8bJZg8Q7qwlUKbEbIaKiw&oe=6B2E4C90",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 55,
       "aboveGuidance": true,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-2768684040228624",
@@ -19987,18 +20158,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-20T04:20:23Z",
       "url": "https://www.facebook.com/marketplace/item/2768684040228624",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.30808-6/938215576_30277740841828014_3304497239938160926_n.jpg?stp=c0.168.1538.1538a_dst-jpg_s403x403_tt6&_nc_cat=101&ccb=1-7&_nc_sid=015a3b&_nc_ohc=7jY9ZmoWF5sQ7kNvwHjxz99&_nc_oc=Adoec5_UE7-VvrgW4f_vV0phrj92P66F-3jZMgLVdTvB9DgcS62BuIigEPGtas5KkGlbjotW-tk2dBkZxlUXN7-F&_nc_zt=23&_nc_ht=scontent-den2-1.xx&_nc_gid=pXmkKUXVRX4aCmYZH4CXBg&oh=00_AQWwaHhsos5kZwuUbszbySPQdODnjmhqi3wSWgmX_Y3mOA&oe=6B2ED824",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 32,
       "aboveGuidance": false,
       "drivetrain": "V6 4WD (2013, ad states 4 wheel drive)",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-28598699679807111",
@@ -20039,18 +20212,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-20T03:14:53Z",
       "url": "https://www.facebook.com/marketplace/item/28598699679807111",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-ord5-2.xx.fbcdn.net/v/t39.84726-6/937844513_1177857344612974_1023606298760379098_n.jpg?stp=c0.67.403.403a_dst-jpg_p403x403_tt6&_nc_cat=103&ccb=1-7&_nc_sid=fee228&_nc_ohc=X4hcv0huB24Q7kNvwF4nxwP&_nc_oc=AdrF6-FovLIi67iP6_IbWtGx84a3T0yf5OE3gS2Ei4aExf2hYdNWrOh-9hAR5T8lkCvmCz9jXx-VmsfSAsXDiolx&_nc_zt=14&_nc_ht=scontent-ord5-2.xx&_nc_gid=Ww--7bonhok6nBHPySWeVg&oh=00_AQUQtjoVCybqDkwSVn9W_BQFCqlrtwol-lac_lByko6BGg&oe=6B2DF563",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 75,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-4714467418838144",
@@ -20091,18 +20266,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-20T03:02:40Z",
       "url": "https://www.facebook.com/marketplace/item/4714467418838144",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw5-1.xx.fbcdn.net/v/t39.30808-6/933665675_1147906104884470_7761481663884326487_n.jpg?stp=c0.159.1567.1567a_dst-jpg_s403x403_tt6&_nc_cat=110&ccb=1-7&_nc_sid=015a3b&_nc_ohc=aUcDAwb5GtMQ7kNvwHhBTXi&_nc_oc=Adq4UhHYDeqfQq3RBqLKUlA6QxOPqvxMBGrdAEjGzkEcDO6Mn2zoepNPB-FlqA48tlaaBSo6Yj5sjvlJaSlmPfsW&_nc_zt=23&_nc_ht=scontent-dfw5-1.xx&_nc_gid=AnlXPFgNakbbqRc16dK9Ew&oh=00_AQVXt6IohFU9uBeaUA_tHqvJW7aRpJblgnRn4yLZl6aH0A&oe=6B2E0046",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 40,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-4633788683561149",
@@ -20143,18 +20320,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-20T01:31:13Z",
       "url": "https://www.facebook.com/marketplace/item/4633788683561149",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-iad3-2.xx.fbcdn.net/v/t39.30808-6/938277050_1191348116780277_5519739898067547010_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=103&ccb=1-7&_nc_sid=06bf00&_nc_ohc=Wh1Lt7ZGiuEQ7kNvwF4kiR9&_nc_oc=Adp6otlxkm4Ef9DqVdhaL5TeM8FFRRIEzHcqW7JfEX4I7mgy7vwXQgl3FLWgmaK6zOXHFPH-BTfk8a4g9Jel9qLJ&_nc_zt=23&_nc_ht=scontent-iad3-2.xx&_nc_gid=nCeSMi_dyV35sjpNrcgMoA&oh=00_AQXGngl57EhCJzoMgSoPPu_HonbjBqtRfjEufOXeDS2WBA&oe=6B2DD3E7",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 59,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1652694952614313",
@@ -20247,18 +20426,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-20T00:05:13Z",
       "url": "https://www.facebook.com/marketplace/item/1697378655419754",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-sjc6-1.xx.fbcdn.net/v/t39.30808-6/930620254_4570433496605982_1046952290387593679_n.jpg?stp=c0.84.768.768a_dst-jpg_s403x403_tt6&_nc_cat=101&ccb=1-7&_nc_sid=015a3b&_nc_ohc=eFpO1gKx338Q7kNvwG_v9yp&_nc_oc=AdpZ5Rithpgk-A2iuXSd7j-M5qa2VCHAZ1PTW9VaVV5zTjm5ZXi0nxDW2ZtJ3PAiCiHvZUysx1IJHJO4n3yZGf_v&_nc_zt=23&_nc_ht=scontent-sjc6-1.xx&_nc_gid=Jhv11WrE_odqI_TiOjUhfw&oh=00_AQWN86aoyaNFIIWO8ExcDTKUhTmfLnptHCHoE1pu_PpKjA&oe=6B2EF69F",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 54,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1695143668629649",
@@ -20299,19 +20480,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T23:52:43Z",
       "url": "https://www.facebook.com/marketplace/item/1695143668629649",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw5-1.xx.fbcdn.net/v/t39.30808-6/937938698_1956749582407799_1843707451694303001_n.jpg?stp=c256.0.1537.1537a_dst-jpg_s403x403_tt6&_nc_cat=101&ccb=1-7&_nc_sid=015a3b&_nc_ohc=mokjlyvfclIQ7kNvwGGDZzX&_nc_oc=Adp0MxBnSLP8Q9ByW6MvPWYOtA1sNW-2viDic96rqEGb8QKvOvlAAHYXEmBIwH71kG6x1ikuhF-JAh1aSbYgfU2j&_nc_zt=23&_nc_ht=scontent-dfw5-1.xx&_nc_gid=0K2YgYekldYjUjVWWNeCMg&oh=00_AQWMAC4uKZQ1v_XWRJ_NRf1lgcxR29TAtIJGFr7GCkNaxw&oe=6B2DE0D7",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 50,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -20459,19 +20641,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T21:05:05Z",
       "url": "https://www.facebook.com/marketplace/item/1507053291611267",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-mia5-2.xx.fbcdn.net/v/t39.30808-6/936121222_122262207650096738_3836295410356318829_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=100&ccb=1-7&_nc_sid=015a3b&_nc_ohc=6CBjdaNBu4cQ7kNvwHYLMOw&_nc_oc=Adoi4NxXjkWERtqQ52OZQb7y8hXBScDB8PGqbFfSNb3ELS015xuQIsTmcABxEfcK9Tg9PlS5FuD84q8YRFJoYYX4&_nc_zt=23&_nc_ht=scontent-mia5-2.xx&_nc_gid=jRLAsxHXfM3vOF96Uv-Opg&oh=00_AQVTcZVp1oMab5seTyZsOvErocfBtJX0YDHo1Pg0roMEVA&oe=6B2D0670",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 45,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -20513,19 +20696,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T21:04:33Z",
       "url": "https://www.facebook.com/marketplace/item/1997023467925061",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.30808-6/938667685_122131067073504160_4040919642145486046_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=101&ccb=1-7&_nc_sid=015a3b&_nc_ohc=dDXQdl1cLo0Q7kNvwFP_ZGk&_nc_oc=AdrGTgPELfDI38D7V2TgjjZEv_XWaz_eBFDGJDtbkkpJeBcIDlnsneRt-APjBrD3-WLbv15f3AIHAEVCYSNMOc9k&_nc_zt=23&_nc_ht=scontent-den2-1.xx&_nc_gid=DcgWDu61Xuw0satSj9DDMw&oh=00_AQUNMF1qOYMwclfYLuHdUiqRFVZDOr-FG46yEovxGwaQVg&oe=6B2CC219",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 67,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify; V6 unconfirmed",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -20567,18 +20751,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T21:01:16Z",
       "url": "https://www.facebook.com/marketplace/item/2536194666871640",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw5-1.xx.fbcdn.net/v/t39.30808-6/962264491_1910477397242441_7507278517380672435_n.jpg?stp=c0.341.888.888a_dst-jpg_s403x403_tt6&_nc_cat=100&ccb=1-7&_nc_sid=06bf00&_nc_ohc=-FwQM70bs5sQ7kNvwH7uZmj&_nc_oc=AdpCHWOl0c-N_l7E0bKjzNNpbAG6Blw7DWJ1kVvM8l2WD4IzlBuEFP2tRi2qaYgRLsP_v7MdQ7IfBLNKp65D_N0U&_nc_zt=23&_nc_ht=scontent-dfw5-1.xx&_nc_gid=p1OEF8lqr4tndKjgPXKyFg&oh=00_AQUEk2b68kv8zeYks9HvN0DJRGl0WeS309cN_DfroGaM-g&oe=6B2DEFDA",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 48,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1472541675057600",
@@ -20619,18 +20805,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T20:59:17Z",
       "url": "https://www.facebook.com/marketplace/item/1472541675057600",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.30808-6/925941428_10165424214553007_4101194209470512702_n.jpg?stp=c0.129.1170.1170a_dst-jpg_s403x403_tt6&_nc_cat=102&ccb=1-7&_nc_sid=015a3b&_nc_ohc=mE5-rbBN6NEQ7kNvwFBa-1o&_nc_oc=Adp5SYe9GZLDEXv8BJZ_v_JTJoPRbEyFCz8ay_7KQbPXviP3t7fpTuKvThyXBQyGQdjQzyS9l4oD7FlxI7YGEviV&_nc_zt=23&_nc_ht=scontent-den2-1.xx&_nc_gid=DOu8n4wbc61E2dpbtV0dLw&oh=00_AQX_c3VlyDs0LZF6at8xwlyrnz45NYhf8Xdyajbq8TX7eA&oe=6B2CE291",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 70,
       "aboveGuidance": false,
       "drivetrain": "4x4",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1986293472341516",
@@ -20777,19 +20965,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T19:25:59Z",
       "url": "https://www.facebook.com/marketplace/item/1146775134797277",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.30808-6/938722276_3036808806672090_8071208816880341355_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=107&ccb=1-7&_nc_sid=015a3b&_nc_ohc=wSyKJr_iRdEQ7kNvwHt4WS7&_nc_oc=AdrhwhaAG08SZwxVvczbOY-8kjobo6ULRuABFDzn2Q_XCKD-dH7wtUPYSq6_vRqsgYDcwwPo2Ht2BYdGUN2kp8kD&_nc_zt=23&_nc_ht=scontent-den2-1.xx&_nc_gid=RFVJqjFPS4cKwmwx7JyfMg&oh=00_AQVCWWh3udPoaB4i5GNPccWkUEkYHrCr-6AH-GrnUjW9ZQ&oe=6B2CD23E",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 40,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -21203,18 +21392,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T18:54:26Z",
       "url": "https://www.facebook.com/marketplace/item/1754503259424326",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-ord5-1.xx.fbcdn.net/v/t39.30808-6/939617854_29843945228578757_6775737018894741879_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=106&ccb=1-7&_nc_sid=015a3b&_nc_ohc=S3md57JYAO4Q7kNvwFrlWny&_nc_oc=AdqKICZs45T91YEiUrH5F5C0jVbdQXs4tA164Pjj2xs8hmH7EKhFshA5DWP8SMwl6fguB5RJMDSQTRuL2tCXJU43&_nc_zt=23&_nc_ht=scontent-ord5-1.xx&_nc_gid=rqW4Vl1CFLED61I053RmXQ&oh=00_AQVMpbLxzJZ07oKQrzEvPiYQjNxQyNBaagskiMgL54gc1A&oe=6B2E14A5",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 50,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1150231077843426",
@@ -21255,18 +21446,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T18:10:35Z",
       "url": "https://www.facebook.com/marketplace/item/1150231077843426",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.30808-6/933471579_122112318315567808_2591811862545515993_n.jpg?stp=c256.0.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=102&ccb=1-7&_nc_sid=015a3b&_nc_ohc=zHNVad6w9jkQ7kNvwGO8MmC&_nc_oc=AdqUR3w0uA9Yhaq1xKoDHWJ36ye0onqiux1lFZCJEhNC5c2StvslboW3SSgcqHbWdaUH9HTPXlJhFfvpjj-DvDnh&_nc_zt=23&_nc_ht=scontent-den2-1.xx&_nc_gid=rZEUs9GBXepnpheK8INMWg&oh=00_AQWZaIQl8unCp3oNA4fGtHXPPNcCkYxPh0FUgyRzJVjH7A&oe=6B2CE7C6",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 69,
       "aboveGuidance": true,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1581092187122274",
@@ -21307,18 +21500,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T18:02:40Z",
       "url": "https://www.facebook.com/marketplace/item/1581092187122274",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.84726-6/939744311_1172071548866000_4499207422177679464_n.jpg?stp=c0.67.403.403a_dst-jpg_p403x403_tt6&_nc_cat=106&ccb=1-7&_nc_sid=fee228&_nc_ohc=pbm-PskRCyEQ7kNvwHE6MGx&_nc_oc=AdpWJGZu8-kZ1oeDKIopPy2vAY7z55tzhkmAURwZtGd2uTyT7OHX6ODiLqx1lE-IP8jARKV416S7uhcEqC5LMKB6&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=eM2vKFiFxL_3CLKdLhk5pA&oh=00_AQVzblWaOq5jka24EM0GX01L3GPNxHViJSmuCaK7wjIuzQ&oe=6B2D4EE9",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 50,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-2204573246810970",
@@ -21359,18 +21554,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T17:56:41Z",
       "url": "https://www.facebook.com/marketplace/item/2204573246810970",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.30808-6/964265115_29552920744365246_2359155587239151342_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=100&ccb=1-7&_nc_sid=015a3b&_nc_ohc=foxF1c5jjT0Q7kNvwEc06hg&_nc_oc=AdpSmTGGodhYOqTUsLBBEXAJ7lSeTtAvAWJDcosYSUQVW_VON2AN1YEi3spcxVyVk64wJunoel2C9tQJ1Ovac-17&_nc_zt=23&_nc_ht=scontent-den2-1.xx&_nc_gid=rZEUs9GBXepnpheK8INMWg&oh=00_AQXED8blFXSvOQjc9VQ5RCFR3_ZHdq-xduDUKxvbXbzi2w&oe=6B2CD0CD",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 65,
       "aboveGuidance": true,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-2124343984877647",
@@ -21411,18 +21608,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T17:55:37Z",
       "url": "https://www.facebook.com/marketplace/item/2124343984877647",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-sjc3-1.xx.fbcdn.net/v/t39.30808-6/934714918_2262296711367185_3509552493396387837_n.jpg?stp=c256.0.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=110&ccb=1-7&_nc_sid=015a3b&_nc_ohc=g51MCJUpTEMQ7kNvwFwgbJU&_nc_oc=Adq4EatoopZoSRyjKVajK_pXq7Ti-35gVwsNpVW73MuFOfMMjESHlV_dXitr2bBR-mk9NzS5BBYr09326im1AN0T&_nc_zt=23&_nc_ht=scontent-sjc3-1.xx&_nc_gid=1b5WfRPLucG_xyQc0Cfz5w&oh=00_AQVAsdftjeEXiTI96UbMPEQE9QGlhPq_G83JJw4Q23xTxQ&oe=6B2EF7D8",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 73,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1165659692537269",
@@ -21569,18 +21768,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T17:15:59Z",
       "url": "https://www.facebook.com/marketplace/item/1099692699789021",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-mia3-3.xx.fbcdn.net/v/t39.30808-6/970446608_30306257349060110_5933028844287957387_n.jpg?stp=c256.0.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=107&ccb=1-7&_nc_sid=015a3b&_nc_ohc=k87Ikj3MVOkQ7kNvwHvmEIF&_nc_oc=AdryuOdmWvUZd8ajWTdSCcu_K3VfVE1IzqZ0zolhePz7tVJAMRw93zWgcJzBsiHynmA0Ka5Ai7PmDAejsQWQv7OJ&_nc_zt=23&_nc_ht=scontent-mia3-3.xx&_nc_gid=_-uHnVN-hZcnfu4vPt82TA&oh=00_AQUUPOGvXX5LAAkMfYSCqyXl4AD2IYa1JglzqPuofrmyow&oe=6B2E4781",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 58,
       "aboveGuidance": true,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-2234730704057362",
@@ -21935,18 +22136,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T12:16:54Z",
       "url": "https://www.facebook.com/marketplace/item/953860544382609",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.30808-6/968375980_122122569267290204_9072050392501254958_n.jpg?stp=c256.0.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=107&ccb=1-7&_nc_sid=015a3b&_nc_ohc=QOF_xwaik-4Q7kNvwGJf5Gt&_nc_oc=AdpMwggn6VW66HQlZpL567EYw-iK1aiLh8sZHlJ9rWxfSjqgZJgLkH5K6FpGlQwepW8DdJH2tNWNNvDaN3P3EZ8-&_nc_zt=23&_nc_ht=scontent-den2-1.xx&_nc_gid=pXmkKUXVRX4aCmYZH4CXBg&oh=00_AQXa6MK510G6FQj8eW_0raBoqw3dPjcr7QPySieUqi92JQ&oe=6B2ED552",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 26,
       "aboveGuidance": false,
       "drivetrain": "V6 4WD",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1489193303372680",
@@ -22091,19 +22294,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T04:53:34Z",
       "url": "https://www.facebook.com/marketplace/item/4239210573044227",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-iad3-2.xx.fbcdn.net/v/t39.30808-6/939708859_29454658417495195_8155565101375892357_n.jpg?stp=c0.94.960.960a_dst-jpg_s403x403_tt6&_nc_cat=105&ccb=1-7&_nc_sid=015a3b&_nc_ohc=_TQFC-in6qEQ7kNvwEb5y2k&_nc_oc=Adq86fsGSwE6ynvbSPqQ_2V2HyN-JYMeTYW3ZhebUhoWkNpTdxSUKD1lAwywAcOd8qIMP_FzxsKVYqH4qekkhQUA&_nc_zt=23&_nc_ht=scontent-iad3-2.xx&_nc_gid=9kO3u5wHtS-TGlonTKf3Tg&oh=00_AQWr_Yy863ACWZRS-94mBI3bM6SB-6sEFocYnTfV95aeVg&oe=6B2E7247",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 61,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -22145,19 +22349,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T03:37:08Z",
       "url": "https://www.facebook.com/marketplace/item/1732418304920609",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-iad6-1.xx.fbcdn.net/v/t39.30808-6/964068577_1487718006898819_87671422326586490_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=367419&_nc_ohc=sJhYPOYhRPcQ7kNvwH6C-3f&_nc_oc=AdprgSxTfIXuLoi--uS9x1jkJNnpjPnkEjuzseWtzxqHNnfJAezC5JZGMP0ViyxJXLnEb9FkJi3i3fqCUDUCja2a&_nc_zt=23&_nc_ht=scontent-iad6-1.xx&_nc_gid=-PxjVyp6xAoJdes9wekpag&oh=00_AQUgbf_iO_hiLkxhbVM3QuRD_tAGKlRCLKMPUO119jvEPA&oe=6B2C66DB",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 50,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -22253,18 +22458,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T02:36:02Z",
       "url": "https://www.facebook.com/marketplace/item/1620103220161096",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw5-1.xx.fbcdn.net/v/t39.30808-6/936119076_122145283821473045_7834436552316632233_n.jpg?stp=c256.0.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=109&ccb=1-7&_nc_sid=015a3b&_nc_ohc=V2NlAXQ35UUQ7kNvwG6y0q7&_nc_oc=AdpRyz6S3miJmDogwzWLk6POL_yA4_3PhsFC_lXmCy6BuUmnmkYSNVz7HsUYeFjZrzSn1ijJhiTXeySB59t8tPjQ&_nc_zt=23&_nc_ht=scontent-dfw5-1.xx&_nc_gid=LebtkWisNhWQYZzGco-Ykw&oh=00_AQU0mGIfqf5JhBncuPlsojfn3OoWejjqfCILg3Aw7qQFnw&oe=6B2BA8DE",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 52,
       "aboveGuidance": true,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1875580433450884",
@@ -22409,18 +22616,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T00:57:49Z",
       "url": "https://www.facebook.com/marketplace/item/2675904906194954",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw5-1.xx.fbcdn.net/v/t39.84726-6/937277921_1904648764001752_2278804205621719856_n.jpg?stp=c0.67.403.403a_dst-jpg_p403x403_tt6&_nc_cat=100&ccb=1-7&_nc_sid=fee228&_nc_ohc=l0holOsFBGwQ7kNvwF1TKkl&_nc_oc=AdppcRmM345LVeALy0YWA5jcICvztSZYhIW8ekCjrf0C_WVt9MYyspNMTVOyMAem3TRgGETEm_oAD0TnTxSWmyIa&_nc_zt=14&_nc_ht=scontent-dfw5-1.xx&_nc_gid=5fpvoIPUNgH7yhhlF4Z86A&oh=00_AQWemXnMGAbY1J4SS9DW25cYQskF9hrA4r7yKKwMDeirFA&oe=6B2BB857",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 66,
       "aboveGuidance": true,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-3375951222576283",
@@ -22461,18 +22670,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T00:57:00Z",
       "url": "https://www.facebook.com/marketplace/item/3375951222576283",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw5-1.xx.fbcdn.net/v/t39.84726-6/931934173_1607069581440033_1118372533578107503_n.jpg?stp=c67.0.403.403a_dst-jpg_p403x403_tt6&_nc_cat=102&ccb=1-7&_nc_sid=fee228&_nc_ohc=ZNrURyPaPaIQ7kNvwFY3LIj&_nc_oc=Adr85_fHnJc42mb-IUw2cck6imfkoeDbulPvA2dmHH36f5vxaPBYw33pMz_I_9-0nbSQCK8YVXDvjbA9pFBHUBxD&_nc_zt=14&_nc_ht=scontent-dfw5-1.xx&_nc_gid=nYB4nhlk5pOBUctNAzV-pw&oh=00_AQWxeTQoqAHjBQ8utcoopmnbbFnhAf0djmDvMH4q3uaZkg&oe=6B2BCF06",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 76,
       "aboveGuidance": false,
       "drivetrain": "4x4 (stated in ad)",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1013396271465372",
@@ -22480,7 +22691,7 @@
       "title": "2007 Toyota 4Runner \u00b7 SR5 Sport Utility 4D",
       "year": 2007,
       "price": null,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 170423,
       "city": "New Albany",
       "state": "OH",
@@ -22513,18 +22724,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T00:34:47Z",
       "url": "https://www.facebook.com/marketplace/item/1013396271465372",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-iad3-1.xx.fbcdn.net/v/t39.30808-6/935705742_4711492769096816_1369814064916845475_n.jpg?_nc_cat=110&ccb=1-7&_nc_sid=9d4d3e&_nc_ohc=niFGJDqMcTkQ7kNvwFQsXcx&_nc_oc=AdrMjZWavme_kfe-09KVexkGMllzYwq4-L6hyw8BJ7_evsfHJda59g10e7RUwqU1SAeRHU17ao0tg2AQbgsPAiSg&_nc_zt=23&_nc_ht=scontent-iad3-1.xx&_nc_gid=jVJgtOn8Vviv9VJZcAEv0w&oh=00_AQW7N6i3fHIGyDjmMUEa51iW8xNFN5h_4-sJurAvymkkuw&oe=6B2C7989",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": null,
       "aboveGuidance": false,
       "drivetrain": "V6 4x4",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-2246622452907782",
@@ -22565,18 +22778,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T00:31:11Z",
       "url": "https://www.facebook.com/marketplace/item/2246622452907782",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lax3-2.xx.fbcdn.net/v/t39.84726-6/961575610_1787909022314076_1456298091840444289_n.jpg?stp=c6.0.403.403a_dst-jpg_p403x403_tt6&_nc_cat=107&ccb=1-7&_nc_sid=fee228&_nc_ohc=16pwQ1pR5_sQ7kNvwG6Ex8S&_nc_oc=AdpD6uLCrqPH7Oku4VjVxnsUoiF_eoJsuCvXH6-sQ_4NlXQdwTRcisCN09zMkP8rfAwOqbmSnPnS6M1t41I_LKKj&_nc_zt=14&_nc_ht=scontent-lax3-2.xx&_nc_gid=eM2vKFiFxL_3CLKdLhk5pA&oh=00_AQWH7dzRVIMFkXsqB-4VDWpY5OuNbMIShSxevj9hP9EGsw&oe=6B2D4993",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 50,
       "aboveGuidance": false,
       "drivetrain": "V6 4x4",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1183413447932770",
@@ -22617,19 +22832,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-19T00:21:28Z",
       "url": "https://www.facebook.com/marketplace/item/1183413447932770",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-atl3-1.xx.fbcdn.net/v/t39.30808-6/938677960_1175148878227464_1633078498610283732_n.jpg?stp=c0.132.1200.1200a_dst-jpg_s403x403_tt6&_nc_cat=107&ccb=1-7&_nc_sid=015a3b&_nc_ohc=DGvBFWJd6AsQ7kNvwFD1mif&_nc_oc=AdrdYmwV4xfrbd3O5YuJn0QbjZR7XlrxLxJTGzsstNgRTXwYE9erVWX9HO28TSUtz5A_beCtyW_xCXWdrjZees_Q&_nc_zt=23&_nc_ht=scontent-atl3-1.xx&_nc_gid=DTG8HeqsFfKcoIUxUpKIKg&oh=00_AQXCKRU5E4jOX6vvDfAAoUDjTRjla2QTTmse0PXm1OFlRA&oe=6B2C714A",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 33,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -22723,18 +22939,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-18T23:55:59Z",
       "url": "https://www.facebook.com/marketplace/item/2314718032422250",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw5-1.xx.fbcdn.net/v/t39.30808-6/939744137_29420430510947632_8431198433441848920_n.jpg?stp=c0.169.1537.1537a_dst-jpg_s403x403_tt6&_nc_cat=102&ccb=1-7&_nc_sid=015a3b&_nc_ohc=-YdGWzn7IUcQ7kNvwHlmEIQ&_nc_oc=AdqBKFdf6bC_cf88N7rbS_DJ80GeWaxhpkgQWxymP6yk88Cs7SDrmy4tHYbh_TijX0YGei8tazoagw7rXHbiQHOM&_nc_zt=23&_nc_ht=scontent-dfw5-1.xx&_nc_gid=Nli3ELQu8GRdWJ8gBQ40dg&oh=00_AQVfvKCnYr0yW7_a5si0MnTRcOnsjyWiucpyuFUr2dAh2A&oe=6B2BAFBF",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 58,
       "aboveGuidance": true,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-3293604457517451",
@@ -22775,19 +22993,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-18T23:11:48Z",
       "url": "https://www.facebook.com/marketplace/item/3293604457517451",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-iad6-1.xx.fbcdn.net/v/t39.30808-6/932525604_1500554208947499_3315203663489673453_n.jpg?_nc_cat=106&ccb=1-7&_nc_sid=367419&_nc_ohc=dvfNeRX3DPIQ7kNvwF5q4qP&_nc_oc=AdoiqVzI0Bg8ehrUxDQNZNKn5sZS7SRNDG79GXbmejL__kPK32knraZ5FTQl-VSjUjPXFBWRmHhfR668hauxB8aT&_nc_zt=23&_nc_ht=scontent-iad6-1.xx&_nc_gid=jVJgtOn8Vviv9VJZcAEv0w&oh=00_AQUB0jT0QjjKz4EnFouZXS47x9P3gcwrvwRjnin6VjGnVQ&oe=6B2C5DFC",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 57,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -22829,19 +23048,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-18T23:01:07Z",
       "url": "https://www.facebook.com/marketplace/item/995056623394086",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-iad3-2.xx.fbcdn.net/v/t39.30808-6/941651582_1056338050822200_5268921648727309844_n.jpg?_nc_cat=111&ccb=1-7&_nc_sid=367419&_nc_ohc=Iky-xpDGAqIQ7kNvwFXJD3K&_nc_oc=AdopxQOBWKEfSS7b2lGMWs77yxagLmHg_f85khzw_69JveJreSfS-FsEmoGuKldxxgJICLj9wQ-S48ndZpYnjBAy&_nc_zt=23&_nc_ht=scontent-iad3-2.xx&_nc_gid=jVJgtOn8Vviv9VJZcAEv0w&oh=00_AQXDekIsCx9vorHOjqGjgFzb1Jz9r_WFPi-pRc1xol1gWw&oe=6B2C4854",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 58,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -23095,18 +23315,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-18T20:25:15Z",
       "url": "https://www.facebook.com/marketplace/item/2446164086214400",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-atl3-2.xx.fbcdn.net/v/t39.30808-6/937911394_122150949153357300_6810364613769526279_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=102&ccb=1-7&_nc_sid=015a3b&_nc_ohc=Sfz1NI-3omUQ7kNvwGeR8zD&_nc_oc=AdqD-cVdmjrjgs33YPzsnUQUsWF3XhGf81kdyp7I69JF6rLTzmQaNjTyoZ2HedqAJhKw0MS0Tp7QFm4kQV0pnFEb&_nc_zt=23&_nc_ht=scontent-atl3-2.xx&_nc_gid=DTG8HeqsFfKcoIUxUpKIKg&oh=00_AQUV3duno6ATWGCuAXLYQ14rBPF19d6RSTVbJ3NG5yrqnw&oe=6B2C6D7E",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 38,
       "aboveGuidance": false,
       "drivetrain": "4x4 stated \u2014 verify engine",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1429344575681255",
@@ -23251,19 +23473,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-18T18:44:30Z",
       "url": "https://www.facebook.com/marketplace/item/3856894657794616",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw5-1.xx.fbcdn.net/v/t39.30808-6/961468091_2203843280253298_2433853009550977096_n.jpg?stp=c0.48.1904.1904a_dst-jpg_s403x403_tt6&_nc_cat=110&ccb=1-7&_nc_sid=015a3b&_nc_ohc=bRhhwbDeencQ7kNvwF7fDTf&_nc_oc=Adp3QgsIv9iKV0iPQMb4vcm8v1XAzHhn2xRPsVtcZQJHZQ3gujtnwWnaCEdlmYWZvcczEiZ9gtvpsBvHPJVBTG53&_nc_zt=23&_nc_ht=scontent-dfw5-1.xx&_nc_gid=7H1NW3saRIeLbTns8nib4Q&oh=00_AQXKKy97d0e6fWC_LaIGcnRW2L__3tzG8-JmbR_ViXL2OQ&oe=6B2BCFBA",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 54,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -23409,19 +23632,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-18T16:40:17Z",
       "url": "https://www.facebook.com/marketplace/item/1116400511354684",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-phl2-1.xx.fbcdn.net/v/t39.30808-6/938276974_3648682991977348_1928908130235421185_n.jpg?stp=c256.0.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=110&ccb=1-7&_nc_sid=015a3b&_nc_ohc=2Bizk2DfVfUQ7kNvwF9HdjT&_nc_oc=AdrpSIlRTF7HpD-EY9JGmZoefZEWiOJOH5L3FGdLZkf2rkdQMyvp3UbAts79m548Lbc&_nc_zt=23&_nc_ht=scontent-phl2-1.xx&_nc_gid=mJ5CSOjg5gkupaVOMZarPg&oh=00_AQVFktTMH3-fpkeo1gZEAQjzVx4iKuXzYQB-RFqSkKMHng&oe=6B2B7FEA",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 42,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -23515,18 +23739,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-18T15:34:32Z",
       "url": "https://www.facebook.com/marketplace/item/3541174152728842",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lax3-1.xx.fbcdn.net/v/t39.30808-6/939494404_1499017319000577_925935437190395989_n.jpg?stp=c160.0.960.960a_dst-jpg_s403x403_tt6&_nc_cat=102&ccb=1-7&_nc_sid=015a3b&_nc_aid=0&_nc_ohc=pkJ-XCPSaZgQ7kNvwFaWh23&_nc_oc=AdqkhfUnmmCRjCd6u95ZDNbno7LDFiUUzS_FCbVDyKB6Y3KSN5hSVdNfnwTIWxyTOmUAVuteHzD0pRRLiHbyEJmP&_nc_zt=23&_nc_ht=scontent-lax3-1.xx&_nc_gid=YbIvRemLfOJZUsPCiajXZQ&oh=00_AQV2cKPE3OFFC8hA_Na3-04A1sYdcZBaTrj2UxVzlidf0g&oe=6B2D30A5",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 50,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1121115994000359",
@@ -23567,19 +23793,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-18T15:31:52Z",
       "url": "https://www.facebook.com/marketplace/item/1121115994000359",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw5-1.xx.fbcdn.net/v/t39.30808-6/935090136_10168828293002892_7358319739849508999_n.jpg?stp=c57.0.1206.1206a_dst-jpg_s403x403_tt6&_nc_cat=107&ccb=1-7&_nc_sid=015a3b&_nc_ohc=bs9PL-Oy5EkQ7kNvwHEIkne&_nc_oc=AdodkJ4E9L_MXOOtLgHh4bJup-eilUEa-rw1oHHowLYe8Cvo_WclbisYmjo0-os-Kx5XJpft1M4r5xWjpaeNnBdB&_nc_zt=23&_nc_ht=scontent-dfw5-1.xx&_nc_gid=7H1NW3saRIeLbTns8nib4Q&oh=00_AQV0gC2CEQc84qmGj1dIYomGDgkSJb-SDCl16SvMyp9qFA&oe=6B2BCD83",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 52,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -23621,18 +23848,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-18T15:28:07Z",
       "url": "https://www.facebook.com/marketplace/item/2718164281937237",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-dfw5-1.xx.fbcdn.net/v/t39.30808-6/938389121_1181673127693147_8232215374275263231_n.jpg?stp=c0.169.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=102&ccb=1-7&_nc_sid=06bf00&_nc_ohc=tgE-1S6wKSQQ7kNvwEGnRE5&_nc_oc=AdoiUU1kH6GsAS9z1WmxeZLWySqUevDiELJuZefRDDyyfL0cix2EMJgq_SiZlyEUdHPQKvhsl6Q6wDWYK6n6sHDn&_nc_zt=23&_nc_ht=scontent-dfw5-1.xx&_nc_gid=7H1NW3saRIeLbTns8nib4Q&oh=00_AQVfcZF35XeDv8eSSjz7lrmPO6DRg6pTMMPfLjMy2YYQww&oe=6B2BD749",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 41,
       "aboveGuidance": false,
       "drivetrain": "V6 4x4",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1497912405640139",
@@ -23725,18 +23954,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-18T13:08:21Z",
       "url": "https://www.facebook.com/marketplace/item/2765655510557499",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-iad3-2.xx.fbcdn.net/v/t39.30808-6/938076663_4262070697262403_8412166967302596636_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=367419&_nc_ohc=_Lb33RiE3hMQ7kNvwEOC6Bs&_nc_oc=AdqsKZd7tMEqpPQX3cAQ9S64W4UN6_hjfOoo74c6D1lT5B_mF2uctsaW-bWB4S7HNcplonO_z5HzhOxzHHzJl0Yt&_nc_zt=23&_nc_ht=scontent-iad3-2.xx&_nc_gid=jIASEo11xUEpRhvjWAuD3Q&oh=00_AQU5PcmVNFlyBh0nwjw3b8dLDsPwFLpWvSiXDnpJxl2yWg&oe=6B2C4F6E",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 55,
       "aboveGuidance": false,
       "drivetrain": "4WD stated \u2014 verify V6",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1180851881160967",
@@ -24037,19 +24268,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-18T00:09:30Z",
       "url": "https://www.facebook.com/marketplace/item/1863781438197478",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.30808-6/961468434_10244358635038169_4795110152971247975_n.jpg?stp=c0.148.576.576a_dst-jpg_s403x403_tt6&_nc_cat=108&ccb=1-7&_nc_sid=015a3b&_nc_ohc=PsIFwVYTneQQ7kNvwFIjkSC&_nc_oc=AdodwBqYqWyPyzpeTxLTxRBGM7zl0iuANyv3vO6fvhVf-mf1mmjyqoz8x6s5B7MtPntKiyS5PnsxFDOMrkYD6CNL&_nc_zt=23&_nc_ht=scontent-den2-1.xx&_nc_gid=9jQ5NzuheMq9DR9DeDNK2Q&oh=00_AQUreQrR9ro4sPk2ISLHILZDTtVh3PO1sTMjveMaoG6QzA&oe=6B2CE042",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 62,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify; V6 unconfirmed",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -24195,19 +24427,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-17T21:27:18Z",
       "url": "https://www.facebook.com/marketplace/item/1162730499975022",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.30808-6/977525868_42027165443548878_2086548963104690938_n.jpg?stp=c256.0.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=104&ccb=1-7&_nc_sid=06bf00&_nc_ohc=SvUTAh39zRgQ7kNvwH0UiTn&_nc_oc=AdreT5DSRhX5UJ9p08fv_enxXGk5Fp41VRmtcgSFU989EReZwjcvt-8sGRd5eLxQ04o&_nc_zt=23&_nc_ht=scontent-den2-1.xx&_nc_gid=RxRZtJDKNI5L2jHXLgw-9g&oh=00_AQVRSQ9KxyEjzWrHGbBNPsKY0T2hU208tr6GwYhd6S19Cg&oe=6B32DA50",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 32,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -24513,18 +24746,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-17T16:16:59Z",
       "url": "https://www.facebook.com/marketplace/item/29860093663621229",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-den2-1.xx.fbcdn.net/v/t39.30808-6/965880061_1211925624577301_9053067672254186537_n.jpg?stp=c256.0.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=103&ccb=1-7&_nc_sid=015a3b&_nc_ohc=zk4GMjBKe7kQ7kNvwEq0MJr&_nc_oc=AdpPtTaWlHV3T8LyuScPNsUfL14Pje8NfslYKCJEJ3GN8jnvD-Gpg2dsMZU5RbowA6g&_nc_zt=23&_nc_ht=scontent-den2-1.xx&_nc_gid=RxRZtJDKNI5L2jHXLgw-9g&oh=00_AQXIuBDZI3y7ThidmvsW9nrYGB1knXW8Aa6_tgAmACIYEA&oe=6B32CEBF",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 62,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1211922678465729",
@@ -24565,7 +24800,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-17T15:54:00Z",
       "url": "https://www.facebook.com/marketplace/item/1211922678465729",
@@ -24577,7 +24812,8 @@
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify (V6 stated, drivetrain not stated)",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -24736,7 +24972,9 @@
       "profitScore": 68,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Mileage verify"
+      ]
     },
     {
       "id": "facebook-marketplace-2074898926777837",
@@ -24795,8 +25033,8 @@
       "category": "4runner",
       "title": "2016 Toyota 4Runner SR5 Premium",
       "year": 2016,
-      "price": 15000,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "price": null,
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 238150,
       "city": "Rocky Top",
       "state": "TN",
@@ -24933,18 +25171,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-16T15:18:40Z",
       "url": "https://www.facebook.com/marketplace/item/1016175541072384",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-lax7-1.xx.fbcdn.net/v/t39.30808-6/930217103_30830577333199590_3497001052350870095_n.jpg?stp=c256.0.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=105&ccb=1-7&_nc_sid=015a3b&_nc_ohc=E2YLaEt76yQQ7kNvwEvaaqK&_nc_oc=AdoLK3BNT4Ap-A-X832hYKtLQWIgWvTn8MEJG4XLg3DAHPNC1YORF9CNad0etVLhQQuTnpRp8YQ_GHtFAoKCE8sg&_nc_zt=23&_nc_ht=scontent-lax7-1.xx&_nc_gid=RopXtvpMC_oiSh8qTiPYJw&oh=00_AQWnJ2qI0j4dRnkYq7K_2BApEHddz8foGajaQ3e74KEcLQ&oe=6B2B1259",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 63,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1910316633433887",
@@ -24985,7 +25225,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-16T14:26:16Z",
       "url": "https://www.facebook.com/marketplace/item/1910316633433887",
@@ -24996,7 +25236,9 @@
       "profitScore": 44,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1787634636201815",
@@ -25143,18 +25385,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-15T16:03:51Z",
       "url": "https://www.facebook.com/marketplace/item/1701402014687637",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-atl3-2.xx.fbcdn.net/v/t39.30808-6/939740988_122239283738514516_1051581092640164273_n.jpg?_nc_cat=105&ccb=1-7&_nc_sid=367419&_nc_ohc=eOVKS_hhCsMQ7kNvwEXsSXc&_nc_oc=AdoAtTQjLJHJ19MhYGsWqMalDlmlXlwLLR0o8bRSAGgcO7wTOLilYVUeBMEvcHlgxoZt0r6TLbBPUaP7LCcVI271&_nc_zt=23&_nc_ht=scontent-atl3-2.xx&_nc_gid=-bfsxm8kZWPwY_beJxykNw&oh=00_AQUHAqwB1Gg5ATlMRbWfoDAKVfbz8gJa_0c14jf_5TFekA&oe=6B3244BC",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 58,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-2250780988808440",
@@ -25214,7 +25458,7 @@
       "title": "2015 Toyota 4Runner \u00b7 SR5 Premium Sport Utility 4D",
       "year": 2015,
       "price": null,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 220000,
       "city": "Miami",
       "state": "FL",
@@ -25301,18 +25545,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-14T22:28:21Z",
       "url": "https://www.facebook.com/marketplace/item/1692161046038113",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-atl3-1.xx.fbcdn.net/v/t39.30808-6/938412498_1678787447233027_6897230990791294474_n.jpg?stp=c256.0.1536.1536a_dst-jpg_s403x403_tt6&_nc_cat=106&ccb=1-7&_nc_sid=015a3b&_nc_ohc=iCQ9BmCBk0EQ7kNvwFvrrmf&_nc_oc=AdrhfMAj4lV6e5wX_AygwR3-u0en2d3KX4kEfOXSn04wcVf0XvR8F2iW6epeL4ZRExaiqvpDl6Ube7NPINMJwppG&_nc_zt=23&_nc_ht=scontent-atl3-1.xx&_nc_gid=NA4VWiusgvUiJ_85yFf9Fw&oh=00_AQUXwrv0o5H4jAZopaeJd9m1ZMcVv8WQxaDPlZm1-zW7hA&oe=6B2AD5A9",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 70,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1369113385272481",
@@ -25667,7 +25913,7 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-13T16:50:54Z",
       "url": "https://www.facebook.com/marketplace/item/1704018448039715",
@@ -25678,7 +25924,9 @@
       "profitScore": 40,
       "aboveGuidance": false,
       "drivetrain": "4WD (stated)",
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1146969627963700",
@@ -25740,7 +25988,7 @@
       "title": "2010 Toyota Prius",
       "year": 2010,
       "price": null,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 22000,
       "city": "Milwaukee",
       "state": "WI",
@@ -25931,19 +26179,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-11T19:29:45Z",
       "url": "https://www.facebook.com/marketplace/item/1882125206135907",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-sea5-2.xx.fbcdn.net/v/t39.30808-6/933398681_122300720714083382_3790153913486948989_n.jpg?stp=c0.169.1537.1537a_dst-jpg_s403x403_tt6&_nc_cat=107&ccb=1-7&_nc_sid=015a3b&_nc_ohc=0HsgIyxF4MgQ7kNvwGdEl5e&_nc_oc=Adrj9xQvl_3u8VYCSGTCTrm1ivBeWz5ARE4gqPfH2UrV6VsK-VrxDPCfZQ6kTURF_SiHccPWT9u9bpYvO_A60fDP&_nc_zt=23&_nc_ht=scontent-sea5-2.xx&_nc_gid=7wIqJHX2Qn2P9bzz7XSTvA&oh=00_AQXjvAXu5ozVR4qEkyheLFJadlmF6o_MW6BLmEetjaxRyg&oe=6B3106C7",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 62,
       "aboveGuidance": false,
       "drivetrain": "4x4 unconfirmed \u2014 verify",
       "flags": [
-        "V6/4x4 not proven"
+        "V6/4x4 not proven",
+        "Status unknown \u2014 verify before traveling"
       ]
     },
     {
@@ -26141,18 +26390,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-10T19:39:31Z",
       "url": "https://www.facebook.com/marketplace/item/1158136093479369",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-sea5-1.xx.fbcdn.net/v/t39.84726-6/934147421_1803084165151344_7138739841152383872_n.jpg?stp=c0.0.403.403a_dst-jpg_p403x403_tt6&_nc_cat=103&ccb=1-7&_nc_sid=fee228&_nc_ohc=d-ZjJP_CgWEQ7kNvwF1d6eX&_nc_oc=AdqFbTqwZ91wbeWYdWjRUjZn6quY9BGcz2DwEMM1ObtKEMw77Os3rIhay1QhmpOoSi945Gn_g8XFc93mz3kz62me&_nc_zt=14&_nc_ht=scontent-sea5-1.xx&_nc_gid=8euVoXf4UPDBlepfG-MyBA&oh=00_AQVgRPHHZgvalSBfXvW7dqIfBVqmSeza2FWuUTrS3AjsUw&oe=6B2F9E37",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 67,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1732488741755353",
@@ -26297,18 +26548,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-09T20:58:56Z",
       "url": "https://www.facebook.com/marketplace/item/4693164844305647",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-mia5-1.xx.fbcdn.net/v/t39.30808-6/938246196_4242992622497455_5353590566875673840_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=367419&_nc_ohc=xXM98j0jkmcQ7kNvwGbyb_k&_nc_oc=AdpZw-r67I_WC4m__j1RJy-9pT7TXg9MHgjmBCkfFPe15yyibCwlWzgsCtNPsF8R8FjV5jVVmGO5s1l2c8pIsxwq&_nc_zt=23&_nc_ht=scontent-mia5-1.xx&_nc_gid=97RNFhHpVyXZoX7ivGE0Ag&oh=00_AQUCyv-6yqox__mR-cnyeqaqxoJmaFvUuu0lNH4jsOqLwQ&oe=6B304B51",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 60,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1653929422408169",
@@ -26559,18 +26812,20 @@
       "firstSeenAt": null,
       "lastSeenAt": null,
       "sold": false,
-      "listingStatus": null,
+      "listingStatus": "Status unknown \u2014 verify",
       "syncedAt": "2026-12-31T10:36:58Z",
       "listedAt": "2026-12-06T20:21:50Z",
       "url": "https://www.facebook.com/marketplace/item/1477191980790252",
       "officialUrl": null,
       "mirrorUrl": null,
-      "imageUrl": "https://scontent-atl3-1.xx.fbcdn.net/v/t39.30808-6/932419313_122141724489032939_2433928119670878409_n.jpg?stp=c0.169.1537.1537a_dst-jpg_s403x403_tt6&_nc_cat=107&ccb=1-7&_nc_sid=015a3b&_nc_ohc=Yp0ICGA6pn4Q7kNvwGdg6Qe&_nc_oc=AdoDnAzCU4jfNPNQ8hz1kvk9jmTPXqUYJugUBeyi2IrObfro1JCsrIaRPxRmI9SgXZA1peBQjuy5yy-XkeYPlwGD&_nc_zt=23&_nc_ht=scontent-atl3-1.xx&_nc_gid=DTG8HeqsFfKcoIUxUpKIKg&oh=00_AQVqF1L8GayLVF326u8j1xgp3DLNQeH1EVtehrcdK9aDag&oe=6B2C755B",
+      "imageUrl": null,
       "catch": "Verify title, price and availability with seller",
       "profitScore": 65,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Status unknown \u2014 verify before traveling"
+      ]
     },
     {
       "id": "facebook-marketplace-1558294732820496",
@@ -26994,7 +27249,7 @@
       "title": "2008 Toyota 4Runner \u00b7 SR5 Sport Utility 4D",
       "year": 2008,
       "price": null,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 220000,
       "city": "Athens",
       "state": "AL",
@@ -27468,7 +27723,7 @@
       "title": "2018 Toyota Prius \u00b7 Hatchback 4D",
       "year": 2018,
       "price": null,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 120000,
       "city": "Washington",
       "state": "DC",
@@ -28155,60 +28410,6 @@
       ]
     },
     {
-      "id": "iaa-46103074",
-      "category": "prius-2010-2016",
-      "title": "2010 Toyota Prius III",
-      "year": 2010,
-      "price": 900,
-      "priceLabel": "$900 \u00b7 Buy It Now",
-      "mileage": 128551,
-      "city": "Atlanta",
-      "state": "GA",
-      "distanceMiles": 13,
-      "distanceApprox": true,
-      "distanceFromZip": "30168",
-      "radiusMiles": 800,
-      "florida": false,
-      "titleStatus": "SALVAGE (Georgia)",
-      "damage": "Front End; secondary Right Front; collision; Run & Drive, key present, airbags intact",
-      "source": "IAA (synced from Muse)",
-      "sourceName": "IAA",
-      "lotNumber": "46103074",
-      "auctionDate": "2027-01-05T08:30:00-06:00",
-      "isAuction": true,
-      "saleType": "auction",
-      "sellerType": "Insurance auction",
-      "sellerName": null,
-      "sellerId": null,
-      "sellerProfileUrl": null,
-      "phone": null,
-      "sellerRating": null,
-      "postedAt": null,
-      "postedAtSource": null,
-      "postedAtApprox": null,
-      "postedAtObservedAt": null,
-      "sourceUpdatedAtApprox": null,
-      "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-31T08:41:00Z",
-      "firstSeenAt": null,
-      "lastSeenAt": null,
-      "sold": false,
-      "listingStatus": null,
-      "syncedAt": "2026-12-31T10:36:58Z",
-      "listedAt": null,
-      "url": "https://www.iaai.com/VehicleDetail/46103074~US",
-      "officialUrl": "https://www.iaai.com/VehicleDetail/46103074~US",
-      "mirrorUrl": null,
-      "imageUrl": null,
-      "catch": "Verify title, price and availability with seller",
-      "profitScore": null,
-      "aboveGuidance": false,
-      "drivetrain": null,
-      "flags": [
-        "Auction \u2014 bid only if you decide; fees/tow extra"
-      ]
-    },
-    {
       "id": "iaa-46632477",
       "category": "prius-2017-2026",
       "title": "2017 Toyota Prius Two",
@@ -28258,60 +28459,6 @@
       "profitScore": null,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": [
-        "Auction \u2014 bid only if you decide; fees/tow extra"
-      ]
-    },
-    {
-      "id": "iaa-46658529",
-      "category": "4runner",
-      "title": "2012 Toyota 4Runner Limited",
-      "year": 2012,
-      "price": 10575,
-      "priceLabel": "$10,575 \u00b7 Buy It Now",
-      "mileage": 110924,
-      "city": "Atlanta",
-      "state": "GA",
-      "distanceMiles": 13,
-      "distanceApprox": true,
-      "distanceFromZip": "30168",
-      "radiusMiles": 800,
-      "florida": false,
-      "titleStatus": "SALVAGE (Georgia)",
-      "damage": "Right Side; collision; Run & Drive, key present, airbags deployed",
-      "source": "IAA (synced from Muse)",
-      "sourceName": "IAA",
-      "lotNumber": "46658529",
-      "auctionDate": "2027-01-06T08:30:00-06:00",
-      "isAuction": true,
-      "saleType": "auction",
-      "sellerType": "Insurance auction",
-      "sellerName": null,
-      "sellerId": null,
-      "sellerProfileUrl": null,
-      "phone": null,
-      "sellerRating": null,
-      "postedAt": null,
-      "postedAtSource": null,
-      "postedAtApprox": null,
-      "postedAtObservedAt": null,
-      "sourceUpdatedAtApprox": null,
-      "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-31T08:41:00Z",
-      "firstSeenAt": null,
-      "lastSeenAt": null,
-      "sold": false,
-      "listingStatus": null,
-      "syncedAt": "2026-12-31T10:36:58Z",
-      "listedAt": null,
-      "url": "https://www.iaai.com/VehicleDetail/46658529~US",
-      "officialUrl": "https://www.iaai.com/VehicleDetail/46658529~US",
-      "mirrorUrl": null,
-      "imageUrl": null,
-      "catch": "Verify title, price and availability with seller",
-      "profitScore": null,
-      "aboveGuidance": false,
-      "drivetrain": "4x4",
       "flags": [
         "Auction \u2014 bid only if you decide; fees/tow extra"
       ]
@@ -30362,8 +30509,8 @@
       "category": "prius-2010-2016",
       "title": "2011 Toyota Prius",
       "year": 2011,
-      "price": 1234,
-      "priceLabel": "$1,234 placeholder-like \u2014 real price unknown, ask seller",
+      "price": null,
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": null,
       "city": "Charlotte",
       "state": "NC",
@@ -32913,7 +33060,9 @@
       "profitScore": 42,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Mileage verify"
+      ]
     },
     {
       "id": "copart-81705336",
@@ -33177,7 +33326,9 @@
       "profitScore": 58,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Mileage verify"
+      ]
     },
     {
       "id": "offerup-1b48c1b5f43c595d",
@@ -33229,7 +33380,9 @@
       "profitScore": 35,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Mileage verify"
+      ]
     },
     {
       "id": "copart-81527156",
@@ -36383,7 +36536,9 @@
       "profitScore": null,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": []
+      "flags": [
+        "Mileage verify"
+      ]
     },
     {
       "id": "offerup-75350bbe2f3677c1",
@@ -37495,7 +37650,7 @@
       "title": "2011 Toyota 4Runner SR5 4X4",
       "year": 2011,
       "price": null,
-      "priceLabel": "$0 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": null,
       "city": "Houston",
       "state": "TX",
@@ -39226,12 +39381,12 @@
       "source": "Facebook Marketplace",
       "status": "checked",
       "synced": true,
-      "listingsKept": 659,
+      "listingsKept": 530,
       "rawFound": 1711,
       "lastSuccessfulSync": "2026-12-31T10:26:27Z",
       "lastAttempt": "2026-12-31T10:26:27Z",
       "error": null,
-      "note": "signed photo URLs refreshed from --out files; 0 explicit Sold in fresh search excluded; 1195 title-irrelevant/parts excluded; 4 missing-picture details checked, 0 detail rows returned, 0 photos backfilled, 0 explicit Sold removed"
+      "note": "Private sellers synced from Muse \u00b7 530 main, 129 explicit Sold in Sold tab, 143 status unknown verify. Dealer/finance excluded."
     },
     {
       "source": "OfferUp",
@@ -39259,7 +39414,7 @@
       "source": "Craigslist",
       "status": "stale",
       "synced": false,
-      "listingsKept": 29,
+      "listingsKept": 20,
       "rawFound": 0,
       "lastSuccessfulSync": "2026-12-30T23:43:09Z",
       "lastAttempt": "2026-12-31T10:26:27Z",
@@ -39270,7 +39425,7 @@
       "source": "IAA",
       "status": "stale",
       "synced": false,
-      "listingsKept": 12,
+      "listingsKept": 10,
       "rawFound": 95,
       "lastSuccessfulSync": "2026-12-31T08:46:42Z",
       "lastAttempt": "2026-12-31T10:26:27Z",
@@ -40936,7 +41091,7 @@
       "title": "2015 Toyota Prius Plug-in Hybrid \u00b7 Hatchback 4D",
       "year": 2015,
       "price": null,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 200000,
       "city": "Miami Gardens",
       "state": "FL",
@@ -41207,8 +41362,8 @@
       "category": "prius-2010-2016",
       "title": "2012 Toyota Prius c",
       "year": 2012,
-      "price": 1234,
-      "priceLabel": "Placeholder-like $1,234 \u2014 real price unknown, ask seller",
+      "price": null,
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 278000,
       "city": "King",
       "state": "NC",
@@ -41960,7 +42115,9 @@
       "profitScore": 75,
       "aboveGuidance": false,
       "drivetrain": null,
-      "flags": [],
+      "flags": [
+        "Mileage verify"
+      ],
       "soldAt": null,
       "soldSource": "Facebook Marketplace listing_status=Sold (details checked 2026-12-31T10:45:57Z)"
     },
@@ -44310,7 +44467,7 @@
       "title": "2011 Toyota Prius",
       "year": 2011,
       "price": null,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 233000,
       "city": "Chicago",
       "state": "IL",
@@ -44364,7 +44521,7 @@
       "title": "2011 Toyota Prius \u2013 233,000 millas \u2013 Buena oportunidad",
       "year": 2011,
       "price": null,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 233000,
       "city": "Chicago",
       "state": "IL",
@@ -46162,7 +46319,7 @@
       "title": "2020 Toyota Prius Prime",
       "year": 2020,
       "price": null,
-      "priceLabel": "$1 placeholder \u2014 real price unknown, ask seller",
+      "priceLabel": "Price not stated \u2014 ask seller",
       "mileage": 142052,
       "city": "Nanuet",
       "state": "NY",
