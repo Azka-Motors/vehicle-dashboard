@@ -53417,5 +53417,12 @@
       "IAA": 2,
       "eBay Motors": 1
     }
+  },
+  "hotDealAlerts": {
+    "messagedCount": 0,
+    "replyCount": 0,
+    "newReplyCount": 0,
+    "checkedAt": null,
+    "items": []
   }
 }
