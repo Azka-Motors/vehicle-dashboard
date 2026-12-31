@@ -35,7 +35,7 @@ from pathlib import Path
 import sys as _sys
 from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parent))
-from listing_rules import (BASE_LAT, BASE_LON, BASE_ZIP, RADIUS_MILES,
+from listing_rules import (parts_reason, low_price_suspicion,BASE_LAT, BASE_LON, BASE_ZIP, RADIUS_MILES,
                            haversine_miles, is_sold_listing, sold_evidence,
                            normalize_iso_utc, now_iso,
                            verified_posted_at, within_radius)
@@ -516,13 +516,9 @@ def classify(raw):
     if not title or not raw.get("url"):
         return None  # explicit sold kept for Sold tab, never main list
 
-    # Exclude individual parts (whole part-out cars stay, flagged).
-    whole_car = any(w in t for w in ("whole car", "complete car", "entire car",
-                                     "sell whole", "selling whole"))
-    if any(w in t for w in PARTS_WORDS) and not whole_car:
-        return None
-    if re.search(r"\b(door|hood|bumper|mirror|headlight|wheel|tire|rim|seat|fender)s?\b", title.lower()) \
-            and not re.search(r"\b(19|20)\d\d\b", title):
+    # Exclude parts/part-out/low-price bait (brake-booster screenshot
+    # 2026-12-31). Whole problem cars (needs battery/engine) stay.
+    if parts_reason(raw):
         return None
 
     if any(w in t for w in ("not a car sale", "service ad",
@@ -628,8 +624,8 @@ def classify(raw):
     else:
         return None
 
-    if any(w in t for w in ("part out", "parting out", "parts only")):
-        flags.append("part-out listing — confirm whole car + whole-car price")
+    if low_price_suspicion(raw):
+        flags.append("very low price — verify whole car, not a part")
 
     # Price guidance flags (never silently drop above-guidance problem cars,
     # but flag them so he sees it first).
@@ -673,6 +669,8 @@ def classify(raw):
         if dist and dist > 450:
             score -= 6
         score = max(1, min(99, score))
+        if low_price_suspicion(raw):
+            score = min(score, 40)  # never HOT low-price bait
 
     catch_bits = []
     ts = title_status(text)
