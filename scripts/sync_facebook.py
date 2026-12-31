@@ -653,6 +653,53 @@ def extract_sold(payload):
     return []
 
 
+def sanitize_hot_deal_alerts(raw):
+    """Public-safe HOT-deal reply status for GitHub Pages.
+
+    Dashboard is public: keep ONLY count/status/car link fields.
+    Strip seller names, phones, thread/message IDs and reply text;
+    full replies stay in Peace's private chat / local state file.
+    """
+    empty = {"messagedCount": 0, "replyCount": 0, "newReplyCount": 0,
+             "checkedAt": None, "items": []}
+    if not isinstance(raw, dict):
+        return empty
+    items, seen = [], set()
+    for it in raw.get("items") or []:
+        if not isinstance(it, dict):
+            continue
+        url = str(it.get("url") or "")
+        if not url.startswith(("http://", "https://")) or url in seen:
+            continue
+        seen.add(url)
+        status = str(it.get("status") or "messaged").lower()
+        if status not in ("messaged", "replied", "new-reply"):
+            status = "messaged"
+        try:
+            price = float(it["price"]) if it.get("price") is not None else None
+            if price is not None and price == int(price):
+                price = int(price)
+        except (TypeError, ValueError):
+            price = None
+        items.append({
+            "listingId": str(it.get("listingId") or it.get("id") or "")[:40],
+            "title": str(it.get("title") or "HOT deal car")[:120],
+            "url": url, "price": price,
+            "city": str(it.get("city") or "")[:60],
+            "state": str(it.get("state") or "")[:20],
+            "status": status,
+            "messagedAt": it.get("messagedAt") if isinstance(it.get("messagedAt"), str) else None,
+            "lastReplyAt": it.get("lastReplyAt") if isinstance(it.get("lastReplyAt"), str) else None,
+        })
+    items.sort(key=lambda x: (x["status"] != "new-reply",
+                              x["lastReplyAt"] or x["messagedAt"] or ""), reverse=False)
+    return {"messagedCount": len(items),
+            "replyCount": sum(1 for x in items if x["status"] in ("replied", "new-reply")),
+            "newReplyCount": sum(1 for x in items if x["status"] == "new-reply"),
+            "checkedAt": raw.get("checkedAt") if isinstance(raw.get("checkedAt"), str) else None,
+            "items": items}
+
+
 def main(argv):
     if len(argv) < 2:
         raise SystemExit(__doc__)
@@ -814,9 +861,11 @@ def main(argv):
         "sourceSync": source_sync_in or {},
         "source": "All Muse Vehicle Dashboard sources synced (Facebook, Copart, IAA, etc.)",
         "excludedDealerFinance": excluded_dealer_finance,
-        "note": "Private sellers and auctions only — dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Only known distances within 800 miles of ZIP 30168 are kept. postedAt is the verified original source posting time or null; fetchedAt and syncedAt are separate; auctionDate is the sale date, not postedAt. Confirm price, title and availability. No seller is messaged and nothing is bid on.",
+        "note": "Private sellers and auctions only — dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Only known distances within 800 miles of ZIP 30168 are kept. postedAt is the verified original source posting time or null; fetchedAt and syncedAt are separate; auctionDate is the sale date, not postedAt. Confirm price, title and availability. HOT-deal sellers may be messaged only under Peace's standing rule; nothing is bid on. Private replies are never published here.",
         "listings": listings,
         "coverage": coverage,
+        "hotDealAlerts": sanitize_hot_deal_alerts(
+            payload_in.get("hotDealAlerts") if isinstance(payload_in, dict) else None),
     }
     if isinstance(payload_in, dict):
         for _key in ("photoRefresh", "photoCoverage"):
