@@ -2,7 +2,7 @@
 // App shell is cached so the dashboard opens instantly (and offline).
 // data/listings.json is always fetched fresh first, falling back to the
 // last saved copy when there is no connection.
-const CACHE = "vehicle-dashboard-v42";
+const CACHE = "vehicle-dashboard-v43";
 const SHELL = [
   "./",
   "./index.html",
@@ -15,7 +15,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     await Promise.all(SHELL.map(async (path) => {
-      const resp = await fetch(path + "?v=40&t=" + Date.now(), {cache: "no-store"});
+      const resp = await fetch(path + "?v=43&t=" + Date.now(), {cache: "no-store"});
       if (resp.ok) await cache.put(path, resp);
     }));
     await self.skipWaiting();
