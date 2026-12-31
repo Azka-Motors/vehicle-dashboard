@@ -190,17 +190,22 @@ def within_radius(distance_miles):
 # "2015 Prius" OfferUp photo was a brake booster, scored HOT 100).
 # Whole problem cars ("needs hybrid battery", "bad brake booster",
 # "engine issue") stay: a component named as the PROBLEM is not a
-# component for sale. Only component-as-product, part-out wording, or
-# non-auction price <=$500 (likely part/bait) is flagged.
+# component for sale. Peace 2026-12-31: part-out WHOLE vehicles are
+# okay and stay in main, labelled part-out. Only individual component
+# listings, or non-auction price <=$500 without explicit part-out-vehicle
+# wording (likely part/bait), are flagged.
 _PART_COMPONENTS = (
     r"brake booster|abs pump|hybrid battery|battery pack|engine|motor|"
     r"transmission|bumper|door|fender|hood|mirror|headlight|tail ?light|"
     r"wheel|tire|rim|seat|catalytic converter|alternator|starter|radiator|"
     r"inverter|ecu|airbag|floor mats?|key fob|owners? manual")
+_PART_OUT_VEHICLE = [
+    r"\bpart(?:ing|ed|s)?[ -]?out\b", r"\bparts car\b",
+    r"\bfor parts\b", r"\bparts[ -]?only\b", r"\bonly parts\b",
+]
 _PART_STRONG = [
-    r"\bpart(?:ing|ed)?[ -]?out\b", r"\bparts[ -]?only\b",
-    r"\bonly parts\b", r"\bselling (?:the )?parts\b",
-    r"\bparts for sale\b", r"\bparts car\b",
+    r"\bselling (?:the )?parts\b",
+    r"\bparts for sale\b",
     r"\b(?:" + _PART_COMPONENTS + r")s? only\b",
     r"\b(?:" + _PART_COMPONENTS + r") for sale\b",
     r"\bfor parts\s*[-–:]\s*(?:" + _PART_COMPONENTS + r")\b",
@@ -231,9 +236,14 @@ def parts_reason(record):
     Auction current bids are exempt from the low-price rule."""
     if not isinstance(record, dict):
         return None
-    if record.get("partsExcludedReason"):
-        return str(record["partsExcludedReason"])
+    old_reason = str(record.get("partsExcludedReason") or "")
+    if old_reason and not re.search(r"part-out|listed for parts", old_reason, re.I):
+        return old_reason
     text = _parts_text(record)
+    # Whole-car damage scope ("damage was limited to cosmetic scratches
+    # on the driver's door only") is not a component for sale.
+    text = re.sub(r"damage (?:was )?limited to[^.]*", " ", text)
+    text = re.sub(r"limited to cosmetic[^.]*", " ", text)
     title = str(record.get("title") or "").lower()
     entire = any(re.search(p, text) for p in _ENTIRE_VEHICLE)
     # Title is a component (no model year, component named up front).
@@ -250,14 +260,13 @@ def parts_reason(record):
                 if re.search(r"parts[ -]?only|only parts|for parts", text):
                     continue
             return "parts/part-out listing — not a confirmed whole car"
-    if re.search(r"\bfor parts\b", text) and not entire:
-        return "listed for parts — whole-car sale not confirmed"
+    part_out_vehicle = any(re.search(p, text) for p in _PART_OUT_VEHICLE)
     if not _is_auction_record(record):
         try:
             price = float(record.get("price"))
         except (TypeError, ValueError):
             price = None
-        if price is not None and 0 < price <= 500:
+        if price is not None and 0 < price <= 500 and not part_out_vehicle:
             return "very low non-auction price — likely part/bait, verify whole car"
     return None
 
