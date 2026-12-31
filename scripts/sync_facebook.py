@@ -50,6 +50,10 @@ def category_for(item):
     raw = str(item.get("category") or "")
     if re.search(r"\baccord\b", title) or "accord" in raw:
         return "accord-removed"
+    if raw == "luxury-wrecked":
+        # 2022-2027 BMW/Lexus/Mercedes/Corolla wrecked/engine-problem
+        # tab; never refiled into CT 200h or another model category.
+        return "luxury-wrecked"
     if re.search(r"\bct\s?200h\b", title) or "ct200h" in raw.replace("_", "").replace("-", ""):
         try:
             year = int(item.get("year"))
@@ -192,9 +196,12 @@ _BENIGN_DEALER_MENTIONS = [
 
 
 def _seller_text(item):
+    # catch/catchText/profitNote are internal dashboard notes, not seller
+    # wording (e.g. "verify ... before travel/payment" must not trigger
+    # the finance filter); seller text is title/description/seller fields.
     keys = ("title", "description", "desc", "sellerType", "seller_type",
             "sellerName", "seller", "dealerName", "businessName",
-            "priceLabel", "catch", "catchText", "damage", "profitNote",
+            "priceLabel", "damage",
             "source", "sourceName")
     parts = []
     for key in keys:
@@ -486,6 +493,10 @@ def convert(item, synced_at=None):
     official = official_auction_url(src, lot, url)
     mirror = url if official and url and url != official else None
     lid = f"{slug}-" + (lot if lot else hashlib.sha1(url.encode()).hexdigest()[:16])
+    # Preserve a stable existing id (e.g. OfferUp rows whose URL gained a
+    # trailing slash) so HOT-deal/alert references do not drift.
+    if str(item.get("id") or "").startswith(slug + "-"):
+        lid = str(item["id"])
     is_auction = src.lower().startswith(tuple(a.lower() for a in AUCTION_SOURCES)) or bool(item.get("isAuction"))
     image = public_image(item)  # photoUrl first; internal blob paths dropped
     price = dollars(item.get("priceCents"))
@@ -511,10 +522,11 @@ def convert(item, synced_at=None):
                   or normalize_iso_utc(item.get("firstSeenAt")))
     auction_date = (item.get("auctionDate") or item.get("saleDate")
                     or (item.get("listingDate") if is_auction else None))
-    flags = []
+    flags = [str(f) for f in item.get("flags") or []
+             if isinstance(f, str) and f.strip()][:4]
     if item.get("status") == "unchecked":
         flags.append("Synced from Muse — confirm still available")
-    if is_auction:
+    if is_auction and not any("bid only if you decide" in f for f in flags):
         flags.append("Auction — bid only if you decide; fees/tow extra")
     if item.get("drivetrain") and "unconfirmed" in str(item["drivetrain"]).lower():
         flags.append("V6/4x4 not proven")
@@ -575,11 +587,11 @@ def convert(item, synced_at=None):
         "officialUrl": official,
         "mirrorUrl": mirror,
         "imageUrl": image,
-        "catch": _clean_catch({"catch": item.get("catchText") or item.get("profitNote") or "Verify title, price and availability with seller", "phone": valid_phone(item.get("phone")), "imageUrl": image}),
+        "catch": _clean_catch({"catch": item.get("catchText") or item.get("profitNote") or item.get("catch") or "Verify title, price and availability with seller", "phone": valid_phone(item.get("phone")), "imageUrl": image}),
         "profitScore": item.get("profitScore"),
         "aboveGuidance": bool(item.get("aboveGuidance")),
         "drivetrain": item.get("drivetrain"),
-        "flags": flags,
+        "flags": list(dict.fromkeys(flags)),
         "verify": bool(item.get("verify")),
         "verifyReason": item.get("verifyReason"),
         "verifyAt": item.get("verifyAt"),
