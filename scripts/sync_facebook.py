@@ -28,6 +28,8 @@ from listing_rules import (BASE_ZIP, RADIUS_MILES, haversine_miles, parts_reason
                            is_sold_listing, normalize_iso_utc, now_iso, sold_evidence,
                            verified_posted_at, within_radius)
 from search import CITY_COORDS
+from listing_rules import stable_keys, public_row, wrecked_match
+import tempfile
 
 MIN_YEAR = 2006  # Peace: "I don't buy less than 2006 year"
 
@@ -51,7 +53,7 @@ def category_for(item):
     raw = str(item.get("category") or "")
     if re.search(r"\baccord\b", title) or "accord" in raw:
         return "accord-removed"
-    if raw == "luxury-wrecked":
+    if raw == "luxury-wrecked" or wrecked_match(title, " ".join(str(item.get(k) or "") for k in ("title","description","damage","problem","titleStatus")), year_of(item)):
         # 2022-2027 BMW/Lexus/Mercedes/Corolla wrecked/engine-problem
         # tab; never refiled into CT 200h or another model category.
         return "luxury-wrecked"
@@ -378,7 +380,7 @@ def _distance_miles(item):
         return haversine_miles(lat, lon)
     for key in ("distanceMi",):
         try:
-            return round(float(item[key]))
+            return float(item[key])
         except (KeyError, TypeError, ValueError):
             pass
     basis = str(item.get("distanceFromZip") or item.get("distanceBasisZip")
@@ -386,7 +388,7 @@ def _distance_miles(item):
     if basis == BASE_ZIP:
         for key in ("distanceMiles", "distanceMi", "distance"):
             try:
-                return round(float(str(item[key]).split()[0].replace(",", "")))
+                return float(str(item[key]).split()[0].replace(",", ""))
             except (KeyError, TypeError, ValueError, IndexError):
                 pass
     return None
@@ -433,8 +435,6 @@ def _eligibility_reason(item, row):
     _y = year_of(row)
     if _y is not None and _y < MIN_YEAR:
         return f"model year {_y} before {MIN_YEAR} minimum"
-    if row.get("category") == "ct200h" and row.get("price") and row["price"] > 4500:
-        return "CT 200h over $4,500 cap"
     if row.get("category") == "lx570" and not row.get("isAuction") \
             and re.search(r"very clean|good tires", text) \
             and not re.search(r"accident|wreck|front end|rear end|collision|flood|"
@@ -518,6 +518,8 @@ def convert(item, synced_at=None):
     if not within_radius(distance):
         return None
     posted_at, posted_source = _posted_fields(item, src, is_auction)
+    if posted_at and posted_at > now_iso():
+        posted_at, posted_source = None, None
     fetched_at = (normalize_iso_utc(item.get("fetchedAt"))
                   or normalize_iso_utc(item.get("lastSeenAt"))
                   or normalize_iso_utc(item.get("firstSeenAt")))
@@ -575,7 +577,11 @@ def convert(item, synced_at=None):
         "sourceUpdatedObservedAt": normalize_iso_utc(
             item.get("sourceUpdatedObservedAt")),
         "fetchedAt": fetched_at,
-        "firstSeenAt": item.get("firstSeenAt"),
+        "firstSeenAt": item.get("firstSeenAt") if normalize_iso_utc(item.get("firstSeenAt")) else None,
+        "lastCheckedAt": normalize_iso_utc(item.get("lastCheckedAt")),
+        "priceType": item.get("priceType") or ("asking" if not is_auction and price else "buy-it-now" if "buy it now" in label.lower() else "current-bid" if "current bid" in label.lower() else "unknown"),
+        **{k: item[k] for k in ("sellerVerified","priceVerified","wholeCarVerified","titleVerified","recheckRequired") if item.get(k) is True},
+        **{k: item[k] for k in ("make","model","trim","problem","vin") if isinstance(item.get(k), str)},
         "lastSeenAt": item.get("lastSeenAt"),
         **(sold_evidence(item) or {"sold": False, "soldAt": None, "soldSource": None,
            "listingStatus": item.get("listing_status") or item.get("listingStatus") or item.get("status")}),
@@ -586,7 +592,7 @@ def convert(item, synced_at=None):
         # when the lot is known; mirror kept as secondary details.
         "url": official or url,
         "officialUrl": official,
-        "mirrorUrl": mirror,
+        "mirrorUrl": mirror or item.get("mirrorUrl"),
         "imageUrl": image,
         "catch": _clean_catch({"catch": item.get("catchText") or item.get("profitNote") or item.get("catch") or "Verify title, price and availability with seller", "phone": valid_phone(item.get("phone")), "imageUrl": image}),
         "profitScore": item.get("profitScore"),
@@ -686,7 +692,8 @@ def sanitize_hot_deal_alerts(raw):
         if not isinstance(it, dict):
             continue
         url = str(it.get("url") or "")
-        if not url.startswith(("http://", "https://")) or url in seen:
+        url = url.split("?")[0].split("#")[0]
+        if not re.fullmatch(r"https://(?:(?:www\.|m\.)?facebook\.com/marketplace/item/\d+|(?:www\.)?offerup\.com/item/detail/[a-zA-Z0-9-]+)/?", url) or url in seen:
             continue
         seen.add(url)
         status = str(it.get("status") or "messaged").lower()
@@ -703,7 +710,7 @@ def sanitize_hot_deal_alerts(raw):
                     else "Facebook" if "facebook" in platform_raw or "marketplace" in platform_raw
                     else "")
         items.append({
-            "listingId": str(it.get("listingId") or it.get("id") or "")[:40],
+
             "platform": platform,
             "title": str(it.get("title") or "HOT deal car")[:120],
             "url": url, "price": price,
@@ -722,16 +729,99 @@ def sanitize_hot_deal_alerts(raw):
             "items": items}
 
 
+GROUPS = ("listings", "verifyListings", "partsExcludedListings", "soldListings")
+
+
+def merge_sources(old, incoming):
+    result = dict(old)
+    for name, event in incoming.items():
+        prev = old.get(name,{})
+        if str(event.get("lastAttempt") or "") < str(prev.get("lastAttempt") or "") and event.get("lastAttempt"):
+            continue
+        result[name] = {**prev, **event}
+        if event.get("status") in ("blocked","stale","not-checked") and prev.get("lastSuccessfulSync"):
+            result[name]["lastSuccessfulSync"] = prev["lastSuccessfulSync"]
+        if event.get("status") in ("checked","fresh","empty"):
+            result[name]["error"] = event.get("error")
+    return result
+
+
+def merge_groups(old, incoming, now):
+    """The exporter is a candidate store. Browser eligibility is evaluated on each load."""
+    records, index = {}, {}
+    def insert(group,row,prior):
+        keys = stable_keys(row)
+        if not keys:
+            return
+        matches = {index[key] for key in keys if key in index}
+        for key in matches:
+            old_group,previous,prior_keys = records[key]
+            if group < old_group and (old_group==3 or not previous.get("_carried") or
+                    str(row.get("listingStatus")).lower() not in ("available","pending")):
+                return
+            if old_group!=3 and group!=3:
+                stamp=lambda r: normalize_iso_utc(r.get("lastCheckedAt") or r.get("fetchedAt"))
+                if stamp(row) and stamp(previous) and stamp(row)<stamp(previous):
+                    return
+        for key in sorted(matches):
+            _, previous, prior_keys=records.pop(key)
+            keys.update(prior_keys)
+            row["firstSeenAt"]=previous.get("firstSeenAt") or row.get("firstSeenAt")
+            if not row.get("isAuction") and previous.get("price") and row.get("price"):
+                if row["price"] < previous["price"]:
+                    row["previousPrice"]=previous["price"]
+                elif row["price"]==previous["price"] and previous.get("previousPrice"):
+                    row["previousPrice"]=previous["previousPrice"]
+            if not row.get("imageUrl") and previous.get("imageUrl"):
+                for field in ("imageUrl","imageExpiresAt","photoRefreshedAt"):
+                    row[field]=previous.get(field)
+            if not row.get("postedAt") and previous.get("postedAtSource"):
+                for field in ("postedAt","postedAtSource","listedAt"):
+                    row[field]=previous.get(field)
+        row["_carried"]=prior
+        if not prior and not matches and not row.get("firstSeenAt"):
+            row["firstSeenAt"]=now
+        identity=min(keys)
+        records[identity]=(group,row,keys)
+        for key in keys:
+            index[key]=identity
+    for group,name in enumerate(GROUPS):
+        for row in old.get(name,[]):
+            insert(group,dict(row),True)
+    for group,items in enumerate(incoming):
+        for row in items:
+            insert(group,row,False)
+    result=[[],[],[],[]]
+    for group,row,_ in records.values():
+        if row.pop("_carried") and group==0:
+            group=1
+            row.update(verify=True,verifyReason="Not returned in latest export — recheck")
+        if group==3 and not is_sold_listing(row):
+            group=1
+        result[group].append(public_row(row))
+    return result
+
+
 def main(argv):
     if len(argv) < 2:
         raise SystemExit(__doc__)
     src = argv[1]
     out = Path(argv[2]) if len(argv) > 2 else Path(__file__).resolve().parent.parent / "data" / "facebook.json"
+    if out.resolve().name.lower() == "listings.json":
+        raise ValueError("Muse sync cannot write listings.json")
+    old = json.loads(out.read_text()) if out.exists() else {}
+    if not isinstance(old, dict) or (out.exists() and not isinstance(old.get("listings"), list)):
+        raise ValueError("Invalid previous export")
     text = sys.stdin.read() if src == "-" else Path(src).read_text()
     payload_in = json.loads(text)
-    items = (extract_listings(payload_in) + extract_verify(payload_in)
-             + extract_sold(payload_in) + extract_parts_excluded(payload_in))
+    if isinstance(payload_in, dict) and isinstance(payload_in.get("data"),dict) and "listings" not in payload_in:
+        payload_in = payload_in["data"]
+    items = (extract_listings(payload_in)
+             + [dict(r, verify=True) for r in extract_verify(payload_in)]
+             + [dict(r, verify=True) if not is_sold_listing(r) else r for r in extract_sold(payload_in)]
+             + [dict(r, _component=True, partsExcludedReason=r.get("partsExcludedReason") or "Component") for r in extract_parts_excluded(payload_in)])
     source_sync_in = payload_in.get("sourceSync") if isinstance(payload_in, dict) else None
+    source_sync_in = merge_sources(old.get("sourceSync", {}), source_sync_in or {})
     synced_at = now_iso()
     candidates, sold_candidates, verify_candidates, parts_candidates = [], [], [], []
     excluded_dealer_finance, excluded_distance = 0, 0
@@ -762,13 +852,13 @@ def main(argv):
         if not str(row.get("url") or "").startswith(("http://", "https://")):
             continue  # no usable ad link: never show a dead card
         _reason = _eligibility_reason(item, row)
-        if _reason:
+        if _reason and not (sold_item and _reason in ("past auction","dead/service listing")):
             if "before" in _reason and "minimum" in _reason:
                 excluded_before_min_year += 1
             continue
         row["catch"] = _clean_catch(row)
-        _parts = parts_reason(item) or parts_reason(row)
-        if _parts and sold_item:
+        _parts = (item.get("partsExcludedReason") if item.get("_component") else None) or parts_reason(item) or parts_reason(row)
+        if _parts and (sold_item or item.get("_component")):
             row["partsExcludedReason"] = _parts
             parts_candidates.append(row)
         elif _parts:
@@ -795,49 +885,11 @@ def main(argv):
     # sellers (same id/profile/name/phone on 3+ distinct cars).
     candidates, excluded_repeat = filter_dealer_finance(candidates)
     excluded_dealer_finance += excluded_repeat
-    listings, seen = [], set()
-    for row in candidates:
-        keys = {row["url"], row["id"]}
-        if row.get("lotNumber"):
-            keys.add("lot:" + str(row["lotNumber"]))
-        if row.get("title") and row.get("price") is not None and row.get("city"):
-            keys.add("t:" + "|".join(str(row.get(k) or "").lower()
-                     for k in ("title", "price", "city", "state")))
-        if keys & seen:
-            continue
-        seen.update(k for k in keys if k)
-        listings.append(row)
-    # Sold folder: explicit sold/ended only, deduped, never in main list.
-    sold_listings, sold_seen = [], set()
-    for row in sold_candidates:
-        keys = {row["url"], row["id"]}
-        if row.get("lotNumber"):
-            keys.add("lot:" + str(row["lotNumber"]))
-        if keys & sold_seen:
-            continue
-        sold_seen.update(k for k in keys if k)
-        sold_listings.append(row)
-    verify_listings, verify_seen = [], set()
-    for row in verify_candidates:
-        keys = {row["url"], row["id"]}
-        if keys & verify_seen or keys & sold_seen:
-            continue
-        verify_seen.update(k for k in keys if k)
+    groups = merge_groups(old, [candidates, verify_candidates, parts_candidates, sold_candidates], synced_at)
+    listings, verify_listings, parts_listings, sold_listings = groups
+    for row in verify_listings:
         row["verify"] = True
-        if not row.get("verifyReason"):
-            row["verifyReason"] = (
-                "Facebook did not return this car; status unknown, not sold")
-        verify_listings.append(row)
-    listings = [r for r in listings
-                if r["url"] not in sold_seen and r["id"] not in sold_seen
-                and r["url"] not in verify_seen and r["id"] not in verify_seen]
-    parts_listings, parts_seen = [], set()
-    for row in parts_candidates:
-        keys = {row["url"], row["id"]}
-        if keys & parts_seen or keys & sold_seen:
-            continue
-        parts_seen.update(k for k in keys if k)
-        parts_listings.append(row)
+        row["verifyReason"] = row.get("verifyReason") or "Recheck availability and seller"
     parts_in_verify = sum(1 for r in verify_listings if r.get("partsExcludedReason"))
     excluded_sold = len(sold_listings)
     sold_listings.sort(key=lambda x: (x.get("soldAt") is None,
@@ -848,28 +900,18 @@ def main(argv):
         -(datetime.fromisoformat(x["postedAt"].replace("Z", "+00:00")).timestamp()
           if x["postedAt"] else 0),
         x["distanceMiles"]))
-    with_phone = sum(1 for x in listings if x["phone"])
+    with_phone = sum(1 for x in listings if x.get("phone"))
     by_source = {}
     for x in listings:
         by_source.setdefault(x["sourceName"], []).append(x)
-    coverage = []
-    for src in sorted(by_source, key=lambda k: -len(by_source[k])):
-        rows = by_source[src]
-        phones = sum(1 for x in rows if x["phone"])
-        if src.startswith("Facebook"):
-            note = f"Private sellers synced from Muse · {phones} car(s) with a seller phone number from the ad. Dealer/finance ads excluded."
-        elif src.lower().startswith(tuple(a.lower() for a in AUCTION_SOURCES)):
-            note = "Auction lots synced from Muse. Seeing is public; bidding is your decision only — fees and tow are extra."
-        else:
-            note = f"Private sellers synced from Muse · {phones} car(s) with a seller phone number. Dealer/finance ads excluded."
-        meta = (source_sync_in or {}).get(src, {}) if isinstance(source_sync_in, dict) else {}
-        coverage.append({"source": src, "status": meta.get("status", "checked"),
-                         "synced": meta.get("status", "checked") == "checked",
-                         "listingsKept": len(rows), "rawFound": meta.get("rawFound", len(rows)),
-                         "lastSuccessfulSync": meta.get("lastSuccessfulSync", synced_at),
-                         "lastAttempt": meta.get("lastAttempt", synced_at),
-                         "error": meta.get("error"),
-                         "note": meta.get("note", note)})
+    coverage = [{"source":src, **source_sync_in.get(src, {"status":"not-checked"}),
+                 "listingsKept":len(by_source.get(src, []))}
+                for src in sorted(set(by_source) | set(source_sync_in))]
+    alerts = old.get("hotDealAlerts") or {}
+    new_alerts = payload_in.get("hotDealAlerts") if isinstance(payload_in,dict) else None
+    if isinstance(new_alerts,dict):
+        alerts = {"items":(new_alerts.get("items") or []) + (alerts.get("items") or []),
+                  "checkedAt":new_alerts.get("checkedAt") or alerts.get("checkedAt")}
     payload = {
         "generatedAt": synced_at,
         "syncedAt": synced_at,
@@ -891,19 +933,29 @@ def main(argv):
         "sourceSync": source_sync_in or {},
         "source": "All Muse Vehicle Dashboard sources synced (Facebook, Copart, IAA, etc.)",
         "excludedDealerFinance": excluded_dealer_finance,
-        "note": "Private sellers and auctions only — dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Only known distances within 800 miles of ZIP 30168 are kept. postedAt is the verified original source posting time or null; fetchedAt and syncedAt are separate; auctionDate is the sale date, not postedAt. Confirm price, title and availability. HOT-deal sellers may be messaged only under Peace's standing rule; nothing is bid on. Private replies are never published here.",
+        "note": "Private sellers and auctions only — dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Only known distances within 800 miles of ZIP 30168 are kept. postedAt is the verified original source posting time or null; fetchedAt and syncedAt are separate; auctionDate is the sale date, not postedAt. Confirm price, title and availability. Messaging paused. Drafts only; nothing is bid on. Private replies are never published here.",
         "listings": listings,
         "coverage": coverage,
-        "hotDealAlerts": sanitize_hot_deal_alerts(
-            payload_in.get("hotDealAlerts") if isinstance(payload_in, dict) else None),
+        "hotDealAlerts": sanitize_hot_deal_alerts(alerts),
     }
     if isinstance(payload_in, dict):
         for _key in ("photoRefresh", "photoCoverage"):
             if isinstance(payload_in.get(_key), dict):
                 payload[_key] = payload_in[_key]
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2) + "\n")
-    with_photo = sum(1 for x in listings if x["imageUrl"])
+    with tempfile.NamedTemporaryFile(mode="w", dir=out.parent, delete=False) as tmp:
+        staged = Path(tmp.name)
+        try:
+            json.dump(payload, tmp, indent=2, allow_nan=False)
+            tmp.write("\n")
+            tmp.flush()
+            if json.loads(staged.read_text()) != payload:
+                raise ValueError("Export validation failed")
+        except Exception:
+            staged.unlink(missing_ok=True)
+            raise
+    staged.replace(out)
+    with_photo = sum(1 for x in listings if x.get("imageUrl"))
     counts = ", ".join(f"{k} {len(v)}" for k, v in sorted(by_source.items(), key=lambda kv: -len(kv[1])))
     print(f"Wrote {out}: {len(listings)} car(s) [{counts}], {with_phone} with phone, "
           f"{with_photo} with photo, {excluded_dealer_finance} dealer/finance excluded, "
