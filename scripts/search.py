@@ -195,6 +195,11 @@ _FINANCE_PATTERNS = [
     r"\ball credit (?:accepted|welcome)\b", r"\b\d+(?:\.\d+)?\s*%\s*apr\b",
     r"\blow apr\b", r"\blease (?:special|deal|available|options?)\b",
     r"\brental car\b", r"\bformer rental\b",
+    r"\b[\d,]+\s+down\b", r"\bw\.?\s*a\.?\s*c\.?\b",
+    r"\bspecial financing\b", r"\bfinanced\b", r"\bmonthly\b",
+    r"\bpayments?\b", r"\bdrive today\b", r"\bno credit needed\b",
+    r"\bpagos?\b", r"\bmensual\w*\b", r"\bcredito\b",
+    r"\bapproval guaranteed\b", r"\bguaranteed financing\b",
 ]
 _DEALER_PATTERNS = [
     r"\bdealership\b", r"\bdealer\b", r"\bauto sales\b",
@@ -267,6 +272,12 @@ def dealer_finance_reason(item):
     """
     if _is_auction_item(item):
         return None
+    try:
+        _price = float(item.get("price"))
+    except (TypeError, ValueError):
+        _price = None
+    if _price is not None and 0 < _price < 100:
+        return "price-bait / down-payment listing"
     source = str(item.get("sourceName") or item.get("source") or "").lower()
     seller_type = str(item.get("sellerType") or item.get("seller_type") or "").lower()
     text = _seller_text(item)
