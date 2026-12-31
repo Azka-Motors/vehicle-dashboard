@@ -776,6 +776,11 @@
     border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
   .tools.open #toolsPanel{display:block;position:static;max-height:none;overflow:visible}
   .sortbar{display:none}
+  .quicksort{display:flex;gap:7px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+  .quicksort::-webkit-scrollbar{display:none}
+  .quicksort button{flex:0 0 auto;min-height:46px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:14.5px;font-weight:800;cursor:pointer}
+  .quicksort button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .sortrank{display:inline-block;padding:3px 8px;border-radius:999px;background:var(--accent);color:#fff;font-weight:900}
   .filterbar{margin:0;display:block}
   .filterbar input[type=search]{min-height:52px;border-radius:13px;font-size:16px}
   .chips{display:flex;flex-wrap:wrap;gap:8px;overflow:visible;padding:12px 0 4px}
@@ -904,6 +909,7 @@
         <span id="toolsToggleLabel">Filters</span>
         <span class="chev" id="toolsToggleChev">▾</span></button>
     </div>
+    <div class="quicksort" id="quickSort" aria-label="Quick sort cars"></div>
     <div id="toolsPanel">
     <div class="sortbar" aria-label="Sort cars in this section">
       <div class="sorthead"><b id="sortTitle">Sort this section</b>
@@ -1574,17 +1580,19 @@ const sortLabel = k => (SORTS.find(x => x.key === k) || SORTS[0]).label;
    reorder even when storage is blocked/full (in-app webviews), and no
    migration may override a choice Peace already made. Default for a
    section with no saved choice: Best deals first. */
-const SORT_STATE = (() => {
-  try { return JSON.parse(localStorage.getItem("vd-sort-by-section") || "{}") || {}; }
-  catch(e){ return {}; }
+let SORT_STATE = (() => {
+  try {
+    const saved = localStorage.getItem("vd-sort-global-v48");
+    if (SORTS.some(x => x.key === saved)) return saved;
+    const old = JSON.parse(localStorage.getItem("vd-sort-by-section") || "{}") || {};
+    return SORTS.some(x => x.key === old.all) ? old.all : "bestDeal";
+  } catch(e){ return "bestDeal"; }
 })();
-function sortFor(tab){
-  return SORTS.some(x => x.key === SORT_STATE[tab]) ? SORT_STATE[tab] : "bestDeal";
-}
+function sortFor(tab){ return SORT_STATE; }
 function setSortFor(tab, key){
-  if (!SORTS.some(x => x.key === key)) return sortFor(tab);
-  SORT_STATE[tab] = key;
-  try { localStorage.setItem("vd-sort-by-section", JSON.stringify(SORT_STATE)); }
+  if (!SORTS.some(x => x.key === key)) return SORT_STATE;
+  SORT_STATE = key;
+  try { localStorage.setItem("vd-sort-global-v48", key); }
   catch(e){ /* storage blocked: in-memory choice still applies now */ }
   return key;
 }
@@ -1604,6 +1612,7 @@ function sortRows(rows, key){
     priceDesc: (a,b) => desc(num(a.price), num(b.price))
                       || asc(num(a.distanceMiles), num(b.distanceMiles)),
     distance: (a,b) => asc(num(a.distanceMiles), num(b.distanceMiles))
+                      || desc(postedTime(a), postedTime(b))
                       || asc(num(a.price), num(b.price)),
     nearNew: (a,b) => {
       const score = x => {
@@ -1618,7 +1627,7 @@ function sortRows(rows, key){
                       || desc(safeUrl(a.imageUrl)?1:0, safeUrl(b.imageUrl)?1:0)
                       || desc(postedTime(a), postedTime(b)),
     newest: (a,b) => desc(postedTime(a), postedTime(b))
-                      || desc(safeUrl(a.imageUrl)?1:0, safeUrl(b.imageUrl)?1:0)
+                      || asc(num(a.distanceMiles), num(b.distanceMiles))
                       || asc(num(a.price), num(b.price)),
     yearDesc: (a,b) => desc(num(a.year), num(b.year))
                       || asc(num(a.price), num(b.price)),
@@ -2376,6 +2385,7 @@ function card(x, hero, idx){
       </div>
       <div class="title">${esc(x.title || "Untitled listing")}</div>
       <div class="facts">
+        ${idx != null ? `<span class="sortrank">#${idx+1} · ${esc(sortLabel(sortFor(activeTab)))}</span>` : ""}
         <span>📍 <b>${esc(place)}</b> · ${esc(dist)}</span>
         <span>🕐 <b>${esc(listedLabel(x))}</b></span>
         <span>${esc(String(x.source || "Source not stated").replace(/\s*\(synced from Muse\)\s*$/i, ""))} · ${esc(status)}</span>
@@ -2514,17 +2524,37 @@ function renderTapLinks(){
   }).join("");
 }
 
-function renderSortBar(count){
+function renderSortBar(count, rows){
   const cur = sortFor(activeTab);
   const sel = $("sortSelect");
   if (!sel.options.length)
     sel.innerHTML = SORTS.map(o =>
       `<option value="${o.key}">${esc(o.label)}</option>`).join("");
   sel.value = cur;
+  const quick = [["bestDeal","🔥 Best"],["newest","🆕 Newest"],["distance","📍 Nearest"],
+    ["priceAsc","💲 Lowest price"],["priceDesc","💲 Highest price"],["yearDesc","Year newest"]];
+  $("quickSort").innerHTML = quick.map(([key,label]) =>
+    `<button type="button" data-quicksort="${key}" class="${key===cur?"active":""}" aria-pressed="${key===cur}">${label}</button>`).join("");
+  document.querySelectorAll("[data-quicksort]").forEach(b =>
+    b.addEventListener("click", () => applySort(b.dataset.quicksort)));
   const cat = tabDef(activeTab);
   $("resultsTitle").textContent = cat ? cat.label : "Cars";
+  let note = "";
+  if (rows && cur === "newest"){
+    const timed = rows.filter(x => postedTime(x) != null).length;
+    note = ` · ${timed} with listed time first, ${rows.length-timed} time-not-shown after`;
+  } else if (cur === "distance") note = " · miles from ZIP 30168";
+  const filters = activeFilterCount();
   $("resultsMeta").textContent =
-    `${count} car${count === 1 ? "" : "s"} · ${sortLabel(cur)}`;
+    `${count} car${count === 1 ? "" : "s"} · ${sortLabel(cur)}${note}` +
+    (filters ? ` · ${filters} filter${filters===1?"":"s"} on` : "");
+}
+function applySort(key){
+  setSortFor(activeTab, key);
+  window.__vdLimit = 36;
+  render();
+  document.querySelector(".resultshead")?.scrollIntoView({behavior:"smooth", block:"start"});
+  toast(`Sorted: ${sortLabel(key)}`);
 }
 
 function updateToolsToggle(){
@@ -2610,7 +2640,7 @@ async function shareCar(x){
 function render(){
   renderTabs(); renderLatest(); renderCoverage(); renderTapLinks();
   const rows = activeTab === "replies" ? [] : visibleListings();
-  renderSortBar(activeTab === "replies" ? hotAlerts().messagedCount : rows.length);
+  renderSortBar(activeTab === "replies" ? hotAlerts().messagedCount : rows.length, rows);
   renderFilterBar(activeTab === "replies" ? hotAlerts().messagedCount : rows.length);
   if (activeTab === "replies"){
     const items = hotAlerts().items;
@@ -2890,11 +2920,7 @@ function setHeadHeight(){
 window.addEventListener("resize", setHeadHeight);
 
 $("searchBtn").addEventListener("click", () => loadData(true));
-$("sortSelect").addEventListener("change", () => {
-  setSortFor(activeTab, $("sortSelect").value);
-  window.__vdLimit = 36; render();
-  toast(`Sorted: ${sortLabel($("sortSelect").value)}`);
-});
+$("sortSelect").addEventListener("change", () => applySort($("sortSelect").value));
 $("q").addEventListener("input", () => {
   FILTERS.q = $("q").value; saveFilters(); render();
 });
@@ -2964,12 +2990,12 @@ setInterval(() => { if (DATA.generatedAt) $("status").innerHTML = statusText(); 
 if ("serviceWorker" in navigator){
   let vdSwReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v44-reloaded")) return;
+    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v48-reloaded")) return;
     vdSwReloaded = true;
-    sessionStorage.setItem("vd-sw-v44-reloaded", "1");
+    sessionStorage.setItem("vd-sw-v48-reloaded", "1");
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=47", {updateViaCache: "none"})
+  navigator.serviceWorker.register("sw.js?v=48", {updateViaCache: "none"})
     .then(reg => { reg.update().catch(() => {});
       if (reg.waiting) reg.waiting.postMessage({type: "SKIP_WAITING"});
       reg.addEventListener("updatefound", () => {
