@@ -760,7 +760,7 @@
     </div>
 
     <button id="toolsToggle" aria-expanded="false" aria-controls="toolsPanel">
-      <span id="toolsToggleLabel">⇅ Newest first · ⚙ Filters</span>
+      <span id="toolsToggleLabel">🔥 Best deals first · ⚙ Filters</span>
       <span class="chev" id="toolsToggleChev">Show ▾</span></button>
     <div id="toolsPanel">
     <div class="sortbar" aria-label="Sort cars in this section">
@@ -1416,16 +1416,16 @@ const sortLabel = k => (SORTS.find(x => x.key === k) || SORTS[0]).label;
    remembered an older sort (e.g. Best profit) are reset to Newest once,
    then any sort he picks after that is remembered as before. */
 try {
-  if (localStorage.getItem("vd-sort-version") !== "2-newest-first"){
+  if (localStorage.getItem("vd-sort-version") !== "3-best-deals"){
     localStorage.removeItem("vd-sort-by-section");
-    localStorage.setItem("vd-sort-version", "2-newest-first");
+    localStorage.setItem("vd-sort-version", "3-best-deals");
   }
 } catch(e){ /* storage unavailable: default below still applies */ }
 function sortFor(tab){
   try {
     const m = JSON.parse(localStorage.getItem("vd-sort-by-section") || "{}");
-    return SORTS.some(x => x.key === m[tab]) ? m[tab] : "newest";
-  } catch(e){ return "newest"; }
+    return SORTS.some(x => x.key === m[tab]) ? m[tab] : "bestDeal";
+  } catch(e){ return "bestDeal"; }
 }
 function setSortFor(tab, key){
   try {
@@ -2049,7 +2049,7 @@ function card(x, hero, idx){
   const ph = phoneLabel(x.phone), phDigits = phoneDigits(x.phone);
   const imgInner = imgUrl
     ? photoImg(imgUrl, x.title, hero || (idx != null && idx < 6))
-    : `<div class="noimg">📷 No photo in feed<br>Tap to open listing</div>`;
+    : `<div class="noimg">📷 Photo on listing site<br>Tap to open listing</div>`;
   const img = adUrl ? `<a href="${esc(adUrl)}" target="_blank" rel="noopener" aria-label="Open listing">${imgInner}</a>` : imgInner;
   const drop = priceDrop(x);
   const auc = auctionLabel(x);
@@ -2114,7 +2114,9 @@ function renderLatest(){
   const upcoming = pool.filter(x => isAuction(x) && auctionDays(x) != null && auctionDays(x) >= 0)
     .sort((a,b) => auctionDays(a) - auctionDays(b));
   const useUpcoming = !dated.length && upcoming.length;
-  const rows = (useUpcoming ? upcoming : dated).slice(0, 5);
+  const datedWithPhoto = dated.filter(x => safeUrl(x.imageUrl));
+  const skippedNoPhoto = dated.length - datedWithPhoto.length;
+  const rows = (useUpcoming ? upcoming : (datedWithPhoto.length ? datedWithPhoto : dated)).slice(0, 5);
   const checkedRows = recentlyChecked.slice(0, 5);
   if (!rows.length && !checkedRows.length){ $("latest").innerHTML = ""; return; }
   const def = activeModelDef();
@@ -2124,7 +2126,7 @@ function renderLatest(){
   const note = useUpcoming
     ? "No verified seller posting times in this filtered view; soonest future sale dates first."
     : dated.length
-      ? "Newest verified seller posting times first in this filtered view; unknown posting times are not called latest."
+      ? `Newest verified cars with photos first. ${skippedNoPhoto} newer/older cars have no usable photo in feed (Facebook withholds signed photo links) — they still show in main list, tap to open Facebook.`
       : "No verified posting times are available in this filtered view.";
   const rowHtml = (x, sourceCheck) => {
     const place = [x.city, x.state].filter(Boolean).join(", ");
@@ -2136,10 +2138,10 @@ function renderLatest(){
     const adUrl = primaryUrl(x);
     return `<a class="latestrow" href="${esc(adUrl || "#")}" target="_blank" rel="noopener">
       ${safeUrl(x.imageUrl) ? photoImg(x.imageUrl, "", true)
-                   : `<div class="nothumb">No photo</div>`}
+                   : `<div class="nothumb">📷 Photo on listing<br>Tap to open</div>`}
       <span class="lt"><b>${esc(x.title)}</b>
         <span class="lm">${when}${esc(x.source)}${place ? " · " + esc(place) : ""}${x.distanceMiles != null ? " · 📍 ~" + x.distanceMiles + " mi from ZIP 30168" : ""}${phoneLabel(x.phone) ? " · 📞 Has phone" : ""}</span></span>
-      <span class="lp">${esc(shortPrice(x))}</span></a>`;
+      <span class="lp">${esc(shortPrice(x))}<br><small>${isHot(x)?"🔥 HOT ":""}Deal ${dealScore(x)}/100</small></span></a>`;
   };
   $("latest").innerHTML = `<section class="box latest">
     <h2>🆕 ${esc(heading)}</h2>
@@ -2429,12 +2431,13 @@ function statusText(){
   const mins = Math.max(0, Math.round((Date.now() - gen) / 60000));
   const next = new Date(gen.getTime() + 30 * 60000);
   const nextTxt = next > new Date()
-    ? `next automatic search about ${next.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}`
-    : "next automatic search due any minute";
+    ? `next OfferUp auto-search about ${next.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}`
+    : "next OfferUp auto-search is scheduled every 30 min (GitHub may delay it)";
   const fbTxt = DATA.facebookSyncedAt
     ? ` · Muse sync (Facebook/Copart/IAA + more) ${new Date(DATA.facebookSyncedAt).toLocaleString()}`
     : "";
-  return `<b>${DATA.listings.length} car(s)</b> · last search ${gen.toLocaleString()} ` +
+  const feedTxt = DATA.feedCount ? ` · ${DATA.feedCount} in feeds, ${Math.max(0,DATA.feedCount-DATA.listings.length)} hidden by dedupe/finance/eligibility` : "";
+  return `<b>${DATA.listings.length} cars shown</b>${feedTxt} · OfferUp auto-search ${gen.toLocaleString()} ` +
          `(${mins} min ago) · ${nextTxt}${fbTxt}${excludedTxt}`;
 }
 
@@ -2530,6 +2533,7 @@ async function loadData(manual){
     const payloadExcluded =
       (Number(auto && auto.excludedDealerFinance) || 0) +
       (Number(fb && fb.excludedDealerFinance) || 0);
+    DATA.feedCount = ((fb && fb.listings) || []).length + ((auto && auto.listings) || []).length;
     if (fb){
       DATA.listings = dedupeListings([...(fb.listings || []),
                                       ...(DATA.listings || [])]);
