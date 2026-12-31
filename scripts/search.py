@@ -32,10 +32,16 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 
-from listing_rules import (BASE_LAT, BASE_LON, BASE_ZIP, RADIUS_MILES,
-                           haversine_miles, is_sold_listing,
-                           normalize_iso_utc, now_iso,
-                           verified_posted_at, within_radius)
+if __package__:
+    from .listing_rules import (BASE_LAT, BASE_LON, BASE_ZIP, RADIUS_MILES,
+                                haversine_miles, is_sold_listing,
+                                normalize_iso_utc, now_iso,
+                                verified_posted_at, within_radius)
+else:
+    from listing_rules import (BASE_LAT, BASE_LON, BASE_ZIP, RADIUS_MILES,
+                               haversine_miles, is_sold_listing,
+                               normalize_iso_utc, now_iso,
+                               verified_posted_at, within_radius)
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "listings.json"

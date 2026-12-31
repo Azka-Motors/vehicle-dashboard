@@ -20,10 +20,16 @@ import sys
 from datetime import datetime, timezone, date
 from pathlib import Path
 
-from listing_rules import (BASE_ZIP, RADIUS_MILES, haversine_miles,
-                           is_sold_listing, normalize_iso_utc, now_iso,
-                           verified_posted_at, within_radius)
-from search import CITY_COORDS
+if __package__:
+    from .listing_rules import (BASE_ZIP, RADIUS_MILES, haversine_miles,
+                                is_sold_listing, normalize_iso_utc, now_iso,
+                                verified_posted_at, within_radius)
+    from .search import CITY_COORDS
+else:
+    from listing_rules import (BASE_ZIP, RADIUS_MILES, haversine_miles,
+                               is_sold_listing, normalize_iso_utc, now_iso,
+                               verified_posted_at, within_radius)
+    from search import CITY_COORDS
 
 CATEGORY_MAP = {
     "prius_early": "prius-2010-2016",
@@ -416,8 +422,14 @@ def _clean_catch(row):
         catch = re.sub(r"[^.;]*\bno phone\b[^.;]*(?:[.;]\s*)?", "", catch, flags=re.I)
     if row.get("imageUrl"):
         catch = re.sub(r"[^.;]*\bphoto not captured\b[^.;]*(?:[.;]\s*)?", "", catch, flags=re.I)
-    catch = re.sub(r"[^.;]*(?:beyond 600 mi|~?\d{3,4} mi from (?:you|South Fulton))"
-                   r"[^.;]*(?:[.;]\s*)?", "", catch, flags=re.I)
+    catch = re.sub(
+        r"\s*[;,.]?\s*(?:beyond\s+~?600\s+mi|~?\d{3,4}\s+mi from "
+        r"(?:you|South Fulton))\s*[;,.]?\s*",
+        " ",
+        catch,
+        flags=re.I,
+    )
+    catch = re.sub(r"\s*([;,.])\s*", r"\1 ", catch)
     return re.sub(r"\s{2,}", " ", catch).strip()
 
 
