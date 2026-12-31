@@ -28,6 +28,8 @@ from listing_rules import (BASE_ZIP, RADIUS_MILES, haversine_miles,
                            verified_posted_at, within_radius)
 from search import CITY_COORDS
 
+MIN_YEAR = 2006  # Peace: "I don't buy less than 2006 year"
+
 CATEGORY_MAP = {
     "prius_early": "prius-2010-2016",
     "prius_late": "prius-2017-2026",
@@ -56,6 +58,26 @@ def category_for(item):
         if year is None or year >= 2010:
             return "ct200h"
     return CATEGORY_MAP.get(raw, item.get("category"))
+
+
+def year_of(item):
+    """Verified model year from year field/title; leading 2-digit shorthand
+    (e.g. "01 4Runner" = 2001) counts, truly unknown returns None."""
+    try:
+        y = int(item.get("year"))
+        if 1900 <= y <= 2100:
+            return y
+    except (TypeError, ValueError):
+        pass
+    title = str(item.get("title") or "")
+    m = re.search(r"\b(19\d\d|20\d\d)\b", title)
+    if m:
+        return int(m.group(1))
+    m = re.match(r"\s*['’]?(\d{2})\b", title)
+    if m:
+        yy = int(m.group(1))
+        return 1900 + yy if yy >= 50 else 2000 + yy
+    return None
 
 
 def valid_phone(raw):
@@ -297,7 +319,8 @@ def filter_dealer_finance(listings):
 
 
 def source_name(item):
-    return str(item.get("source") or "Muse dashboard").strip()
+    raw = str(item.get("sourceName") or item.get("source") or "Muse dashboard").strip()
+    return re.sub(r"\s*\(synced from Muse\)\s*$", "", raw).strip()
 
 
 def lot_number(item, url):
@@ -399,6 +422,9 @@ def _eligibility_reason(item, row):
         return "certificate of destruction"
     if row.get("category") == "accord-removed":
         return "Accord removed by owner"
+    _y = year_of(row)
+    if _y is not None and _y < MIN_YEAR:
+        return f"model year {_y} before {MIN_YEAR} minimum"
     if row.get("category") == "ct200h" and row.get("price") and row["price"] > 4500:
         return "CT 200h over $4,500 cap"
     if row.get("category") == "lx570" and not row.get("isAuction") \
@@ -492,6 +518,9 @@ def convert(item, synced_at=None):
         flags.append("Auction — bid only if you decide; fees/tow extra")
     if item.get("drivetrain") and "unconfirmed" in str(item["drivetrain"]).lower():
         flags.append("V6/4x4 not proven")
+    year = year_of(item)
+    if year is None:
+        flags.append(f"Year unknown — verify {MIN_YEAR} or newer before buying")
     category = category_for(item)
     if category == "prius-high-trim" and is_auction:
         category = "prius-2017-2026"  # high-trim section is private-seller only
@@ -499,7 +528,7 @@ def convert(item, synced_at=None):
         "id": lid,
         "category": category,
         "title": item.get("title") or f"{src} listing",
-        "year": item.get("year"),
+        "year": year,
         "price": price,
         "priceLabel": label or (f"${price:,}" if price else "Price not stated — ask seller"),
         "mileage": item.get("mileage"),
@@ -588,6 +617,7 @@ def main(argv):
     synced_at = now_iso()
     candidates, excluded_dealer_finance, excluded_distance = [], 0, 0
     excluded_unknown_distance, excluded_out_of_area, excluded_sold = 0, 0, 0
+    excluded_before_min_year = 0
     for item in items:
         if not isinstance(item, dict) or item.get("hidden"):
             continue
@@ -611,7 +641,10 @@ def main(argv):
             continue
         if not str(row.get("url") or "").startswith(("http://", "https://")):
             continue  # no usable ad link: never show a dead card
-        if _eligibility_reason(item, row):
+        _reason = _eligibility_reason(item, row)
+        if _reason:
+            if "before" in _reason and "minimum" in _reason:
+                excluded_before_min_year += 1
             continue
         row["catch"] = _clean_catch(row)
         candidates.append(row)
@@ -667,6 +700,9 @@ def main(argv):
         "excludedUnknownDistance": excluded_unknown_distance,
         "excludedOutOfArea": excluded_out_of_area,
         "excludedSold": excluded_sold,
+        "minYear": MIN_YEAR,
+        "excludedBeforeMinYear": excluded_before_min_year,
+        "unknownYearKept": sum(1 for x in listings if not x.get("year")),
         "sourceSync": source_sync_in or {},
         "source": "All Muse Vehicle Dashboard sources synced (Facebook, Copart, IAA, etc.)",
         "excludedDealerFinance": excluded_dealer_finance,
@@ -680,7 +716,8 @@ def main(argv):
     counts = ", ".join(f"{k} {len(v)}" for k, v in sorted(by_source.items(), key=lambda kv: -len(kv[1])))
     print(f"Wrote {out}: {len(listings)} car(s) [{counts}], {with_phone} with phone, "
           f"{with_photo} with photo, {excluded_dealer_finance} dealer/finance excluded, "
-          f"{excluded_distance} unknown/over-800-mile excluded.")
+          f"{excluded_distance} unknown/over-800-mile excluded, "
+          f"{excluded_before_min_year} pre-{MIN_YEAR} excluded.")
 
 
 if __name__ == "__main__":
