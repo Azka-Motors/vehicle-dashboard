@@ -632,6 +632,16 @@ def extract_verify(payload):
     return []
 
 
+def extract_parts_excluded(payload):
+    if isinstance(payload, dict):
+        if isinstance(payload.get("partsExcludedListings"), list):
+            return payload["partsExcludedListings"]
+        data = payload.get("data")
+        if isinstance(data, dict):
+            return extract_parts_excluded(data)
+    return []
+
+
 def extract_sold(payload):
     if isinstance(payload, dict):
         for key in ("soldListings", "sold", "soldCars"):
@@ -650,7 +660,8 @@ def main(argv):
     out = Path(argv[2]) if len(argv) > 2 else Path(__file__).resolve().parent.parent / "data" / "facebook.json"
     text = sys.stdin.read() if src == "-" else Path(src).read_text()
     payload_in = json.loads(text)
-    items = extract_listings(payload_in) + extract_verify(payload_in) + extract_sold(payload_in)
+    items = (extract_listings(payload_in) + extract_verify(payload_in)
+             + extract_sold(payload_in) + extract_parts_excluded(payload_in))
     source_sync_in = payload_in.get("sourceSync") if isinstance(payload_in, dict) else None
     synced_at = now_iso()
     candidates, sold_candidates, verify_candidates, parts_candidates = [], [], [], []
@@ -665,7 +676,10 @@ def main(argv):
             continue  # disappearance/removal alone is never sold
         # Check the original Muse row too: it may carry description /
         # seller fields that the converted card does not keep.
-        if dealer_finance_reason(item):
+        # Explicit Sold / Verify / parts rows are preserved in their
+        # tabs; dealer/finance exclusion applies to main listings.
+        _preserve_tab = sold_item or is_verify_item(item) or bool(parts_reason(item))
+        if dealer_finance_reason(item) and not _preserve_tab:
             excluded_dealer_finance += 1
             continue
         row = convert(item, synced_at=synced_at)
@@ -733,8 +747,9 @@ def main(argv):
             continue
         verify_seen.update(k for k in keys if k)
         row["verify"] = True
-        row.setdefault("verifyReason",
-            "Facebook did not return this car; status unknown, not sold")
+        if not row.get("verifyReason"):
+            row["verifyReason"] = (
+                "Facebook did not return this car; status unknown, not sold")
         verify_listings.append(row)
     listings = [r for r in listings
                 if r["url"] not in sold_seen and r["id"] not in sold_seen
@@ -803,6 +818,10 @@ def main(argv):
         "listings": listings,
         "coverage": coverage,
     }
+    if isinstance(payload_in, dict):
+        for _key in ("photoRefresh", "photoCoverage"):
+            if isinstance(payload_in.get(_key), dict):
+                payload[_key] = payload_in[_key]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2) + "\n")
     with_photo = sum(1 for x in listings if x["imageUrl"])
