@@ -1,4 +1,4 @@
-// Redesign regression checks (v44). Run: node tests/test_redesign.js
+// Redesign regression checks (v45). Run: node tests/test_redesign.js
 const fs = require("fs"), assert = require("assert"), path = require("path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const sw = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
@@ -37,6 +37,8 @@ assert(html.includes("min-height:48px") && html.includes("min-height:50px"), "ta
 assert(html.includes("padding-bottom:88px"), "bottom clearance");
 
 // Cache bump.
-assert(sw.includes("vehicle-dashboard-v44"), "sw v44");
-assert(html.includes('sw.js?v=44'), "register v44");
+assert(sw.includes("vehicle-dashboard-v45"), "sw v45");
+assert(html.includes('sw.js?v=45'), "register v45");
+assert(html.includes('key:"replies"') && html.includes("hotDealAlerts"), "replies tab");
+assert(!html.includes("replyText"), "no private reply text in app");
 console.log("test_redesign.js: all assertions passed");
