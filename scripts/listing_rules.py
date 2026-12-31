@@ -36,7 +36,7 @@ _VERIFIED_POSTED_FIELDS = {
 _SOLD_STATUSES = {
     "sold", "marked sold", "sold out", "transaction complete",
     "transaction completed", "ended", "closed", "listing ended",
-    "auction ended", "sale ended",
+    "auction ended", "sale ended", "out of stock", "removed",
 }
 
 
@@ -139,7 +139,7 @@ def verified_posted_at(source, value, posted_at_source):
     """Return (postedAt, postedAtSource) only for verified provenance."""
     posted = normalize_iso_utc(value)
     provenance = str(posted_at_source or "").strip()
-    if not posted or not provenance:
+    if not posted or not provenance or posted > now_iso():
         return None, None
     low = provenance.lower()
     if any(word in low for word in _FORBIDDEN_POSTED_SOURCE):
@@ -176,7 +176,8 @@ def haversine_miles(lat, lon):
     dp = math.radians(lat - BASE_LAT)
     dl = math.radians(lon - BASE_LON)
     a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return round(2 * radius * math.asin(math.sqrt(a)))
+    miles = 2 * radius * math.asin(math.sqrt(min(1, a)))
+    return math.ceil(miles) if miles > RADIUS_MILES else round(miles)
 
 
 def within_radius(distance_miles):
@@ -266,7 +267,7 @@ def parts_reason(record):
             price = float(record.get("price"))
         except (TypeError, ValueError):
             price = None
-        if price is not None and 0 < price <= 500 and not part_out_vehicle:
+        if price is not None and 0 < price <= 500 and not part_out_vehicle and record.get("wholeCarVerified") is not True:
             return "very low non-auction price — likely part/bait, verify whole car"
     return None
 
@@ -294,3 +295,32 @@ def low_price_suspicion(record):
     except (TypeError, ValueError):
         return False
     return 500 < price < 1000
+
+
+def wrecked_match(title, evidence, year):
+    """Require both the requested vehicle family and actual damage evidence."""
+    if not year or not 2022 <= int(year) <= 2027:
+        return False
+    if not re.search(r"\b(bmw|lexus|mercedes(?:[ -]benz)?|(?:toyota )?corolla(?: cross)?)\b", title, re.I):
+        return False
+    text = re.sub(r"\b(?:no|without) (?:reported |known )?(?:damage|accident|problem)s?\b|accident[- ]free|not damaged", "", evidence.lower())
+    return bool(re.search(r"wreck|collision|accident|damage|salvage|rebuilt|total.loss|airbags? deployed|non.running|not running|won.t start|no.start|stationary|front end|rear end|mechanical|(?:bad|needs|blown|seized) (?:engine|transmission|motor)|(?:engine|transmission) (?:problem|issue|failure)", text))
+
+
+def stable_keys(row):
+    """Separate auction houses. A shared title/price/city isn't identity."""
+    src = str(row.get('sourceName') or row.get('source') or '').split(' (')[0].lower()
+    keys = set()
+    if row.get('id'):
+        keys.add(('id',src,str(row['id'])))
+    if row.get('url'):
+        keys.add(('url',str(row['url']).split('?')[0].split('#')[0].rstrip('/')))
+    if row.get('lotNumber') and row.get('isAuction'):
+        keys.add(('lot',src,str(row['lotNumber'])))
+    return keys
+
+
+def public_row(row):
+    for k in ('sellerId','sellerName','sellerProfileUrl','threadId','threadUrl','replyText','messageId','sellerPhone','privatePhone','messages','reply'):
+        row.pop(k,None)
+    return row
