@@ -1421,13 +1421,12 @@ const sortLabel = k => (SORTS.find(x => x.key === k) || SORTS[0]).label;
    remembered an older sort (e.g. Best profit) are reset to Newest once,
    then any sort he picks after that is remembered as before. */
 try {
-  if (localStorage.getItem("vd-sort-version") !== "4-best-deals-v38"){
+  if (localStorage.getItem("vd-sort-version") !== "5-best-deals-v39"){
     const savedSorts = JSON.parse(localStorage.getItem("vd-sort-by-section") || "{}");
-    for (const section of Object.keys(savedSorts))
-      if (savedSorts[section] === "newest") savedSorts[section] = "bestDeal";
+    for (const section of Object.keys(savedSorts)) savedSorts[section] = "bestDeal";
     savedSorts.all = "bestDeal";
     localStorage.setItem("vd-sort-by-section", JSON.stringify(savedSorts));
-    localStorage.setItem("vd-sort-version", "4-best-deals-v38");
+    localStorage.setItem("vd-sort-version", "5-best-deals-v39");
   }
 } catch(e){ /* storage unavailable: default below still applies */ }
 function sortFor(tab){
@@ -1453,7 +1452,10 @@ const fmtMi = n => n == null ? "Mileage not stated" : Number(n).toLocaleString("
 const safeUrl = u => /^https?:\/\//i.test(String(u || "")) ? String(u) : "";
 /* Price first: some feeds label a car "Buy It Now" with the amount only
    in the price field — the amount must always be visible. */
+function auctionAllInVerified(x){ return isAuction(x) && x.allInVerified === true && Number(x.allInPrice) > 0; }
 function displayPrice(x){
+  if (auctionAllInVerified(x)) return `All-in ${fmt$(x.allInPrice)} verified`;
+  if (x.price != null && isAuction(x)) return `Current bid ${fmt$(x.price)} — not final, fees extra`;
   if (x.price != null) return fmt$(x.price);
   const label = String(x.priceLabel || "").trim();
   if (/placeholder/i.test(label)) return "Ask price — placeholder shown";
@@ -1761,6 +1763,8 @@ function auctionLabel(x){
   return `🏷 Auction in ${n}d`;
 }
 function shortPrice(x){
+  if (auctionAllInVerified(x)) return `All-in ${fmt$(x.allInPrice)}`;
+  if (x.price != null && isAuction(x)) return `Bid ${fmt$(x.price)}*`;
   if (x.price != null) return fmt$(x.price);
   const label = String(x.priceLabel || "");
   if (/placeholder/i.test(label)) return "Ask price";
@@ -1856,9 +1860,27 @@ function dealScore(x){
   if (safeUrl(x.imageUrl)) score += 3;
   if (phoneDigits(x.phone)) score += 3;
   if (x.profitScore!=null) score = score*0.7 + x.profitScore*0.3;
-  return Math.max(0, Math.min(100, Math.round(score)));
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  // Auction price is only the current bid, not final/all-in: cap score
+  // unless a verified all-in price (bid + fees) is on the row.
+  if (isAuction(x) && !auctionAllInVerified(x)) score = Math.min(score, 64);
+  return score;
 }
-function isHot(x){ return dealScore(x)>=75 && (postedTime(x)==null || Date.now()-postedTime(x)<7*86400000); }
+function isHot(x){
+  if (isAuction(x) && !auctionAllInVerified(x)) return false;
+  return dealScore(x)>=75 && (postedTime(x)==null || Date.now()-postedTime(x)<7*86400000);
+}
+function dealBadge(x){
+  if (isAuction(x) && !auctionAllInVerified(x))
+    return `<span class="badge warn">Auction score ${dealScore(x)}/100 capped · current bid, not final, fees extra</span>`;
+  return isHot(x) ? `<span class="badge new">🔥 HOT DEAL ${dealScore(x)}/100</span>`
+                  : `<span class="badge score">Deal ${dealScore(x)}/100</span>`;
+}
+function dealSmall(x){
+  if (isAuction(x) && !auctionAllInVerified(x))
+    return `Auction score ${dealScore(x)}/100 capped<br>*current bid, not final, fees extra`;
+  return `${isHot(x)?"🔥 HOT ":""}Deal ${dealScore(x)}/100`;
+}
 function sourceCheckedTime(x){
   const t = Date.parse(x.fetchedAt || x.lastSeenAt || "");
   return Number.isFinite(t) && t <= Date.now() ? t : null;
@@ -2064,7 +2086,7 @@ function card(x, hero, idx){
   const auc = auctionLabel(x);
   const badges = [
     isNew(x) ? `<span class="badge new">🆕 NEW</span>` : "",
-    isHot(x) ? `<span class="badge new">🔥 HOT DEAL ${dealScore(x)}/100</span>` : `<span class="badge score">Deal ${dealScore(x)}/100</span>`,
+    dealBadge(x),
     drop != null ? `<span class="badge drop">↓ Price drop: was ${fmt$(drop)}</span>` : "",
     ph ? `<span class="badge phoneB">📞 Has phone</span>` : "",
     auc ? `<span class="badge auction">${esc(auc)}</span>` : "",
@@ -2135,7 +2157,7 @@ function renderLatest(){
   const note = useUpcoming
     ? "No verified seller posting times in this filtered view; soonest future sale dates first."
     : dated.length
-      ? `Newest verified cars with photos first. ${skippedNoPhoto} newer/older cars have no usable photo in feed (Facebook withholds signed photo links) — they still show in main list, tap to open Facebook.`
+      ? `This strip: newest verified cars with photos first. Main list below: ${sortLabel(sortFor(activeTab))}. ${skippedNoPhoto} newer/older cars have no usable photo in feed (Facebook withholds signed photo links) — they still show in main list, tap to open Facebook.`
       : "No verified posting times are available in this filtered view.";
   const rowHtml = (x, sourceCheck) => {
     const place = [x.city, x.state].filter(Boolean).join(", ");
@@ -2150,7 +2172,7 @@ function renderLatest(){
                    : `<div class="nothumb">📷 Photo on listing<br>Tap to open</div>`}
       <span class="lt"><b>${esc(x.title)}</b>
         <span class="lm">${when}${esc(x.source)}${place ? " · " + esc(place) : ""}${x.distanceMiles != null ? " · 📍 ~" + x.distanceMiles + " mi from ZIP 30168" : ""}${phoneLabel(x.phone) ? " · 📞 Has phone" : ""}</span></span>
-      <span class="lp">${esc(shortPrice(x))}<br><small>${isHot(x)?"🔥 HOT ":""}Deal ${dealScore(x)}/100</small></span></a>`;
+      <span class="lp">${esc(shortPrice(x))}<br><small>${dealSmall(x)}</small></span></a>`;
   };
   $("latest").innerHTML = `<section class="box latest">
     <h2>🆕 ${esc(heading)}</h2>
@@ -2526,7 +2548,7 @@ async function loadData(manual){
   btn.disabled = true;
   $("status").textContent = manual ? "Searching — loading the newest cars…" : "Loading latest cars…";
   const getJson = async path => {
-    const r = await fetch(path + "?v=38&t=" + Date.now(), {cache: "no-store"});
+    const r = await fetch(path + "?v=39&t=" + Date.now(), {cache: "no-store"});
     if (!r.ok) throw new Error(path + " " + r.status);
     return r.json();
   };
@@ -2711,7 +2733,7 @@ if ("serviceWorker" in navigator){
     sessionStorage.setItem("vd-sw-v38-reloaded", "1");
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=38", {updateViaCache: "none"})
+  navigator.serviceWorker.register("sw.js?v=39", {updateViaCache: "none"})
     .then(reg => { reg.update().catch(() => {});
       if (reg.waiting) reg.waiting.postMessage({type: "SKIP_WAITING"});
       reg.addEventListener("updatefound", () => {
