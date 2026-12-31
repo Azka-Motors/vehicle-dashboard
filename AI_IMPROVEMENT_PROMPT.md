@@ -409,3 +409,203 @@ Report in short clear sentences with complete details:
 - Next recommended improvement, only if useful
 
 Do not omit details. Do not give a one-line “done” answer.
+
+---
+
+# Complete Requirements Addendum
+
+## 17. Current known state to verify, not assume
+
+As of 2026-12-31 afternoon ET, the last reported sync had approximately:
+- Main: 581 cars
+- 💥 2022+ Wrecked: 39
+- Verify: 188
+- Sold: 122
+- Parts-excluded count: 47
+- Replies: 5 messaged, 1 replied
+- Main photo coverage: about 97.1%
+- Facebook and OfferUp refreshed; Craigslist/Copart/IAA/eBay direct search may be stale/blocked and must be labelled honestly
+
+These numbers change every sync. Recompute from current data. Do not hard-code them.
+
+Known recent problems to regression-test:
+- Newest/Nearest sorting looked wrong because sort was per-tab, active sort/rank was not obvious, many non-Facebook cars have no listed time, and nearest ties were unclear.
+- Sold/parts/finance cars previously appeared on main page.
+- Facebook signed photos expired.
+- Listed times were missing/wrong when fetched time was confused with posted time.
+- Counts differed between tabs/filters.
+- Navigation was confusing on phone.
+- Facebook seller messaging triggered identity confirmation; messaging is paused.
+
+## 18. Screen layout order
+
+Mobile-first layout, top to bottom:
+1. Header: Azka Motors Cars, ZIP/distance/year subtitle, updated time, Refresh button
+2. Main tabs, horizontally scrollable, accurate counts
+3. Model sub-filters only when a model tab is selected
+4. Auction / Non-auction segmented control with counts
+5. Sort dropdown + Filters button
+6. Visible quick-sort buttons: Best, Newest, Nearest, Lowest price, Highest price, Year newest
+7. Results title, count, active sort, active filters, sort limitation note
+8. Section notice only when useful: Wrecked, Verify, Sold, Replies
+9. Car cards, one column on phone, responsive grid on larger screens
+10. Show more button with remaining count
+11. Source coverage/status section
+12. Search-other-websites links section
+13. Help/install section
+
+Do not place Latest/Top-3/internal strips above sorted results if they make sorting look broken. If a Latest strip exists, it must follow the same tab/filter/sort rules and be clearly labelled, or be removed.
+
+PIN lock:
+- If the existing app has a PIN lock, preserve it.
+- Never put the PIN in code comments, prompt, README, commit message, or chat.
+- Remembered-device behavior must work.
+- Data should load only after unlock when PIN is enabled.
+
+## 19. Search queries to cover
+
+Facebook/OfferUp/Craigslist/eBay and other sources should cover, within 800 miles of ZIP 30168:
+- Toyota Prius 2010–2016
+- Toyota Prius 2017+
+- Toyota Prius Prime
+- Prius Prime Advanced, Limited, XLE, XSE
+- Prius Four, Four Touring, XLE, Limited
+- Lexus CT 200h / CT200h
+- Toyota 4Runner 2006+, V6, 4x4, SR5, Limited, TRD
+- Lexus LX 570 / LX570 accident, salvage, rebuilt, problem
+- 2022–2027 BMW wrecked, salvage, rebuilt, engine problem, not running
+- 2022–2027 Lexus wrecked, salvage, rebuilt, engine problem, not running
+- 2022–2027 Mercedes-Benz wrecked, salvage, rebuilt, engine problem, not running
+- 2022–2027 Toyota Corolla/Corolla Cross wrecked, salvage, rebuilt, engine problem, not running
+
+Do not search Honda Accord for this app.
+
+Search behavior:
+- Slow, normal pace. Do not act like a bot.
+- Respect platform warnings, rate limits, identity prompts, and blocks. Stop and report.
+- Do not bypass login, CAPTCHA, paywall, or platform restrictions.
+- Use official APIs/connectors where available.
+- Record query, source, time, raw count, kept count, blocked/stale reason.
+
+## 20. Listing data schema
+
+Every listing should have as many verified fields as possible. Unknown stays null/unknown; never invent.
+
+Required/important fields:
+- `id` stable unique ID
+- `source`, `sourceName`
+- `url`, optional `mirrorUrl`
+- `title`
+- `year`, `make`, `model`, `trim`
+- `category`: prius-2010-2016, prius-2017-2026, prius-high-trim, ct200h, 4runner, lx570, luxury-wrecked, or equivalent
+- `price`, `priceLabel`, `priceType`: asking, current-bid, buy-it-now, placeholder, unknown
+- `allInPrice`, `allInVerified` only when verified
+- `city`, `state`, `distanceMiles`, `distanceSource`, `distanceApproximate`
+- `mileage`
+- `titleStatus`: clean, salvage, rebuilt, certificate-of-destruction, no-title, unknown
+- `damage`, `problem`, `catch`, `flags`
+- `listingStatus`: Available, Pending, Sold, Unknown
+- `soldSource`, `soldAt` when explicit
+- `verifyReason`, `partsExcludedReason`
+- `sellerType`: private, dealer, dealer-like, unknown
+- `sellerRating`, `sellerRatingCount` when verified
+- `phone` only when publicly shown in listing; never private thread phone
+- `imageUrl`, `photoStatus`, `photoRefreshedAt`, `imageExpiresAt`
+- `postedAt`, `postedAtSource`
+- `fetchedAt`, `syncedAt`, `lastCheckedAt`
+- `auctionDate`, `lotNumber`, `vin` only when source publicly provides it
+- `dealScore`, `hot`, `scoreReasons`
+- `sellerContactStatus`, `sellerMessagedAt` sanitized only
+
+Validation:
+- Year must be plausible; verified <2006 excluded from main.
+- Distance must be numeric, known, and ≤800 for main.
+- Price must be numeric or null; placeholder flagged.
+- Posted time must not be future; fetched time separate.
+- URL must be http/https.
+- Duplicate ID/URL/lot/VIN must be merged.
+- No private reply fields in public data.
+
+## 21. Deal score requirements
+
+Deal score 0–100 must be explainable. Show top reasons, for example:
+- “Low price for year/trim”
+- “High trim”
+- “Accident/problem discount”
+- “Near ZIP 30168”
+- “Listed recently”
+- “Clean title”
+- “High mileage risk”
+- “Salvage title risk”
+- “Far distance”
+- “No photo”
+- “Price unknown”
+
+Score inputs:
+- Price compared with similar year/model/trim/mileage/title cars
+- Trim level
+- Mileage
+- Title status
+- Damage/problem severity and repair risk
+- Distance/tow cost
+- Listed age
+- Photo availability
+- Seller type/rating
+- Auction fees/tow uncertainty
+
+Hard caps:
+- Auction current bid: cap score, never HOT from bid alone
+- $501–$999 non-auction: cap 40, never HOT
+- Placeholder/unknown price: cap and never HOT
+- Dealer/finance/parts/sold/verify: no HOT
+- Certificate of Destruction: exclude main or Verify only
+- No title / title not in seller name: risk flag, lower score
+
+HOT threshold must be documented in code/tests and must not label ordinary cars HOT.
+
+## 22. Sync cadence and reporting
+
+- Vehicle sync runs every 30 minutes when scheduled.
+- Routine success may be silent.
+- Report immediately:
+  - New HOT deal, draft only while messaging paused
+  - New 2022+ Wrecked car
+  - New seller reply, privately to Peace only
+  - Source becomes blocked/stale or recovers
+  - Photo coverage drops or many photos expire
+  - Verify/Sold/parts count changes materially
+  - Sync/upload/live verification failure
+
+- Never claim a source was refreshed if it was blocked/stale.
+- Never claim seller was messaged while messaging is paused.
+- Never claim no reply if thread could not be checked; say reply unknown.
+
+## 23. Error handling
+
+Handle gracefully:
+- Data file missing/corrupt/old
+- Source blocked, login expired, rate limited, identity prompt
+- Photo expired/broken
+- Listing removed/sold/pending
+- Duplicate listings
+- Invalid date/price/distance/year
+- Offline/PWA cache old version
+- GitHub Pages deploy lag
+
+User-facing errors must be plain language, with what still works and what Peace should do. Technical details belong in logs/report, not cluttering the app.
+
+## 24. Deployment requirements
+
+- Bump service-worker/cache version on every code change.
+- Upload only intended files to `Azka-Motors/vehicle-dashboard`.
+- Never overwrite `data/listings.json` during a Muse Facebook sync.
+- Verify GitHub commit and file SHA.
+- Verify live GitHub Pages serves new code/data; Pages may lag.
+- Provide cache-busting link.
+- If live cannot be verified, say so plainly.
+
+## 25. Exact task for Copilot/other AI
+
+Paste this with the repository open:
+
+“Read AI_IMPROVEMENT_PROMPT.md completely. Inspect the whole repository and live app. Audit data quality, classification, sorting, filters, counts, photos, listed times, distances, mobile navigation, cache/PWA, privacy, and tests. Fix root causes, not symptoms. Preserve all Peace rules in the prompt. Do not message sellers, bid, buy, or touch other repos. Add regression tests for every bug. Run all tests. Deploy only intended files, bump cache version, verify live GitHub Pages, and give the complete final report in the format required by the prompt. If anything cannot be verified, state it honestly instead of claiming fixed/live/error-free.”
