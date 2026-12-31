@@ -851,10 +851,25 @@
     .headrow{align-items:stretch}
     #searchBtn{padding:11px 13px}
     .salebtn{font-size:13.5px;padding:9px 3px}
-    .actions{grid-template-columns:minmax(0,1fr) auto auto}
-    .actions [data-hide]{display:none}
+    .actions .open{grid-column:1/-1}
+    .resultshead{display:grid;gap:5px}
+    .resultshead span{text-align:left}
     .price{font-size:26px}
   }
+  [hidden]{display:none!important}
+  .tools,.card,.grid,.sortwrap,.facts,.body,.price,.salebtn,.pricerow,.cov>div{min-width:0;overflow-wrap:anywhere}
+  .tabs,.quicksort,.modelchips{max-width:100%;flex-wrap:nowrap!important;overflow-x:auto!important}
+  .resultshead{scroll-margin-top:80px}
+  .huntRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  .huntRow button,.huntRow select{font:inherit;font-weight:650;font-size:14px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:7px 10px;max-width:100%}
+  #urgent{color:var(--warn-text);background:var(--warn-bg);border-color:var(--warn-line)}
+  #huntUpdates{min-height:44px}
+  #activeSummary{font-size:14px;line-height:1.45}
+  #activeSummary:empty{display:none}
+  .tools.replies :is(.toolbar,.salebar,.quicksort,#toolsPanel,.huntRow){display:none!important}
+  .pricerow .price.long{font-size:17px;line-height:1.32}
+  .facts details summary{cursor:pointer;padding:8px 0}
+  @media(max-width:430px){.actions [data-hide]{display:block!important}.actions{grid-template-columns:repeat(3,minmax(0,1fr))}.salebtns{grid-template-columns:repeat(3,minmax(0,1fr))}.salebtn .n{display:block}}
 </style>
 </head>
 <body>
@@ -910,15 +925,19 @@
         <span class="chev" id="toolsToggleChev">▾</span></button>
     </div>
     <div class="quicksort" id="quickSort" aria-label="Quick sort cars"></div>
-    <div id="toolsPanel">
-    <div class="sortbar" aria-label="Sort cars in this section">
-      <div class="sorthead"><b id="sortTitle">Sort this section</b>
-        <span id="sortNote">Each section remembers your choice on this device.</span></div>
-      <div class="sortbtns" id="sortBtns"></div>
+    <div class="huntRow">
+      <select id="ageWindow" aria-label="Listed within"><option value="0">Any listed time</option>
+        <option value="15">Last 15 minutes</option><option value="30">Last 30 minutes</option>
+        <option value="60">Last hour</option><option value="180">Last 3 hours</option>
+        <option value="360">Last 6 hours</option><option value="1440">Last 24 hours</option></select>
+      <button id="urgent" hidden></button><button id="resetHunt" hidden>Clear filters</button>
+      <span id="activeSummary"></span>
     </div>
+    <div class="huntRow" id="changes" aria-live="polite" hidden></div>
+    <div id="toolsPanel">
 
     <div class="filterbar" aria-label="Filter cars">
-      <input id="q" type="search" placeholder="Search title, city, source…" autocomplete="off"
+      <input id="q" type="search" placeholder="Search model, city, VIN or lot…" autocomplete="off"
              aria-label="Search cars">
       <div class="chips" id="chips">
         <button class="chip" data-chip="hasPhone" aria-pressed="false">📞 Has phone</button>
@@ -926,7 +945,7 @@
         <button class="chip" data-chip="savedOnly" aria-pressed="false">♥ Saved only</button>
         <button class="chip" data-chip="photoOnly" aria-pressed="false">📷 With photo</button>
         <button class="chip" data-chip="hotOnly" aria-pressed="false">🔥 Hot deals</button>
-        <button class="chip" data-chip="listed24" aria-pressed="false">🕐 Listed ≤24h</button>
+        <button class="chip" data-chip="drops" aria-pressed="false">↓ Price drops</button>
         <button class="chip" data-chip="problemOnly" aria-pressed="false">🔧 Problem/accident</button>
         <button class="chip" data-chip="highTrimOnly" aria-pressed="false">⭐ High trim</button>
         <button class="chip" data-chip="underOnly" aria-pressed="false">Within price guidance</button>
@@ -976,25 +995,11 @@
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden></div>
 
-  <details class="box" id="tapBox">
-    <summary>Search other websites yourself</summary><div class="boxbody">
-    <p class="meta" style="margin:0">Facebook, Copart, IAA and the other Muse sources are
-      synced into this app automatically. These buttons are for a live look yourself —
-      each website opens <b>already searched for you</b> —
-      your car type, price limit and area filled in, newest first where the site allows it.
-      They follow the tab you picked above.</p>
-    <div id="taplinks"></div>
-  </div></details>
-
-  <details class="box">
-    <summary>Websites checked</summary><div class="boxbody">
-    <div class="legend">
-      <span><span class="dot g"></span><b style="color:var(--text)">Green</b> = searched automatically for you</span>
-      <span><span class="dot y"></span><b style="color:var(--text)">Yellow</b> = tap a button above to search yourself</span>
-    </div>
-    <div id="coverage"></div>
-  </div></details>
-
+  <details class="box"><summary>Source status and photo coverage</summary>
+    <div class="boxbody" id="coverage"></div></details>
+  <details class="box" id="tapBox"><summary>Search other websites yourself</summary>
+    <div class="boxbody"><p>These shortcuts follow your selected tab. Check the location, price and availability on the original site.</p>
+    <div id="taplinks"></div></div></details>
   <details class="box" id="pinBox">
     <summary>PIN lock</summary><div class="boxbody">
     <p class="meta" id="pinStatus" style="margin:0"></p>
@@ -1053,6 +1058,92 @@
 </footer>
 
 <script>
+// Azka Motors. Pure decisions shared by dashboard and regression tests.
+const AzkaHunt = (() => {
+  const hour = 3600000;
+  const text = (...args) => args.join(' ').toLowerCase();
+  const positive = v => Number.isFinite(v) && v > 0;
+  const norm = v => String(v || '').toLowerCase().replace(/[\s-]/g,'');
+  const source = x => x.sourceName || x.source || '';
+  const evidence = x => text(x.title,x.damage,x.description,x.catch,x.flags);
+  const priceNote = x => text(x.priceType,x.priceLabel);
+  const partOut = x => /\b(part(?:ing|ed|s)?[ -]?out|parts car|for parts|parts[ -]?only|only parts|part-out vehicle)\b/.test(evidence(x).replace(/\b(?:will not|won't|wont|not|never|no)\s+(?:be\s+)?part(?:ing|ed|s)?[ -]?out\b/g,' '));
+  const indexed = x => !!x.mirrorUrl || /\b(mirror|index(?:ed)?|at crawl)\b/i.test(text(x.priceLabel,x.priceType,x.catch,x.sellerType,x.listingStatus,x.source));
+  function time(x, now=Date.now()) {
+    const field = String(x.postedAtSource||'').trim().toLowerCase().split(/[\s/]+/).pop();
+    const platforms = [
+      [/facebook/i,['listing_created_at.utc','creation_date','created_time']],
+      [/offerup/i,['postdate','post_date','datecreated']],
+      [/craigslist/i,['dc:date','pubdate']],
+      [/ebay/i,['starttime','itemstarttime','listingstarttime']]
+    ];
+    if (/fetch|sync|crawl|updated|first.?seen|last.?seen|modified|auction|sale.?date/i.test(x.postedAtSource)) return null;
+    if (!platforms.some(([re,fields])=>re.test(source(x)) && fields.includes(field))) return null;
+    const s=String(x.postedAt||'');
+    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)$/i.test(s)) return null;
+    const t=Date.parse(s), day=Date.parse(s.slice(0,10)+'T00:00:00Z');
+    return t>0 && t<=now && Number.isFinite(day) && new Date(day).toISOString().startsWith(s.slice(0,10)) ? t : null;
+  }
+  function photo(x,now=Date.now()){
+    if (!/^https?:\/\/[^\s]+$/i.test(x.imageUrl||'') || /broken|expired|sample|placeholder|stock photo/i.test(x.photoStatus||'')) return null;
+    return !x.imageExpiresAt || Date.parse(x.imageExpiresAt)>now ? x.imageUrl : null;
+  }
+  function ask(x){
+    if (!positive(x.price)||/placeholder|monthly|per month|down payment|enganche|finance only/.test(priceNote(x))) return null;
+    if ([1,123,1234,12345].includes(x.price) && x.priceVerified!==true) return null;
+    return x.price;
+  }
+  function price(x,auction){
+    if (!auction) return ask(x);
+    if (indexed(x)||!positive(x.price)||/unknown|placeholder|no current bid/.test(priceNote(x))) return null;
+    return /buy[ -]it[ -]now|current[ -]bid/.test(priceNote(x)) ? x.price : null;
+  }
+  function auctionLabel(x){
+    const amount=positive(x.price)&&!/placeholder|monthly|down payment/.test(priceNote(x))?' $'+x.price.toLocaleString('en-US'):'';
+    if (indexed(x)) return 'Mirror/indexed'+amount+' — verify on official lot page';
+    if (price(x,true)==null) return 'Price unverified — check official lot';
+    if (/buy[ -]it[ -]now/.test(priceNote(x))) return 'Buy It Now'+amount+' — verify on official lot page';
+    return 'Recorded bid'+amount+' — not final, fees extra. Verify on official lot page';
+  }
+  function fresh(x,feeds,now=Date.now()){
+    const entry=feeds?.[source(x)];
+    const lag=now-Date.parse(entry?.lastSuccessfulSync);
+    return ['checked','fresh'].includes(entry?.status) && !entry.error && lag>=0 && lag<=hour;
+  }
+  function reason(x,auction,feeds,now=Date.now()){
+    if ((x.distanceFromZip && String(x.distanceFromZip)!=='30168') || !Number.isFinite(x.distanceMiles)||x.distanceMiles<0||x.distanceMiles>800) return 'Check distance';
+    if (!/^(available|pending)$/i.test(x.listingStatus||'')) return 'Availability unconfirmed';
+    if (!auction && x.sellerVerified===false) return "Confirm private seller";
+    if (!auction && !/^private( seller)?( — craigslist owner)?$/i.test(x.sellerType||'')) return 'Confirm private seller';
+    if (!auction && !ask(x)) return 'Confirm full asking price';
+    if (!auction && x.price<=500 && !x.wholeCarVerified && !partOut(x)) return 'Confirm whole car';
+    if (x.year!=null && (!Number.isInteger(x.year)||x.year<2006||x.year>new Date(now).getUTCFullYear()+1)) return 'Check model year';
+    if (x.category==='luxury-wrecked'){
+      if (!(x.year>=2022 && x.year<=2027) || !/\b(bmw|lexus|mercedes|corolla)\b/i.test(text(x.make,x.model,x.title))) return 'Check wrecked model/year';
+      const proof=text(x.damage,x.problem,x.titleStatus,x.title,x.description).replace(/no (?:reported |known )?(?:accident|damage|problem)s?|not damaged|accident[- ]free/g,'');
+      if (!/wreck|accident|collision|salvage|rebuilt|total.loss|deployed|no.start|not running|non.running|stationary|front end|rear end|damage|mechanical|(?:engine|transmission) (?:problem|issue|failure)|(?:needs|blown|bad) (?:engine|transmission|motor)|won.t start/.test(proof)) return 'Check damage';
+    }
+    if (x.recheckRequired) return 'Needs a new listing check';
+    if (!fresh(x,feeds,now)) return 'Source needs recheck';
+    return '';
+  }
+  function hot(x,auction,feeds,score,now=Date.now()){
+    if (auction || x.verify || x.sold || x.listingStatus!=='Available' || reason(x,auction,feeds,now)) return false;
+    if (!x.year || ask(x)<1000 || !photo(x,now) || !positive(x.mileage) || !/^(clean|salvage|rebuilt)\b/i.test(x.titleStatus||'')) return false;
+    if (partOut(x) && !(x.wholeCarVerified===true && x.priceVerified===true && x.titleVerified===true)) return false;
+    const at=time(x,now), checked=Date.parse(x.lastCheckedAt||x.fetchedAt);
+    return at!==null && now-at<=24*hour && checked>=at && checked<=now && now-checked<=hour &&
+      x.sellerVerified===true && x.wholeCarVerified===true && x.valueVerified===true && score>=85;
+  }
+  function codeMatch(x,q){
+    const needle=norm(q);
+    return !!needle && [x.id,x.lotNumber,x.vin].some(v=>norm(v).includes(needle));
+  }
+  return {time,photo,price,auctionLabel,reason,hot,codeMatch,fresh,partOut,indexed};
+})();
+if (typeof module!=='undefined' && module.exports) module.exports=AzkaHunt;
+
+
 "use strict";
 /* ---------------------------------------------------------- PIN lock
    5-digit PIN, stored ONLY as a SHA-256 hash (never the plain PIN):
@@ -1395,6 +1486,7 @@ function modelOf(x){
      from the title/trim (never the damage text, which can mention
      other cars), most specific models first. */
   const c = String(x.category || "").trim().toLowerCase();
+  if (c === "luxury-wrecked") return null;
   if (c.startsWith("prius")) return "prius";
   const byCat = MODELS.find(m => m.key === c);
   if (byCat) return byCat.key;
@@ -1406,11 +1498,7 @@ function modelOf(x){
     if (m && m.match({...x, category:"", damage:"", title:t, trim:""}))
       return m.key;
   }
-  // 2022+ Wrecked is its own tab, never a model tab: BMW/Lexus/
-  // Mercedes rows there get no model tab (Lexus luxury must not fall
-  // into CT 200h, which only matches ct200h above), while Corolla
-  // rows already matched the Corolla model tab by title above.
-  if (c === "luxury-wrecked") return null;
+
   // Unknown category in future data still gets its own model tab.
   return c && !["all","saved","sold"].includes(c) ? "cat:" + c : null;
 }
@@ -1473,9 +1561,9 @@ function displayTabs(){
       make:m.make, modelSlug:m.modelSlug, cg:m.cg});
   }
   tabs.push(catByKey("luxury-wrecked"));
+  tabs.push(catByKey("replies"));
   tabs.push(catByKey("verify"));
   tabs.push(catByKey("sold"));
-  tabs.push(catByKey("replies"));
   return tabs;
 }
 function tabDef(key){
@@ -1571,7 +1659,7 @@ const SORTS = [
   {key:"nearNew", label:"📍🆕 Nearest + newest together"},
   {key:"priceAsc", label:"💲 Price · lowest first"},
   {key:"priceDesc", label:"💲 Price · highest first"},
-  {key:"profit", label:"★ Best profit"},
+
   {key:"yearDesc", label:"Year · newest first"},
 ];
 const sortLabel = k => (SORTS.find(x => x.key === k) || SORTS[0]).label;
@@ -1601,19 +1689,20 @@ function setSortFor(tab, key){
    first = verified postedAt descending; cars whose source shows no
    listed time go last, labelled "Listed time not shown by source". */
 function sortRows(rows, key){
+  const sortPrice = x => typeof AzkaHunt === "undefined" ? num(x.price) : AzkaHunt.price(x,isAuction(x));
   const num = v => (v == null || v === "" || isNaN(Number(v))) ? null : Number(v);
   const asc = (a,b) => a == null && b == null ? 0 : a == null ? 1 : b == null ? -1 : a - b;
   const desc = (a,b) => a == null && b == null ? 0 : a == null ? 1 : b == null ? -1 : b - a;
   const by = {
     profit: (a,b) => desc(num(a.profitScore), num(b.profitScore))
-                      || asc(num(a.price), num(b.price)),
-    priceAsc: (a,b) => asc(num(a.price), num(b.price))
+                      || asc(sortPrice(a), sortPrice(b)),
+    priceAsc: (a,b) => asc(sortPrice(a), sortPrice(b))
                       || asc(num(a.distanceMiles), num(b.distanceMiles)),
-    priceDesc: (a,b) => desc(num(a.price), num(b.price))
+    priceDesc: (a,b) => desc(sortPrice(a), sortPrice(b))
                       || asc(num(a.distanceMiles), num(b.distanceMiles)),
     distance: (a,b) => asc(num(a.distanceMiles), num(b.distanceMiles))
                       || desc(postedTime(a), postedTime(b))
-                      || asc(num(a.price), num(b.price)),
+                      || asc(sortPrice(a), sortPrice(b)),
     nearNew: (a,b) => {
       const score = x => {
         const d = num(x.distanceMiles), t = postedTime(x);
@@ -1628,9 +1717,9 @@ function sortRows(rows, key){
                       || desc(postedTime(a), postedTime(b)),
     newest: (a,b) => desc(postedTime(a), postedTime(b))
                       || asc(num(a.distanceMiles), num(b.distanceMiles))
-                      || asc(num(a.price), num(b.price)),
+                      || asc(sortPrice(a), sortPrice(b)),
     yearDesc: (a,b) => desc(num(a.year), num(b.year))
-                      || asc(num(a.price), num(b.price)),
+                      || asc(sortPrice(a), sortPrice(b)),
   }[key] || null;
   return by ? rows.slice().sort(by) : rows.slice();
 }
@@ -1647,14 +1736,9 @@ const safeUrl = u => /^https?:\/\//i.test(String(u || "")) ? String(u) : "";
    in the price field — the amount must always be visible. */
 function auctionAllInVerified(x){ return isAuction(x) && x.allInVerified === true && Number(x.allInPrice) > 0; }
 function displayPrice(x){
-  if (auctionAllInVerified(x)) return `All-in ${fmt$(x.allInPrice)} verified`;
-  if (x.price != null && isAuction(x)) return `Current bid ${fmt$(x.price)} — not final, fees extra`;
-  if (x.price != null) return fmt$(x.price);
-  const label = String(x.priceLabel || "").trim();
-  if (/placeholder/i.test(label)) return "Ask price — placeholder shown";
-  if (/buy it now|current bid|no bid|no price shown|minimum bid/i.test(label)) return "Bid not shown";
-  if (!label || /not stated/i.test(label)) return "Price not stated — ask seller";
-  return label.length > 42 ? label.slice(0, 41).replace(/\s+\S*$/, "") + "…" : label;
+  if (isAuction(x)) return AzkaHunt.auctionLabel(x);
+  const n=AzkaHunt.price(x,false);
+  return n==null ? "Confirm asking price" : fmt$(n);
 }
 /* Normalized US phone or null; never double the country code. */
 function phoneDigits(raw){
@@ -1672,7 +1756,7 @@ const phoneLabel = raw => { const d = phoneDigits(raw);
    app shows exactly what Pashtunzai left it on.                      */
 const PRICE_MAX = 15000, DIST_MAX = RADIUS_MILES;
 const FILTER_DEFAULTS = {q:"", saleType:"all", hasPhone:false, endingSoon:false,
-  savedOnly:false, photoOnly:false, underOnly:false, hotOnly:false, listed24:false, problemOnly:false, highTrimOnly:false,
+  savedOnly:false, photoOnly:false, underOnly:false, hotOnly:false, minutes:0, changes:false, drops:false, problemOnly:false, highTrimOnly:false,
   source:"all", title:"all", maxPrice:PRICE_MAX, maxDist:DIST_MAX};
 let FILTERS = {...FILTER_DEFAULTS};
 try {
@@ -1684,20 +1768,25 @@ try {
     FILTERS.source = "all";
   if (!["all","clean","salvage","rebuilt","notitle","unknown"].includes(FILTERS.title))
     FILTERS.title = "all";
+  if(FILTERS.listed24) FILTERS.minutes=1440;
+  delete FILTERS.listed24;
+  if(![0,15,30,60,180,360,1440].includes(FILTERS.minutes)) FILTERS.minutes=0;
   FILTERS.q = typeof FILTERS.q === "string" ? FILTERS.q : "";
-  for (const k of ["hasPhone","endingSoon","savedOnly","photoOnly","underOnly","hotOnly","listed24","problemOnly","highTrimOnly"])
+  for (const k of ["hasPhone","endingSoon","savedOnly","photoOnly","underOnly","hotOnly","changes","drops","problemOnly","highTrimOnly"])
     FILTERS[k] = FILTERS[k] === true;
   FILTERS.maxPrice = Math.min(PRICE_MAX, Math.max(500, Number(FILTERS.maxPrice) || PRICE_MAX));
   FILTERS.maxDist = Math.min(DIST_MAX, Math.max(50, Number(FILTERS.maxDist) || DIST_MAX));
 } catch(e){ /* defaults */ }
 function saveFilters(){
+  window.__vdLimit=36;
   try { localStorage.setItem("vd-filters", JSON.stringify(FILTERS)); } catch(e){}
 }
 function activeFilterCount(){
   let n = 0;
   if (FILTERS.q.trim()) n++;
+  if(FILTERS.minutes) n++;
   if (FILTERS.saleType !== "all") n++;
-  for (const k of ["hasPhone","endingSoon","savedOnly","photoOnly","underOnly","hotOnly","listed24","problemOnly","highTrimOnly"])
+  for (const k of ["hasPhone","endingSoon","savedOnly","photoOnly","underOnly","hotOnly","changes","drops","problemOnly","highTrimOnly"])
     if (FILTERS[k]) n++;
   if (FILTERS.source !== "all") n++;
   if (FILTERS.title !== "all") n++;
@@ -1780,7 +1869,7 @@ function isExplicitlySold(x){
     if (value == null) continue;
     const status = String(value).trim().toLowerCase().replace(/[\s_-]+/g, " ");
     if (["sold","marked sold","sold out","transaction complete",
-         "transaction completed","ended","closed","listing ended","auction ended","sale ended"].includes(status))
+         "transaction completed","ended","closed","listing ended","auction ended","sale ended","out of stock","removed"].includes(status))
       return true;
   }
   return false;
@@ -1938,12 +2027,16 @@ function titleGroup(x){
 }
 /* Whole calendar days from today to the auction date (local time).
    null when there is no usable auction date. */
+function easternDay(d){
+  const f=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"});
+  const fields=Object.fromEntries(f.formatToParts(d).map(p=>[p.type,p.value]));
+  return fields.year+"-"+fields.month+"-"+fields.day;
+}
 function auctionDays(x){
-  if (!x.auctionDate) return null;
-  const d = new Date(String(x.auctionDate).slice(0,10) + "T12:00:00");
-  if (isNaN(d)) return null;
-  const today = new Date(); today.setHours(12,0,0,0);
-  return Math.round((d - today) / 86400000);
+  const d=auctionMoment(x);
+  if(!d)return null;
+  const day=String(x.auctionDate).length===10?x.auctionDate:easternDay(d);
+  return (Date.parse(day)-Date.parse(easternDay(new Date())))/86400000;
 }
 function auctionMoment(x){
   if (!x.auctionDate) return null;
@@ -1972,16 +2065,7 @@ function auctionWhen(x){
     month:"short",day:"numeric",year:"numeric",hour:"numeric",
     minute:"2-digit",timeZoneName:"short"}).format(d);
 }
-function shortPrice(x){
-  if (auctionAllInVerified(x)) return `All-in ${fmt$(x.allInPrice)}`;
-  if (x.price != null && isAuction(x)) return `Bid ${fmt$(x.price)}*`;
-  if (x.price != null) return fmt$(x.price);
-  const label = String(x.priceLabel || "");
-  if (/placeholder/i.test(label)) return "Ask price";
-  if (/buy it now|current bid|no bid|no price shown|minimum bid/i.test(label)) return "Bid not shown";
-  if (!label || /not stated/i.test(label)) return "Price not stated";
-  return label.length > 30 ? label.slice(0, 29).replace(/\s+\S*$/, "") + "…" : label;
-}
+function shortPrice(x){ return displayPrice(x); }
 function cleanCatch(x){
   let c = String(x.catch || "");
   if (phoneDigits(x.phone))
@@ -1999,9 +2083,87 @@ try {
   const raw = localStorage.getItem("vd-history");
   if (raw){ HISTORY = JSON.parse(raw) || {}; hadHistory = Object.keys(HISTORY).length > 0; }
 } catch(e){ HISTORY = {}; }
+// Change tracking is local to this device. Never use discovery times for Newest.
+const Discovery=(()=>{
+  const storageKey="azka-hunt-review-1";
+  const key=x=>JSON.stringify([x.sourceName||x.source,x.id]);
+  const vin=x=>typeof x.vin==='string'&&/^[A-HJ-NPR-Z0-9]{17}$/i.test(x.vin||"") && new Set(x.vin.toUpperCase()).size>4?x.vin.toUpperCase():null;
+  let known=new Map(), available=false;
+  try{
+    const raw=JSON.parse(localStorage.getItem(storageKey)||"null");
+    if(Array.isArray(raw)){known=new Map(raw.filter(pair=>Array.isArray(pair)&&pair[1]?.at>Date.now()-90*86400000));available=known.size>0}
+  }catch{}
+  const all=data=>[...data.listings,...(data.verifyListings||[]),...(data.soldListings||[])];
+  function record(x){
+    const state=isExplicitlySold(x)?"Sold":isVerify(x)?"Verify":x.listingStatus;
+    return {state,price:!isAuction(x)&&!isVerify(x)&&!isExplicitlySold(x)?AzkaHunt.price(x,false):null,vin:vin(x),at:Date.now()};
+  }
+  function remember(data,subset=all(data)){
+    if(data.offline || data.partial)return;
+    for(const x of subset)known.set(key(x),record(x));
+    for(const [k,v] of known)if(!v||Date.now()-v.at>90*86400000)known.delete(k);
+    available=true;
+    try{localStorage.setItem(storageKey,JSON.stringify([...known]))}catch{toast("Changes tracked for this session only")}
+  }
+  function compare(data){
+    if(!available && !data.offline && !data.partial && data.listings.length)remember(data);
+    const history=new Set([...known.values()].map(v=>v?.vin).filter(Boolean));
+    const saved=store.saved;
+    for(const x of all(data)){
+      delete x.huntChange;
+      if(!available||data.offline||data.partial)continue;
+      const prev=known.get(key(x)), next=record(x);
+      if(next.state==="Sold"){
+        if(saved.has(x.id)&&prev&&prev.state!=="Sold")x.huntChange="Saved listing closed";
+        continue;
+      }
+      if(!AzkaHunt.fresh(x,data.sourceSync)||partsReason(x)||dealerFinanceReason(x)||x.recheckRequired)continue;
+      if(!prev){
+        x.huntChange=next.vin&&history.has(next.vin)?"Possible relist · same VIN":"New to this device";
+      }else if(next.state!=="Verify" && prev.state==="Verify"){
+        x.huntChange="Now in main results";
+      }else if(next.price && prev.price && next.price<prev.price){
+        x.huntChange=(saved.has(x.id)?"Saved · ":"")+"Price down "+fmt$(prev.price-next.price);
+      }else if(saved.has(x.id)&&prev.state!==next.state){
+        x.huntChange="Saved · "+next.state;
+      }
+    }
+  }
+  return {compare,remember,all};
+})();
+function renderChanges(){
+  const hidden=store.hidden, visible=x=>x.huntChange&&!hidden.has(x.id);
+  const groups=[["all","Main",DATA.listings],["verify","Verify",DATA.verifyListings||[]],["sold","Closed",DATA.soldListings||[]]];
+  const bar=$("changes");
+  const counts=groups.map(([tab,label,rows])=>[tab,label,rows.filter(visible).length]).filter(entry=>entry[2]);
+  bar.hidden=!counts.length&&!FILTERS.changes;
+  bar.innerHTML=counts.length?'<strong>Since review</strong>'+counts.map(([tab,label,n])=>
+    '<button data-changed="'+tab+'">'+label+' ('+n+')</button>').join(''):'';
+  for(const b of bar.querySelectorAll("[data-changed]")){
+    b.onclick=()=>{
+      activeTab=b.dataset.changed;
+      FILTERS={...FILTER_DEFAULTS,changes:true};
+      saveFilters();render();
+    };
+  }
+  const shown=FILTERS.changes && !DATA.offline && !DATA.partial && activeTab!=="replies"?visibleListings().slice(0,window.__vdLimit||36):[];
+  if(shown.length){
+    const button=document.createElement("button");
+    button.textContent="Mark "+shown.length+" shown as reviewed";
+    button.onclick=()=>{
+      Discovery.remember(DATA,shown);
+      Discovery.compare(DATA);
+      if(!visibleListings().length){FILTERS.changes=false;saveFilters()}
+      render();
+    };
+    bar.appendChild(button);
+  }
+}
+
 function updateHistory(){
   const now = Date.now();
   for (const x of DATA.listings){
+    if(isAuction(x)||!AzkaHunt.price(x,false)) continue;
     const h = HISTORY[x.id];
     if (!h){
       HISTORY[x.id] = {first: now, last: now, price: x.price ?? null, prev: null};
@@ -2022,12 +2184,7 @@ function updateHistory(){
    verified from the source field named in postedAtSource. Never fall
    back to listedAt legacy data, fetchedAt, syncedAt, first/last seen,
    device history, last-updated, or auction/sale date. */
-function postedTime(x){
-  if (!x.postedAt || !x.postedAtSource) return null;
-  const t = Date.parse(x.postedAt);
-  if (isNaN(t) || t > Date.now()) return null;
-  return t;
-}
+function postedTime(x){ return AzkaHunt.time(x); }
 function listedTime(x){ return postedTime(x); }
 function timeAgo(x){
   const t = postedTime(x);
@@ -2049,7 +2206,7 @@ function timeAgo(x){
 }
 function listedLabel(x){
   const t = postedTime(x);
-  if (t == null) return x.postedAtApprox ? `Listed approx. ${x.postedAtApprox}` : "Listed time not shown by source";
+  if (t == null) return "Listed time not shown by source";
   const exact = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(t));
   return `Listed ${exact} (${timeAgo(x)})`;
 }
@@ -2084,7 +2241,7 @@ function partsReason(x){
     return "parts/part-out listing — not a confirmed whole car";
   }
   const partOutVehicle = /\bpart(?:ing|ed|s)?[ -]?out\b|\bparts car\b|\bfor parts\b|\bparts[ -]?only\b|\bonly parts\b/.test(text);
-  if (!isAuction(x) && x.price != null && Number(x.price) > 0 && Number(x.price) <= 500 && !partOutVehicle)
+  if (!isAuction(x) && x.price != null && Number(x.price) > 0 && Number(x.price) <= 500 && !partOutVehicle && x.wholeCarVerified!==true)
     return "very low non-auction price — likely part/bait, verify whole car";
   return null;
 }
@@ -2092,62 +2249,81 @@ function lowPriceSuspicion(x){
   return !isAuction(x) && x.price != null && Number(x.price) > 500 && Number(x.price) < 1000;
 }
 
-function dealScore(x){
-  const rows = (DATA.listings||[]).filter(y=>y.category===x.category && y.price>0 && !isAuction(y));
-  const prices = rows.map(y=>y.price).sort((a,b)=>a-b);
-  const med = prices.length ? prices[Math.floor(prices.length/2)] : null;
-  let score = 50;
-  if (med && x.price>0) score += Math.max(-35, Math.min(35, (1-x.price/med)*45));
-  const t = postedTime(x); if (t) score += Math.max(0, 12 - (Date.now()-t)/86400000*2);
-  if (x.distanceMiles!=null) score += Math.max(0, 10 - x.distanceMiles/80);
-  if (x.category==="prius-high-trim" || /prime (advanced|limited|xle|xse)|four touring|limited|xle/i.test(x.title||"")) score += 8;
-  if (/salvage|accident|wreck|damage|problem|mechanic|head gasket|needs|tow|no title|rebuilt/i.test([x.title,x.damage,x.catch].join(" "))) score += 7;
-  if (safeUrl(x.imageUrl)) score += 6; else score -= 12; // photo-first: missing-photo cars rank lower
-  if (phoneDigits(x.phone)) score += 3;
-  if (x.profitScore!=null) score = score*0.7 + x.profitScore*0.3;
-  score = Math.max(0, Math.min(100, Math.round(score)));
-  // Auction price is only the current bid, not final/all-in: cap score
-  // unless a verified all-in price (bid + fees) is on the row.
-  if (isAuction(x) && !auctionAllInVerified(x)) score = Math.min(score, 64);
-  if (partsReason(x) || lowPriceSuspicion(x) || isPartOutVehicle(x)) score = Math.min(score, 40);
-  return score;
+function recent(x,minutes){
+  const t=postedTime(x);
+  return t!==null && Date.now()-t<=minutes*60000;
 }
-function isPartOutVehicle(x){
-  let text=[x.title,x.catch,x.damage,...(Array.isArray(x.flags)?x.flags:[])].filter(Boolean).join(" ").toLowerCase();
-  text=text.replace(/\b(?:will not|won't|wont|not|never|no)\s+(?:be\s+)?part(?:ing|ed|s)?[ -]?out\b/g," ");
-  return /\bpart(?:ing|ed|s)?[ -]?out\b|\bparts car\b|\bfor parts\b|part-out vehicle/.test(text);
+function hasProblem(x){
+  const info=[x.title,x.damage,x.problem,x.titleStatus,x.description].join(" ").toLowerCase()
+    .replace(/\b(?:no|without) (?:known |reported )?(?:problem|accident|damage|issue)s?\b|not damaged|accident[- ]free|clean carfax/g,"");
+  return /salvage|accident|wreck|collision|damage|problem|mechanic|head gasket|needs |no title|rebuilt|blown|no[- ]start|not running|won.t start|bad (hybrid|engine|transmission)|airbags? deployed|front end|rear end|total loss/.test(info);
 }
+let scores=new WeakMap(), markets=new Map();
+function segment(x){
+  const name=String(x.title||"").replace(/^\d{4}\s+/,"").toLowerCase();
+  const model=x.category==="luxury-wrecked"?name.split(/\s+/).slice(0,2).join(" "):
+    x.category?.startsWith("prius")?(name.match(/prius(?: prime| v\b| c\b)?/)||["prius"])[0]:x.category;
+  const trim=name.match(/\b(four touring|four|advanced|limited|xse|xle|trd pro|trd|sr5|premium)\b/)?.[0]||x.trim||"base";
+  return [model,trim,titleGroup(x),hasProblem(x)].join("|");
+}
+function rebuildMarket(){
+  markets=new Map(); scores=new WeakMap();
+  for(const x of DATA.listings){
+    if(isAuction(x)||x.listingStatus!=="Available"||AzkaHunt.partOut(x)||!x.year||!(x.mileage>0)||titleGroup(x)==="unknown"||!(AzkaHunt.price(x,false)>=1000)) continue;
+    const key=segment(x);
+    if(!markets.has(key)) markets.set(key,[]);
+    markets.get(key).push(x);
+  }
+}
+function rating(x){
+  if(scores.has(x)) return scores.get(x);
+  const notes=[], auction=isAuction(x), price=AzkaHunt.price(x,auction);
+  const peers=(markets.get(segment(x))||[]).filter(y=>y!==x && Math.abs(y.year-x.year)<=2 &&
+    x.mileage>0 && Math.abs(y.mileage-x.mileage)<=50000).map(y=>y.price).sort((a,b)=>a-b);
+  let score=50, discount=false;
+  const add=(n,why)=>{score+=n;notes.push(why)};
+  if(!auction && price && peers.length>=3){
+    const mid=(peers[Math.floor(peers.length/2)]+peers[Math.floor((peers.length-1)/2)])/2;
+    const pct=Math.round((1-price/mid)*100);
+    discount=pct>=20;
+    add(Math.max(-30,Math.min(30,pct)),Math.abs(pct)+"% "+(pct>=0?"below":"above")+" median of "+peers.length+" similar asking prices");
+  }else notes.push(auction?"Auction amount is provisional":"Too few similar asking prices");
+  if(recent(x,60)) add(12,"Listed within an hour");
+  else if(recent(x,1440)) add(8,"Listed today or yesterday");
+  if(x.distanceMiles!=null && x.distanceMiles<=75) add(6,"Within 75 miles");
+  if(x.distanceMiles>500) add(-6,"Over 500 miles");
+  if(x.category==="prius-high-trim"||/\b(limited|xle|xse|advanced|four touring|trd pro)\b/i.test(x.title)) add(5,"Preferred trim");
+  if(!(x.mileage>0)) add(-6,"Mileage unknown");
+  else if(x.mileage>200000) add(-9,"Over 200k miles");
+  if(titleGroup(x)==="clean") add(5,"Clean title reported");
+  else add(titleGroup(x)==="notitle"?-20:-9,"Title risk or unknown");
+  if(hasProblem(x)) add(-4,"Check condition");
+  if(!AzkaHunt.photo(x)) add(-6,"Missing or expired photo");
+  if(Number.isFinite(x.sellerRating)&&x.sellerRating<3) add(-6,"Low seller rating");
+  if(auction) score=Math.min(score,64);
+  if(!price||(!auction&&price<1000)||isVerify(x)||isExplicitlySold(x)||AzkaHunt.partOut(x)) score=Math.min(score,40);
+  const result={score:Math.max(0,Math.min(100,score)),notes,discount};
+  scores.set(x,result);
+  return result;
+}
+function dealScore(x){return rating(x).score;}
 function isHot(x){
-  if (partsReason(x) || lowPriceSuspicion(x) || isPartOutVehicle(x)) return false;
-  if (isAuction(x) && !auctionAllInVerified(x)) return false;
-  return dealScore(x)>=75 && (postedTime(x)==null || Date.now()-postedTime(x)<7*86400000);
+  if (isExplicitlySold(x)||isVerify(x)||dealerFinanceReason(x)||partsReason(x)||DATA.offline||!navigator.onLine) return false;
+  const result=rating(x);
+  return AzkaHunt.hot({...x,valueVerified:result.discount},isAuction(x),DATA.sourceSync,result.score);
 }
 function soldLabel(x){
   const d = x.soldAt ? new Date(x.soldAt) : null;
-  const when = d && !isNaN(d) ? "Sold " + d.toLocaleString([], {month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}) : "Sold — date not shown by source";
+  const when = d && !isNaN(d) ? "Sold " + d.toLocaleString("en-US", {timeZone:"America/New_York",timeZoneName:"short",month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}) : "Sold — date not shown by source";
   return when + (x.soldSource ? " · " + x.soldSource : x.listingStatus ? " · status: " + x.listingStatus : "");
 }
 /* Facebook did not return this car in details/search recovery.
    Status unknown, NOT sold: Verify tab only, never main/Best/Latest. */
 function isVerify(x){
   if (!x || isExplicitlySold(x)) return false;
-  return !!partsReason(x) || x.verify === true
+  return x.verify === true || !!partsReason(x)
     || /^status unknown/i.test(String(x.listingStatus || ""))
     || /^details-not-returned/i.test(String(x.photoStatus || ""));
-}
-function dealBadge(x){
-  if (isExplicitlySold(x)) return `<span class="badge warn">✅ ${esc(soldLabel(x))}</span>`;
-  if (isVerify(x)) return `<span class="badge warn">⚠️ ${esc(x.verifyReason || (partsReason(x) ? "Parts excluded from main: " + partsReason(x) : "Facebook did not return — status unknown, not sold"))}</span>`;
-  if (isAuction(x) && !auctionAllInVerified(x))
-    return `<span class="badge warn">Auction score ${dealScore(x)}/100 capped · current bid, not final, fees extra</span>`;
-  return isHot(x) ? `<span class="badge new">🔥 HOT DEAL ${dealScore(x)}/100</span>`
-                  : `<span class="badge score">Deal ${dealScore(x)}/100</span>`;
-}
-function dealSmall(x){
-  if (isExplicitlySold(x)) return "✅ Sold";
-  if (isAuction(x) && !auctionAllInVerified(x))
-    return `Auction score ${dealScore(x)}/100 capped<br>*current bid, not final, fees extra`;
-  return `${isHot(x)?"🔥 HOT ":""}Deal ${dealScore(x)}/100`;
 }
 function sourceCheckedTime(x){
   const t = Date.parse(x.fetchedAt || x.lastSeenAt || "");
@@ -2168,6 +2344,8 @@ function isNew(x){
   return t != null && Date.now() - t < 24 * 3600000;
 }
 function priceDrop(x){
+  if(isAuction(x)||isVerify(x)||isExplicitlySold(x)||!AzkaHunt.price(x,false)) return null;
+  if(Number.isFinite(x.previousPrice)&&x.previousPrice>x.price) return x.previousPrice;
   const h = HISTORY[x.id];
   return (h && h.prev != null && x.price != null && x.price < h.prev)
     ? h.prev : null;
@@ -2181,10 +2359,10 @@ function hotAlerts(){ const a = DATA.hotDealAlerts || {};
 function alertCard(a){
   const place = [a.city, a.state].filter(Boolean).join(", ");
   const when = a.status === "messaged" ? a.messagedAt : (a.lastReplyAt || a.messagedAt);
-  const whenTxt = when ? new Date(when).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "";
-  const label = a.status === "new-reply" ? "🔔 New reply — full reply sent to Peace privately"
-    : a.status === "replied" ? "💬 Seller replied — details in Peace's chat"
-    : "✉️ Messaged — waiting for reply";
+  const whenTxt = when ? new Date(when).toLocaleString("en-US", {timeZone:"America/New_York",timeZoneName:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "";
+  const label = a.status === "new-reply" ? "🔔 New reply recorded"
+    : a.status === "replied" ? "💬 Reply recorded"
+    : "✉️ Previously messaged";
   return `<article class="card"><div class="body">
     <div class="pricerow"><div class="price">${a.price != null ? esc(fmt$(a.price)) : "Price in listing"}</div>
     <span class="scorepill ${a.status==="new-reply" ? "hot" : ""}">${esc(a.status)}</span></div>
@@ -2197,6 +2375,10 @@ function alertCard(a){
     </div></article>`;
 }
 
+function normalizeModel(value){
+  return String(value||"").toLowerCase().replace(/\b(?:pruis|pirus|pri[o]us|piruis)\b/g,"prius")
+    .replace(/\b(?:four|4)[ -]?runner\b/g,"4runner").replace(/\b(ct|lx)[ -]?(200h|570)\b/g,"$1$2");
+}
 function visibleListings(opts){
   opts = opts || {};
   const saved = store.saved, hidden = store.hidden;
@@ -2206,8 +2388,7 @@ function visibleListings(opts){
     : activeTab === "verify" ? (DATA.verifyListings || [])
     : activeTab === "saved" ? [...DATA.listings, ...(DATA.verifyListings || [])]
     : DATA.listings;
-  let rows = pool.filter(x => !hidden.has(x.id)
-    && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
+  let rows = pool.filter(x => !hidden.has(x.id));
   if (!opts.ignoreTab){
     if (activeTab === "sold" || activeTab === "verify") { /* own pool only */ }
     else if (activeTab === "saved") rows = rows.filter(x => saved.has(x.id));
@@ -2224,29 +2405,31 @@ function visibleListings(opts){
   }
   if (!(opts && opts.ignoreSale)) rows = rows.filter(saleMatches);
   if (FILTERS.savedOnly) rows = rows.filter(x => saved.has(x.id));
-  if (FILTERS.underOnly) rows = rows.filter(x => !x.aboveGuidance && x.price != null);
-  if (FILTERS.photoOnly) rows = rows.filter(x => safeUrl(x.imageUrl));
+  if (FILTERS.underOnly) rows = rows.filter(x => !x.aboveGuidance && AzkaHunt.price(x,isAuction(x)) != null);
+  if (FILTERS.photoOnly) rows = rows.filter(x => safeUrl(AzkaHunt.photo(x)));
   if (FILTERS.hotOnly) rows = rows.filter(isHot);
-  if (FILTERS.listed24) rows = rows.filter(x => postedTime(x)!=null && Date.now()-postedTime(x)<=86400000);
-  if (FILTERS.problemOnly) rows = rows.filter(x => /salvage|accident|wreck|damage|problem|mechanic|head gasket|needs|tow|no title|rebuilt/i.test([x.title,x.damage,x.catch,x.titleStatus].join(" ")));
+  if (FILTERS.minutes) rows=rows.filter(x=>recent(x,FILTERS.minutes));
+  if (FILTERS.changes) rows=rows.filter(x=>x.huntChange);
+  if (FILTERS.drops) rows=rows.filter(x=>priceDrop(x)!=null);
+  if (FILTERS.problemOnly) rows=rows.filter(hasProblem);
   if (FILTERS.highTrimOnly) rows = rows.filter(x => x.category==="prius-high-trim" || /prime (advanced|limited|xle|xse)|four touring|\blimited\b|\bxle\b|\bxse\b/i.test(x.title||""));
   if (FILTERS.hasPhone) rows = rows.filter(x => phoneDigits(x.phone));
   if (FILTERS.endingSoon) rows = rows.filter(x => {
-    const n = auctionDays(x); return n != null && n >= 0 && n <= 3;
+    const n = auctionDays(x); return n != null && n >= 0 && n <= 3 && !/passed/.test(auctionLabel(x));
   });
   if (!opts.ignoreSource && FILTERS.source !== "all") rows = rows.filter(x => sourceGroup(x) === FILTERS.source);
   if (FILTERS.title !== "all") rows = rows.filter(x => titleGroup(x) === FILTERS.title);
   // A set max excludes unknown price/distance: it cannot be verified under the cap.
   if (FILTERS.maxPrice < PRICE_MAX)
-    rows = rows.filter(x => x.price != null && x.price <= FILTERS.maxPrice);
+    rows = rows.filter(x => AzkaHunt.price(x,isAuction(x)) != null && x.price <= FILTERS.maxPrice);
   if (FILTERS.maxDist < DIST_MAX)
-    rows = rows.filter(x => x.distanceMiles != null && x.distanceMiles <= FILTERS.maxDist);
-  if (q) rows = rows.filter(x =>
+    rows = rows.filter(x => Number.isFinite(x.distanceMiles) && x.distanceMiles >= 0 && x.distanceMiles <= FILTERS.maxDist);
+  if (q) rows = rows.filter(x => AzkaHunt.codeMatch(x,q) || normalizeModel([x.title,x.model,x.trim].join(" ")).includes(normalizeModel(q)) ||
     [x.title, x.city, x.state, x.source, x.sourceName, x.titleStatus,
-     x.damage, x.phone, phoneLabel(x.phone), x.lotNumber, x.year, x.trim,
+     x.damage, x.problem, x.make, x.model, x.lotNumber, x.year, x.trim,
      x.category, x.sellerType, x.drivetrain, x.price]
       .join(" ").toLowerCase().includes(q));
-  return sortRows(rows, sortFor(activeTab));
+  return opts.ignoreSale || opts.ignoreSource ? rows : sortRows(rows, sortFor(activeTab));
 }
 
 function renderTabs(){
@@ -2257,7 +2440,7 @@ function renderTabs(){
     "luxury-wrecked": main.filter(x => x.category === "luxury-wrecked").length,
     verify: (DATA.verifyListings || []).filter(x => !hidden.has(x.id)).length,
     sold: (DATA.soldListings || []).filter(x => !hidden.has(x.id)).length,
-    replies: hotAlerts().newReplyCount || hotAlerts().messagedCount};
+    replies: hotAlerts().items.length};
   for (const x of main){
     const mk = modelOf(x);
     if (mk) counts["model-" + mk] = (counts["model-" + mk] || 0) + 1;
@@ -2271,7 +2454,11 @@ function renderTabs(){
       window.scrollTo({top:0, behavior:"smooth"});
     }));
   const active = document.querySelector(".tab.active");
-  if (active) active.scrollIntoView({block:"nearest", inline:"nearest"});
+  if (active) {
+    const rail=$("tabs");
+    if(active.offsetLeft<rail.scrollLeft || active.offsetLeft+active.offsetWidth>rail.scrollLeft+rail.clientWidth)
+      rail.scrollLeft=active.offsetLeft-12;
+  }
   renderModelBar();
 }
 function renderModelBar(){
@@ -2354,11 +2541,11 @@ function card(x, hero, idx){
   const place = [x.city, x.state].filter(Boolean).join(", ") || "Location not stated";
   const dist = x.distanceMiles == null ? "Distance not stated" :
     `~${x.distanceMiles} mi away`;
-  const imgUrl = safeUrl(x.imageUrl), adUrl = primaryUrl(x), mirUrl = mirrorUrl(x);
+  const imgUrl = safeUrl(AzkaHunt.photo(x)), adUrl = primaryUrl(x), mirUrl = mirrorUrl(x);
   const ph = phoneLabel(x.phone), phDigits = phoneDigits(x.phone);
   const imgInner = imgUrl
     ? photoImg(imgUrl, x.title, idx != null && idx < 6)
-    : `<div class="noimg">📷 No photo in feed<br>Tap to open listing</div>`;
+    : `<div class="noimg">📷 Photo unavailable<br>Tap to open listing</div>`;
   const img = adUrl ? `<a href="${esc(adUrl)}" target="_blank" rel="noopener" aria-label="Open listing">${imgInner}</a>` : imgInner;
   const drop = priceDrop(x);
   const auc = auctionLabel(x);
@@ -2366,11 +2553,14 @@ function card(x, hero, idx){
     : isVerify(x) ? "⚠️ Verify"
     : `${isHot(x) ? "🔥 HOT " : ""}${dealScore(x)}/100`;
   const badges = [
-    (!isExplicitlySold(x) && isNew(x)) ? `<span class="badge new">🆕 NEW</span>` : "",
-    isAuction(x) && !auctionAllInVerified(x) ? `<span class="badge warn">Auction · bid not final · fees extra</span>` : "",
+    isAuction(x) && AzkaHunt.indexed(x) ? '<span class="badge warn">Mirror data · verify all details on official lot</span>' : "",
+    x.huntChange?`<span class="badge new">${esc(x.huntChange)}</span>`:"",
+    (!isExplicitlySold(x) && isNew(x)) ? `<span class="badge new">Listed ≤24h</span>` : "",
+    !isExplicitlySold(x) && !AzkaHunt.fresh(x,DATA.sourceSync) ? '<span class="badge warn">Stale or unchecked · verify availability</span>' : "",
+    lowPriceSuspicion(x)?'<span class="badge warn">Very low price · verify</span>':"",
     auc ? `<span class="badge auction">${esc(auc)}</span>` : "",
     x.titleStatus ? `<span class="badge title">${esc(x.titleStatus)}</span>` : "",
-    /part(?:ing|ed|s)?[ -]?out|parts car|for parts/i.test([x.title,x.description,x.damage,x.catch,...(x.flags||[])].join(" ")) ? `<span class="badge warn">Part-out vehicle — verify complete vehicle/title</span>` : "",
+    AzkaHunt.partOut(x) ? `<span class="badge warn">Part-out vehicle — verify complete vehicle/title/whole-vehicle price</span>` : "",
     drop != null ? `<span class="badge drop">↓ Was ${fmt$(drop)}</span>` : "",
     x.aboveGuidance ? `<span class="badge warn">Above price guidance</span>` : "",
     ...(unknownYear(x) ? [`<span class="badge warn">Year unknown — verify 2006+</span>`] : []),
@@ -2386,7 +2576,7 @@ function card(x, hero, idx){
     <div class="ph">${img}</div>
     <div class="body">
       <div class="pricerow">
-        <div class="price ${x.aboveGuidance ? "above" : ""}">${esc(displayPrice(x))}</div>
+        <div class="price ${displayPrice(x).length>18?"long":""} ${x.aboveGuidance ? "above" : ""}">${esc(displayPrice(x))}</div>
         <span class="scorepill ${isHot(x) && !isExplicitlySold(x) && !isVerify(x) ? "hot" : ""}">${esc(score)}</span>
       </div>
       <div class="title">${esc(x.title || "Untitled listing")}</div>
@@ -2396,6 +2586,8 @@ function card(x, hero, idx){
         <span>🕐 <b>${esc(listedLabel(x))}</b></span>
         <span>${esc(String(x.source || "Source not stated").replace(/\s*\(synced from Muse\)\s*$/i, ""))} · ${esc(status)}</span>
         <span>${esc(fmtMi(x.mileage))}${x.drivetrain ? ` · ${esc(x.drivetrain)}` : ""} · Seller: ${esc(x.sellerType || "not stated")}${x.sellerRating ? ` · ★ ${esc(x.sellerRating)}` : ""}</span>
+        ${!isVerify(x)&&!isExplicitlySold(x)?`<details><summary>Why this score?</summary>${esc(rating(x).notes.join(" · "))}</details>`:""}
+        ${isHot(x)?`<details><summary>Private draft · messaging paused</summary>Hi, is your ${esc(x.title)} still available? Is the title in your name, and is it clean, salvage or rebuilt? Any accidents, warning lights or hybrid, engine or transmission problems? What is your lowest cash price and the general pickup area and time?</details>`:""}
         ${x.damage ? `<span>Problem: ${esc(x.damage)}</span>` : ""}
         ${x.auctionDate ? `<span>🏷 Auction ends: <b>${esc(auctionWhen(x))}</b>${x.lotNumber ? ` · Lot ${esc(x.lotNumber)}` : ""}</span>` : ""}
       </div>
@@ -2420,12 +2612,12 @@ function card(x, hero, idx){
 function renderLatest(){
   $("top3").innerHTML = "";
   if (activeTab === "luxury-wrecked"){
-    $("latest").innerHTML = `<div class="notice"><b>💥 2022+ Wrecked:</b> 2022–2027 BMW, Lexus, Mercedes-Benz and Toyota Corolla — wrecked, salvage/rebuilt, or engine/transmission/mechanical problem. Auction bid is not final; fees and tow extra. Mirror prices are labelled mirror — verify on the official lot page.</div>`;
+    $("latest").innerHTML = `<div class="notice"><b>💥 2022+ Wrecked:</b> 2022–2027 BMW, Lexus, Mercedes-Benz and Toyota Corolla — wrecked, salvage/rebuilt, or engine/transmission/mechanical problem. Auction bids can change. Mirror prices are labelled mirror — verify on the official lot page.</div>`;
   } else if (activeTab === "verify"){
-    $("latest").innerHTML = `<div class="notice"><b>Verify:</b> status unknown or parts excluded. These cars are not on the main page and are not marked sold.</div>`;
+    $("latest").innerHTML = `<div class="notice"><b>Verify:</b> Check seller, price, condition or availability. These leads are excluded from All cars and HOT.</div>`;
   } else if (activeTab === "replies"){
     const a = hotAlerts();
-    $("latest").innerHTML = `<div class="notice"><b>🔔 HOT-deal replies:</b> ${a.messagedCount} seller(s) messaged · ${a.replyCount} replied · ${a.newReplyCount} new. Full reply text is sent to Peace privately in chat — never published on this public page.</div>`;
+    $("latest").innerHTML = `<div class="notice"><b>🔔 HOT-deal replies:</b> ${a.messagedCount} seller(s) messaged · ${a.replyCount} replied · ${a.newReplyCount} new. Messaging paused. Historical activity only.</div>`;
   } else if (activeTab === "sold"){
     $("latest").innerHTML = `<div class="notice sold"><b>Sold:</b> only cars the source explicitly marked sold or ended.</div>`;
   } else $("latest").innerHTML = "";
@@ -2461,6 +2653,7 @@ function coverageRows(){
   for (const name of Object.keys(actual))
     if (!byName.has(name))
       byName.set(name, {source: name, status: "checked", synced: !!synced[name]});
+  for(const name of Object.keys(DATA.sourceSync||{})) if(!byName.has(name))byName.set(name,{source:name});
   const order = ["Facebook Marketplace","Copart","IAA","Craigslist","OfferUp",
     "eBay Motors","Cars.com","Autotrader","CarGurus"];
   return [...byName.values()]
@@ -2471,36 +2664,17 @@ function coverageRows(){
                  || a.source.localeCompare(b.source));
 }
 function plainCoverage(c){
-  const syncedCars = c.syncedCount > 0;
-  const auto = syncedCars || c.status === "checked";
-  let note;
-  if (syncedCars && c.source.startsWith("Facebook"))
-    note = "Private-seller Facebook cars synced automatically, with seller phone numbers when posted in the ad. Dealer/finance ads are excluded. Tap a green Call seller button on a card, or use the blue buttons above for a live Facebook search.";
-  else if (syncedCars && /^(Copart|IAA|SCA|AutoBidMaster|A Better Bid|RideSafely)/.test(c.source))
-    note = c.source + " auction lots synced automatically — seeing listings is public, bidding is your decision only. Fees and tow are extra. Tap buttons above open a live auction search.";
-  else if (syncedCars)
-    note = c.source + " private-seller cars synced automatically, with seller phone numbers when posted in the ad. Dealer/finance ads are excluded.";
-  else if (c.source === "Facebook Marketplace")
-    note = "No Facebook cars synced yet. Use the blue buttons above and open the ad.";
-  else if (auto)
-    note = "Searched automatically by this app every 30 minutes.";
-  else if (c.status === "manual")
-    note = "Tap a button above to search this site yourself.";
-  else
-    note = "This site blocks the app's automatic search robot and no cars from it are synced yet. Tap a button above to search it yourself — it opens already filled in.";
-  const lastSync = c.lastSuccessfulSync ? new Date(c.lastSuccessfulSync) : null;
-  const stale = c.status === "stale" || c.error
-    || (lastSync && Date.now() - lastSync.getTime() > 60*60*1000);
-  const syncNote = lastSync
-    ? ` Last successful sync: ${lastSync.toLocaleString()}${stale ? " — STALE" : ""}.`
-    : "";
-  const errNote = c.error ? ` Last attempt error: ${c.error}.` : "";
-  return {auto: auto && !stale, note: note + syncNote + errNote,
-          pill: stale && syncedCars ? "🟠 Stale sync"
-              : syncedCars ? "🟢 Automatic"
-              : auto ? "🟢 Automatic" : "🟡 Tap to search"};
+  const entry=DATA.sourceSync?.[c.source]||c;
+  const stamp=Date.parse(entry.lastSuccessfulSync);
+  const auto=!DATA.offline && AzkaHunt.fresh({sourceName:c.source},DATA.sourceSync);
+  const pill=entry.status==="blocked"?"Blocked":entry.status==="empty"&&Date.now()-stamp<=3600000?"Empty":auto?(entry.rawFound===0?"Empty":"Fresh"):Number.isFinite(stamp)?"Stale":"Not checked";
+  const when=Number.isFinite(stamp)?new Date(stamp).toLocaleString("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}):"unknown";
+  const all=DATA.listings.filter(x=>(x.sourceName||x.source)===c.source);
+  const photos=all.filter(x=>AzkaHunt.photo(x));
+  const soon=photos.filter(x=>Date.parse(x.imageExpiresAt)<=Date.now()+172800000);
+  return {auto,pill,note:`Last success ${when} · Found ${entry.rawFound??"—"} · Main ${all.length} · Photo links ${photos.length} · Expiring within 48h ${soon.length}`+
+    (entry.error?" · "+entry.error:pill==="Stale"?" · Last check is old or incomplete":"")};
 }
-
 function renderCoverage(){
   const rows = coverageRows();
   $("coverage").innerHTML = rows.length ? rows.map(c => {
@@ -2551,6 +2725,10 @@ function renderSortBar(count, rows){
     note = ` · ${timed} with listed time first, ${rows.length-timed} time-not-shown after`;
   } else if (cur === "distance") note = " · miles from ZIP 30168";
   const filters = activeFilterCount();
+  if (activeTab==="verify"){
+    const recent=rows.filter(x=>{const at=postedTime(x);return at!==null && Date.now()-at<=3600000;}).length;
+    if(recent) note+=" · "+recent+" listed in the past hour";
+  }
   $("resultsMeta").textContent =
     `${count} car${count === 1 ? "" : "s"} · ${sortLabel(cur)}${note}` +
     (filters ? ` · ${filters} filter${filters===1?"":"s"} on` : "");
@@ -2631,8 +2809,7 @@ async function copyText(text){
 }
 async function shareCar(x){
   const place = [x.city, x.state].filter(Boolean).join(", ");
-  const text = `${displayPrice(x)} — ${x.title}${place ? " · " + place : ""}` +
-               (phoneLabel(x.phone) ? ` · Seller: ${phoneLabel(x.phone)}` : "");
+  const text = `${displayPrice(x)} — ${x.title}${place ? " · " + place : ""}`;
   const url = primaryUrl(x);
   if (!url){ toast("No ad link for this car"); return; }
   if (navigator.share){
@@ -2644,20 +2821,33 @@ async function shareCar(x){
 }
 
 function render(){
-  renderTabs(); renderLatest(); renderCoverage(); renderTapLinks();
+  $("tools").classList.toggle("replies",activeTab==="replies");
+  $("ageWindow").value=String(FILTERS.minutes);
+  const urgent=(DATA.verifyListings||[]).filter(x=>recent(x,60)&&!store.hidden.has(x.id)).length;
+  $("urgent").hidden=!urgent;
+  $("urgent").textContent=urgent+" to verify · last hour";
+  $("resetHunt").hidden=!activeFilterCount();
+  const labels=Array.from(document.querySelectorAll("[data-chip]")).filter(b=>FILTERS[b.dataset.chip]).map(b=>b.textContent);
+  if(FILTERS.changes) labels.push("Changes since review");
+  if(FILTERS.q) labels.push(FILTERS.q);
+  if(FILTERS.title!=="all") labels.push(FILTERS.title);
+  if(FILTERS.source!=="all") labels.push(FILTERS.source);
+  if(FILTERS.maxPrice<PRICE_MAX) labels.push("Up to "+fmt$(FILTERS.maxPrice));
+  if(FILTERS.maxDist<DIST_MAX) labels.push(FILTERS.maxDist+" mi");
+  $("activeSummary").textContent=labels.join(" · ");
+  renderChanges(); renderTabs(); renderLatest(); renderCoverage(); renderTapLinks();
   const rows = activeTab === "replies" ? [] : visibleListings();
   renderSortBar(activeTab === "replies" ? hotAlerts().messagedCount : rows.length, rows);
   renderFilterBar(activeTab === "replies" ? hotAlerts().messagedCount : rows.length);
   if (activeTab === "replies"){
     const items = hotAlerts().items;
+    $("resultsMeta").textContent=items.length+" contacts · "+hotAlerts().replyCount+" replied · messaging paused";
     $("grid").innerHTML = items.map(alertCard).join("");
     const empty = $("empty");
     empty.hidden = items.length > 0;
-    if (!items.length) empty.innerHTML = "<b>No HOT-deal sellers messaged yet.</b><br>When a HOT deal is messaged, its status will show here. Replies are sent to Peace privately in chat.";
+    if (!items.length) empty.innerHTML = "<b>No saved contact activity.</b><br>Messaging is paused. Reply status unknown.";
     initPhotos(document); return;
   }
-  // Best-deal hero stays on All cars: the highest profit-score car in
-  // view gets the hero card, wherever Newest-first sorting puts it.
   const limit = window.__vdLimit || 36;
   $("grid").innerHTML = rows.slice(0, limit).map((x, i) => card(x, false, i)).join("") +
     (rows.length > limit
@@ -2676,6 +2866,11 @@ function render(){
       ? "<b>Nothing to verify.</b><br>All checked cars are on the main page or Sold tab."
       : "<b>No cars match.</b><br>Try another tab or clear the filters." +
         `<br><button id="emptyClear">Clear filters</button>`;
+    if(activeFilterCount()) empty.innerHTML='<b>No cars match these filters.</b><br><button id="emptyClear">Clear filters</button>';
+    else if(activeTab==="all" && DATA.verifyListings?.length) {
+      empty.innerHTML='<b>No verified matches.</b><br>Check source status or review leads.<br><button id="viewVerify">Open Verify</button>';
+      $("viewVerify").onclick=()=>{activeTab="verify";render();};
+    }
     const ec = $("emptyClear");
     if (ec) ec.addEventListener("click", () => {
       FILTERS = {...FILTER_DEFAULTS}; saveFilters(); render();
@@ -2705,54 +2900,90 @@ function render(){
 function statusText(){
   const when = DATA.facebookSyncedAt || DATA.generatedAt;
   const updated = when
-    ? new Date(when).toLocaleString([], {month:"short", day:"numeric",
+    ? new Date(when).toLocaleString("en-US", {timeZone:"America/New_York",timeZoneName:"short",month:"short", day:"numeric",
         hour:"numeric", minute:"2-digit"})
     : "not yet";
-  return `<b>${DATA.listings.length} cars</b> · Updated ${esc(updated)}` +
+  return (DATA.offline?"Offline copy · ":DATA.partial?"Partial data · ":"")+`<b>${DATA.listings.length} cars</b> · Snapshot ${esc(updated)}` +
     ` · Verify ${(DATA.verifyListings || []).length}` +
     ` · Sold ${(DATA.soldListings || []).length}` +
     (hotAlerts().newReplyCount ? ` · 🔔 ${hotAlerts().newReplyCount} new seller repl${hotAlerts().newReplyCount===1?"y":"ies"}` : "");
 }
 
+function listingKeys(x,withVin=true){
+  const src=String(x.sourceName||x.source||"").split(" (")[0].toLowerCase();
+  const keys=[];
+  if(x.id)keys.push("id:"+src+":"+x.id);
+  const link=primaryUrl(x);
+  if(link)keys.push("url:"+link.split(/[?#]/)[0].replace(/\/$/,""));
+  if(isAuction(x)&&x.lotNumber)keys.push("lot:"+src+":"+x.lotNumber);
+  const vin=String(x.vin||"").toUpperCase();
+  if(withVin && /^[A-HJ-NPR-Z0-9]{17}$/.test(vin) && new Set(vin).size>3)keys.push("vin:"+vin);
+  return keys;
+}
+function observed(x){
+  return Date.parse(x.lastCheckedAt||x.verifyAt||x.fetchedAt||x.syncedAt)||0;
+}
 function dedupeListings(rows){
-  /* Same car from two feeds (or relisted with tracking params) shows
-     once — the richer copy (phone, photo, profit) wins. */
-  const normUrl = u => String(u || "").split(/[?#]/)[0].replace(/\/$/, "").toLowerCase();
-  const richness = x => (phoneDigits(x.phone) ? 4 : 0)
-    + (safeUrl(x.imageUrl) ? 2 : 0) + (x.profitScore != null ? 1 : 0)
-    + (postedTime(x) != null ? 8 : 0);
-  const byKey = new Map();
-  for (const x of rows){
-    if (!x || (!x.url && !x.id)) continue;
-    const keys = [];
-    if (normUrl(x.url)) keys.push("u:" + normUrl(x.url));
-    if (x.id) keys.push("i:" + x.id);
-    if (x.lotNumber && /copart|iaa|autobidmaster|ridesafely|better bid/i.test(String(x.sourceName || x.source || "")))
-      keys.push("lot:" + x.lotNumber);
-    if (x.title && x.price != null && x.city)
-      keys.push("t:" + [x.title, x.price, x.city, x.state]
-        .join("|").toLowerCase().replace(/\s+/g, " "));
-    const hitKey = keys.find(k => byKey.has(k));
-    if (!hitKey){ for (const k of keys) byKey.set(k, x); continue; }
-    const prev = byKey.get(hitKey);
-    if (richness(x) > richness(prev)){
-      for (const [k, v] of byKey) if (v === prev) byKey.set(k, x);
-      for (const k of keys) byKey.set(k, x);
-    } else {
-      for (const k of keys) if (!byKey.has(k)) byKey.set(k, prev);
+  const byKey=new Map();
+  for(const x of rows){
+    if(!x||!x.id||!primaryUrl(x))continue;
+    const keys=listingKeys(x);
+    const hits=new Set(keys.map(k=>byKey.get(k)).filter(Boolean));
+    let best=x;
+    for(const older of hits){
+      if(isExplicitlySold(older) || (!isExplicitlySold(best) && observed(older)>=observed(best)))best=older;
     }
+    if(hits.size)for(const [key,row] of byKey)if(hits.has(row))byKey.set(key,best);
+    for(const key of keys)byKey.set(key,best);
   }
   return [...new Set(byKey.values())];
 }
-
+function partition(data,fb,auto){
+  const parts=[...(fb?.partsExcludedListings||[]),...(auto?.partsExcludedListings||[])];
+  const excludedKeys=new Set(parts.flatMap(x=>listingKeys(x,false)));
+  const pool=dedupeListings([
+    ...data.soldListings.map(x=>isExplicitlySold(x)?x:{...x,verify:true,verifyReason:"Closed status needs evidence"}),
+    ...data.verifyListings.map(x=>({...x,verify:true})),
+    ...data.listings
+  ]);
+  const active=pool.filter(x=>!isAccord(x)&&!beforeMinYear(x)&&
+    !listingKeys(x,false).some(k=>excludedKeys.has(k)) &&
+    !/certificate[ -]of[ -]destruction|non[ -]?repairable|not repairable for road/i.test([x.title,x.titleStatus,x.damage,x.catch].join(" ")));
+  const screened=filterDealerFinance(active.filter(x=>!isExplicitlySold(x)&&!isVerify(x)));
+  const keep=new Set(screened.kept);
+  data.listings=[];data.soldListings=[];data.verifyListings=[];
+  data.partsExcludedListings=parts;
+  for(const x of active){
+    if(!Array.isArray(x.flags)) x.flags=[];
+    if(isExplicitlySold(x)){
+      if(!partsReason(x))data.soldListings.push(x);
+      continue;
+    }
+    if(!Number.isFinite(x.distanceMiles)||x.distanceMiles<0||String(x.distanceFromZip||"30168")!=="30168")x.distanceMiles=null;
+    if(x.distanceMiles>RADIUS_MILES)continue;
+    const blocked=dealerFinanceReason(x);
+    const base=eligibilityReason(x);
+    if(base==="dead/service listing")continue;
+    const scope=/^(prius-2010-2016|prius-2017-20[0-9]{2}|prius-high-trim|4runner|ct200h|lx570|luxury-wrecked)$/.test(x.category) &&
+      !(x.category.startsWith("prius") && yr(x)!=null && yr(x)<2010);
+    const why=(!scope?"Check model and year":null)||partsReason(x)||blocked||(isVerify(x)?x.verifyReason||"Recheck listing":!keep.has(x)?"Check repeat seller":null)
+      ||base||AzkaHunt.reason(x,isAuction(x),data.sourceSync);
+    if(why){
+      x.verify=true;
+      x.verifyReason=why;
+      if(blocked){x.price=null;x.priceLabel="Check full price";}
+      data.verifyListings.push(x);
+    }else data.listings.push(x);
+  }
+  data.excludedDealerFinance=screened.excluded;
+}
 function eligibilityReason(x){
   const text = [x.title, x.damage, x.catch, x.titleStatus, x.priceLabel]
     .join(" ").toLowerCase();
   if (/not a car sale|service ad|official copart lot returned 404|lot reported gone\/404|ended\/removed/.test(text))
     return "dead/service listing";
-  if (/certificate of destruction/.test(text)) return "certificate of destruction";
-  if (x.category === "ct200h" && x.price != null && x.price > 4500)
-    return "CT 200h over $4,500 cap";
+  if (/certificate[ -]of[ -]destruction|non[ -]?repairable|not repairable for road/.test(text)) return "certificate of destruction";
+
   if (x.category === "lx570" && !isAuction(x)
       && /very clean|good tires/.test(text)
       && !/accident|wreck|front end|rear end|collision|flood|non[- ]running|engine issue/.test(text))
@@ -2774,11 +3005,12 @@ function eligibilityReason(x){
   if (isAuction(x) && x.auctionDate){
     const raw = String(x.auctionDate);
     const moment = new Date(raw);
+    if (isNaN(moment)) return "Check auction date";
     if (!isNaN(moment)){
       const hasTime = /T\d{2}:\d{2}/.test(raw);
       const today = new Date(); today.setHours(0,0,0,0);
       if ((hasTime && moment.getTime() < Date.now())
-          || (!hasTime && moment.getTime() < today.getTime()))
+          || (!hasTime && auctionDays(x)<0))
         return "past auction";
     }
   }
@@ -2786,13 +3018,19 @@ function eligibilityReason(x){
 }
 
 async function loadData(manual){
+  if (!$("pinLock").hidden || $("searchBtn").disabled) return;
+  const previous=DATA;
   const btn = $("searchBtn");
   btn.disabled = true;
   $("status").textContent = manual ? "Searching — loading the newest cars…" : "Loading latest cars…";
   const getJson = async path => {
-    const r = await fetch(path + "?v=47&t=" + Date.now(), {cache: "no-store"});
+    const r = await fetch(path + "?v=51&t=" + Date.now(), {cache: "no-store"});
     if (!r.ok) throw new Error(path + " " + r.status);
-    return r.json();
+    const feed=await r.json();
+    if(!Array.isArray(feed?.listings)||["coverage","soldListings","verifyListings","partsExcludedListings"].some(k=>feed[k]!=null&&!Array.isArray(feed[k]))||!Number.isFinite(Date.parse(feed.generatedAt))) throw Error("Unreadable feed");
+    feed.etag=r.headers?.get("etag");
+    feed.offline=r.headers?.get("X-Azka-Offline")==="1";
+    return feed;
   };
   // Independent: if one file fails, the other still shows its cars.
   const [autoR, syncR] = await Promise.allSettled([
@@ -2802,6 +3040,8 @@ async function loadData(manual){
     const fb = syncR.status === "fulfilled" ? syncR.value : null;
     if (!auto && !fb) throw new Error("both data files failed");
     DATA = auto || {listings: [], verifyListings: [], soldListings: [], coverage: [], top3HighTrim: [], generatedAt: null};
+    DATA.etags={facebook:fb?.etag,listings:auto?.etag};
+    DATA.huntAutoTime = auto?.generatedAt || null;
     DATA.syncedSources = [];
     const payloadExcluded =
       (Number(auto && auto.excludedDealerFinance) || 0) +
@@ -2825,80 +3065,40 @@ async function loadData(manual){
           !syncedSources.has(String(c.source || "")
             .replace(/\s*\(synced from Muse\)\s*$/i, "").trim()))];
       }
-      const ht = (fb.listings || []).filter(x =>
-        x.category === "prius-high-trim" && x.price)
-        .sort((a,b) => (b.profitScore||0) - (a.profitScore||0)).slice(0, 3);
-      if (ht.length && !(DATA.top3HighTrim || []).length) DATA.top3HighTrim = ht;
     } else {
       DATA.listings = dedupeListings(DATA.listings || []);
     }
     // Private sellers + auctions only, enforced again on the page so
     // dealer/finance cars in older data files never show.
-    const dealerFiltered = filterDealerFinance(DATA.listings);
-    const soldFromFeeds = dealerFiltered.kept.filter(x =>
-      isExplicitlySold(x) && !isAccord(x) && !beforeMinYear(x)
-      && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
-    DATA.partsExcludedListings = dedupeListings([
-      ...((fb && fb.partsExcludedListings) || []),
-      ...((auto && auto.partsExcludedListings) || []),
-      ...(DATA.soldListings || []).filter(x => partsReason(x))]);
-    DATA.soldListings = dedupeListings([...(DATA.soldListings || []), ...soldFromFeeds])
-      .filter(x => isExplicitlySold(x) && !partsReason(x) && !isAccord(x) && !beforeMinYear(x)
-        && !dealerFinanceReason(x)
-        && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
-    const verifyFromFeeds = dealerFiltered.kept.filter(x =>
-      isVerify(x) && !isAccord(x) && !beforeMinYear(x)
-      && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
-    for (const x of verifyFromFeeds)
-      if (partsReason(x) && !x.verifyReason)
-        x.verifyReason = "Parts excluded from main: " + partsReason(x);
-    DATA.verifyListings = dedupeListings([...(DATA.verifyListings || []), ...verifyFromFeeds])
-      .filter(x => isVerify(x) && !isAccord(x) && !beforeMinYear(x)
-        && !dealerFinanceReason(x)
-        && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
-    DATA.listings = dealerFiltered.kept.filter(x =>
-      !isAccord(x) && !beforeMinYear(x)
-      && !isExplicitlySold(x) && !isVerify(x)
-      && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES
-      && !eligibilityReason(x));
-    for (const x of DATA.listings)
-      if (x.category === "prius-high-trim" && isAuction(x))
-        x.category = "prius-2017-2026";
-    DATA.excludedDealerFinance = dealerFiltered.excluded + payloadExcluded;
-    const keptIds = new Set(DATA.listings.map(x => String(x.id)));
-    const keptUrls = new Set(DATA.listings.map(x => primaryUrl(x)).filter(Boolean));
-    DATA.top3HighTrim = (DATA.top3HighTrim || []).filter(x =>
-      !isAccord(x) && !beforeMinYear(x) && !dealerFinanceReason(x)
-      && (keptIds.has(String(x.id)) || keptUrls.has(primaryUrl(x))));
+    DATA.offline=!!(auto?.offline||fb?.offline);
+    DATA.partial=!fb||!auto;
+    DATA.sourceSync={};
+    for(const entry of [...(auto?.coverage||[]),...(fb?.coverage||[])]){
+      DATA.sourceSync[entry.source]={...entry,lastSuccessfulSync:entry.lastSuccessfulSync||(entry.status==="checked"?entry.checkedAt:null)};
+    }
+    for(const sources of [auto?.sourceSync,fb?.sourceSync]){
+      for(const [name,event] of Object.entries(sources||{})){
+        const prev=DATA.sourceSync[name];
+        if(!prev || !(Date.parse(prev.lastAttempt||prev.checkedAt)>Date.parse(event.lastAttempt||event.checkedAt))) DATA.sourceSync[name]=event;
+      }
+    }
+    if(DATA.offline) for(const entry of Object.values(DATA.sourceSync)) entry.status="stale";
+    partition(DATA,fb,auto);
+    DATA.excludedDealerFinance+=payloadExcluded;
+    rebuildMarket();
+    Discovery.compare(DATA);
+    if(FILTERS.changes&&!Discovery.all(DATA).some(x=>x.huntChange)){FILTERS.changes=false;saveFilters();}
     updateHistory();
     render();
     $("status").innerHTML = statusText();
-    if (manual) maybeTriggerWorkflow();
+    $("huntUpdates").hidden=true;
   } catch(e){
-    $("status").textContent =
-      "Could not load the latest cars yet — the tap-to-search buttons below still work.";
+    DATA=previous; DATA.offline=true; rebuildMarket();
+    $("status").textContent="Refresh failed. Showing the last loaded results. Try again.";
     render();
   } finally { btn.disabled = false; }
 }
 
-/* Optional: if Pashtunzai later saves a GitHub token + repo in this device's
-   browser storage (keys vd-gh-token / vd-gh-repo), the Search button also
-   starts a fresh GitHub Actions run. No token is ever in the code. */
-async function maybeTriggerWorkflow(){
-  const token = localStorage.getItem("vd-gh-token");
-  const repo = localStorage.getItem("vd-gh-repo");
-  if (!token || !repo) return;
-  try {
-    const r = await fetch(
-      `https://api.github.com/repos/${repo}/actions/workflows/search.yml/dispatches`,
-      {method: "POST",
-       headers: {"Authorization": "Bearer " + token,
-                 "Accept": "application/vnd.github+json"},
-       body: JSON.stringify({ref: "main"})});
-    if (r.ok || r.status === 204)
-      $("status").innerHTML += " Fresh search started — tap again in ~2 minutes.";
-  } catch(e){ /* silent: scheduled search still runs */ }
-}
 
 /* Install hint, only when not already running as an installed app. */
 function installHint(){
@@ -2925,6 +3125,9 @@ function setHeadHeight(){
 }
 window.addEventListener("resize", setHeadHeight);
 
+$("ageWindow").addEventListener("change",()=>{FILTERS.minutes=Number($("ageWindow").value);saveFilters();render();});
+$("urgent").onclick=()=>{activeTab="verify";FILTERS={...FILTER_DEFAULTS,minutes:60};saveFilters();applySort("newest");};
+$("resetHunt").onclick=()=>$("clearFilters").click();
 $("searchBtn").addEventListener("click", () => loadData(true));
 $("sortSelect").addEventListener("change", () => applySort($("sortSelect").value));
 $("q").addEventListener("input", () => {
@@ -2986,22 +3189,81 @@ setHeadHeight(); installHint();
 /* Cars load only after the PIN lock opens (or right away on a
    remembered device / when no PIN is set). */
 let pinDataStarted = false;
+// Monitor saved snapshots only. Do not contact marketplaces or dispatch workflows.
+const huntTags=new Map();
+let huntChecking=false, huntLast=0;
+async function huntCheck(){
+  const lock=$("pinLock");
+  if (!pinDataStarted || !lock || lock.getClientRects().length || document.hidden ||
+      !navigator.onLine || huntChecking || $("searchBtn").disabled ||
+      Date.now()-huntLast<60000) return;
+  huntChecking=true;
+  huntLast=Date.now();
+  try {
+    const files=["facebook","listings"];
+    const updates=await Promise.allSettled(files.map(async name=>{
+      const path="data/"+name+".json";
+      const meta=await fetch(path,{method:"HEAD",cache:"no-cache"});
+      const stamp=meta.headers.get("etag");
+      if(meta.ok && stamp && huntTags.get(name)===stamp) return false;
+      const r=await fetch(path,{cache:"no-cache"});
+      if(!r.ok) throw Error("Feed unavailable");
+      const feed=await r.json();
+      if(!Array.isArray(feed.listings)||feed.offline||r.headers?.get("X-Azka-Offline")) throw Error("Invalid feed");
+      const old=name==="facebook"?DATA.facebookSyncedAt:DATA.huntAutoTime;
+      const newer=Date.parse(feed.generatedAt)> (Date.parse(old)||0) || (stamp && DATA.etags?.[name] && stamp!==DATA.etags[name]);
+      if (!newer && stamp) huntTags.set(name,stamp);
+      return newer;
+    }));
+    const bar=$("huntUpdates");
+    if (!$("pinLock").hidden || document.hidden) return;
+    const changed=updates.some(x=>x.status==="fulfilled" && x.value);
+    const failed=updates.some(x=>x.status==="rejected");
+    bar.hidden=!changed && !failed;
+    bar.textContent=changed?"Updated listings · tap to review changes":failed?"Update check incomplete · retry":"";
+  } finally { huntChecking=false; }
+}
+const huntButton=document.createElement("button");
+huntButton.id="huntUpdates";
+huntButton.type="button";
+huntButton.className="clearbtn";
+huntButton.hidden=true;
+huntButton.setAttribute("aria-live","polite");
+huntButton.onclick=()=>{huntButton.hidden=true;loadData(false);};
+$("status").after(huntButton);
+document.addEventListener("visibilitychange",huntCheck);
+setInterval(huntCheck,120000);
 initPinLock(() => {
-  if (pinDataStarted) return;
+  if (pinDataStarted) { huntCheck(); return; }
   pinDataStarted = true;
   loadData(false);
 });
-setInterval(() => { if (DATA.generatedAt) $("status").innerHTML = statusText(); }, 60000);
+setInterval(() => { if (!pinDataStarted || !$("pinLock").hidden || document.hidden) return;
+  const stale=DATA.listings.filter(x=>!AzkaHunt.fresh(x,DATA.sourceSync));
+  if(stale.length){
+    const expired=new Set(stale);
+    DATA.listings=DATA.listings.filter(x=>!expired.has(x));
+    DATA.verifyListings.push(...stale.map(x=>({...x,huntChange:null,verify:true,verifyReason:"Source needs recheck"})));
+    rebuildMarket();
+  }
+  if(DATA.generatedAt||DATA.facebookSyncedAt)$("status").innerHTML=statusText();
+  if(stale.length || FILTERS.minutes || FILTERS.hotOnly || document.querySelector(".scorepill.hot")){
+    scores=new WeakMap();render();
+  } else {
+    const n=(DATA.verifyListings||[]).filter(x=>recent(x,60)&&!store.hidden.has(x.id)).length;
+    $("urgent").hidden=!n;
+    $("urgent").textContent=n+" to verify · last hour";
+  } }, 60000);
 
 if ("serviceWorker" in navigator){
   let vdSwReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v49-reloaded")) return;
+    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v51-reloaded")) return;
     vdSwReloaded = true;
-    sessionStorage.setItem("vd-sw-v49-reloaded", "1");
+    sessionStorage.setItem("vd-sw-v51-reloaded", "1");
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=49", {updateViaCache: "none"})
+  navigator.serviceWorker.register("sw.js?v=51", {updateViaCache: "none"})
     .then(reg => { reg.update().catch(() => {});
       if (reg.waiting) reg.waiting.postMessage({type: "SKIP_WAITING"});
       reg.addEventListener("updatefound", () => {
