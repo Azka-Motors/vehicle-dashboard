@@ -73,12 +73,6 @@ QUERIES = [
     ("ct200h", "lexus ct 200h"),
     ("ct200h", "lexus ct200h salvage"),
     ("ct200h", "ct 200h hybrid needs work"),
-    ("accord-2020-2022", "honda accord 2020"),
-    ("accord-2020-2022", "honda accord 2021"),
-    ("accord-2020-2022", "honda accord 2022"),
-    ("accord-2020-2022", "honda accord salvage"),
-    ("accord-2020-2022", "honda accord accident"),
-    ("accord-2020-2022", "honda accord rebuilt title"),
 ]
 
 # Craigslist city subdomains that can fall within 800 mi of ZIP 30168.
@@ -561,12 +555,7 @@ def classify(raw):
     drivetrain = None
 
     if is_accord:
-        # Honda Accord 2020-2022 only, accident/problem OK, good price.
-        if not year or not (2020 <= year <= 2022):
-            return None
-        category = "accord-2020-2022"
-        if real_price and real_price > 16000:
-            flags.append("above guidance (Accord cap $16,000)")
+        return None  # Accord removed by owner
     elif is_ct:
         # Lexus CT 200h, 2010 and up (US model years 2011-2017).
         # Any condition; problem cars especially wanted, guidance $4,500.
@@ -658,7 +647,7 @@ def classify(raw):
     # miles score higher; title risk and distance pull it down.
     score = None
     if real_price:
-        cap = 16000 if is_accord else 4500 if is_ct else 8000 if (is_prius and year and year >= 2016) else \
+        cap = 4500 if is_ct else 8000 if (is_prius and year and year >= 2016) else \
             3000 if is_prius else 7000
         score = 55
         score += max(-25, min(30, round((cap - real_price) / max(cap, 1) * 40)))
@@ -1126,10 +1115,6 @@ def facebook_links():
          "url": link("lexus lx 570 salvage")},
         {"category": "ct200h", "label": "Facebook: Lexus CT 200h (2010+)",
          "url": link("lexus ct 200h", 4500)},
-        {"category": "accord-2020-2022", "label": "Facebook: Honda Accord 2020-2022 accident / salvage",
-         "url": link("honda accord salvage", 16000)},
-        {"category": "accord-2020-2022", "label": "Facebook: Honda Accord 2021 / 2022",
-         "url": link("honda accord 2022", 16000)},
         {"category": "ct200h", "label": "Facebook: CT 200h salvage / problem",
          "url": link("ct 200h salvage", 4500)},
     ]
