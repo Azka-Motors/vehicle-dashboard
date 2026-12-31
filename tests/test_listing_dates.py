@@ -160,3 +160,16 @@ class AccordRemovedTest(unittest.TestCase):
         from sync_facebook import category_for
         self.assertEqual(category_for({"title":"2022 Honda Accord Hybrid EX-L","year":2022,"category":"accord"}), "accord-removed")
         self.assertEqual(category_for({"title":"2019 Honda Accord","year":2019}), "accord-removed")
+
+class MinYear2006Test(unittest.TestCase):
+    def test_before_2006_excluded_unknown_flagged(self):
+        import sys
+        sys.path.insert(0, "scripts")
+        from sync_facebook import year_of, _eligibility_reason, MIN_YEAR
+        self.assertEqual(MIN_YEAR, 2006)
+        self.assertEqual(year_of({"title": "01 4Runner"}), 2001)
+        self.assertEqual(year_of({"title": "2005 Toyota 4Runner"}), 2005)
+        self.assertIsNone(year_of({"title": "Toyota 4runner"}))
+        self.assertIn("before 2006", _eligibility_reason({}, {"title": "2005 Toyota 4Runner", "year": 2005, "category": "4runner"}))
+        self.assertIsNone(_eligibility_reason({}, {"title": "Toyota 4runner", "year": None, "category": "4runner"}))
+        self.assertIsNone(_eligibility_reason({}, {"title": "2006 Toyota 4Runner", "year": 2006, "category": "4runner"}))
