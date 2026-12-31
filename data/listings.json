@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-31T02:13:57Z",
-  "startedAt": "2026-12-31T02:13:53Z",
+  "generatedAt": "2026-12-31T06:15:42Z",
+  "startedAt": "2026-12-31T06:15:38Z",
   "base": "Austell, GA 30168",
   "baseZip": "30168",
   "radiusMiles": 800,
-  "searchSeconds": 3.6,
+  "searchSeconds": 4.1,
   "excludedDealerFinance": 0,
   "note": "Private sellers and auctions only \u2014 dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Only known distances within 800 miles of ZIP 30168 are kept. postedAt is the verified original source posting time or null; fetchedAt is separate. No seller is messaged and nothing is bid on, ever.",
   "listings": [
@@ -38,7 +38,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2026-12-31T02:13:55Z",
+      "fetchedAt": "2026-12-31T06:15:39Z",
       "syncedAt": null,
       "auctionDate": null,
       "isAuction": false,
@@ -64,17 +64,17 @@
       "queriesRun": 1,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-31T02:13:57Z"
+      "checkedAt": "2026-12-31T06:15:42Z"
     },
     {
       "source": "OfferUp",
       "status": "checked",
       "listingsKept": 1,
-      "rawFound": 162,
+      "rawFound": 208,
       "queriesRun": 36,
-      "pagesLoaded": 23,
+      "pagesLoaded": 25,
       "note": "Searched automatically; unknown-distance cars and cars outside 800 miles of ZIP 30168 are dropped",
-      "checkedAt": "2026-12-31T02:13:57Z"
+      "checkedAt": "2026-12-31T06:15:42Z"
     },
     {
       "source": "eBay Motors",
@@ -84,7 +84,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-31T02:13:57Z"
+      "checkedAt": "2026-12-31T06:15:42Z"
     },
     {
       "source": "Copart",
@@ -94,7 +94,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-31T02:13:57Z"
+      "checkedAt": "2026-12-31T06:15:42Z"
     },
     {
       "source": "IAA",
@@ -104,7 +104,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-31T02:13:57Z"
+      "checkedAt": "2026-12-31T06:15:42Z"
     },
     {
       "source": "Cars.com",
@@ -114,7 +114,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-31T02:13:57Z"
+      "checkedAt": "2026-12-31T06:15:42Z"
     },
     {
       "source": "Autotrader",
@@ -124,7 +124,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-31T02:13:57Z"
+      "checkedAt": "2026-12-31T06:15:42Z"
     },
     {
       "source": "CarGurus",
@@ -134,7 +134,7 @@
       "queriesRun": 2,
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2026-12-31T02:13:57Z"
+      "checkedAt": "2026-12-31T06:15:42Z"
     },
     {
       "source": "Facebook Marketplace",
@@ -144,7 +144,7 @@
       "queriesRun": 0,
       "pagesLoaded": 0,
       "note": "Needs your own Facebook login, so Facebook ads and any phone numbers in them cannot be fetched automatically. Use the blue Facebook buttons and open the ad.",
-      "checkedAt": "2026-12-31T02:13:57Z"
+      "checkedAt": "2026-12-31T06:15:42Z"
     }
   ],
   "facebookLinks": [
