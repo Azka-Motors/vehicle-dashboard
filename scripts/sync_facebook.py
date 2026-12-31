@@ -580,6 +580,12 @@ def convert(item, synced_at=None):
         "aboveGuidance": bool(item.get("aboveGuidance")),
         "drivetrain": item.get("drivetrain"),
         "flags": flags,
+        "verify": bool(item.get("verify")),
+        "verifyReason": item.get("verifyReason"),
+        "verifyAt": item.get("verifyAt"),
+        "photoStatus": item.get("photoStatus"),
+        "photoRefreshedAt": item.get("photoRefreshedAt"),
+        "imageExpiresAt": item.get("imageExpiresAt"),
     }
 
 
@@ -605,6 +611,26 @@ def extract_listings(payload):
     raise SystemExit("Input JSON has no listings array (expected listlistings output).")
 
 
+def is_verify_item(item):
+    """Facebook did not return it (details + search recovery): Verify
+    tab, status unknown, never sold, never main. Explicit sold wins."""
+    if is_sold_listing(item):
+        return False
+    return bool(item.get("verify")) \
+        or str(item.get("listingStatus") or "").lower().startswith("status unknown") \
+        or str(item.get("photoStatus") or "").startswith("details-not-returned")
+
+
+def extract_verify(payload):
+    if isinstance(payload, dict):
+        if isinstance(payload.get("verifyListings"), list):
+            return payload["verifyListings"]
+        data = payload.get("data")
+        if isinstance(data, dict):
+            return extract_verify(data)
+    return []
+
+
 def extract_sold(payload):
     if isinstance(payload, dict):
         for key in ("soldListings", "sold", "soldCars"):
@@ -623,10 +649,10 @@ def main(argv):
     out = Path(argv[2]) if len(argv) > 2 else Path(__file__).resolve().parent.parent / "data" / "facebook.json"
     text = sys.stdin.read() if src == "-" else Path(src).read_text()
     payload_in = json.loads(text)
-    items = extract_listings(payload_in) + extract_sold(payload_in)
+    items = extract_listings(payload_in) + extract_verify(payload_in) + extract_sold(payload_in)
     source_sync_in = payload_in.get("sourceSync") if isinstance(payload_in, dict) else None
     synced_at = now_iso()
-    candidates, sold_candidates = [], []
+    candidates, sold_candidates, verify_candidates = [], [], []
     excluded_dealer_finance, excluded_distance = 0, 0
     excluded_unknown_distance, excluded_out_of_area, excluded_sold = 0, 0, 0
     excluded_before_min_year = 0
@@ -657,7 +683,7 @@ def main(argv):
                 excluded_before_min_year += 1
             continue
         row["catch"] = _clean_catch(row)
-        (sold_candidates if sold_item else candidates).append(row)
+        (sold_candidates if sold_item else verify_candidates if is_verify_item(item) else candidates).append(row)
     # Dealer/finance again on converted rows + dealer-like repeat
     # sellers (same id/profile/name/phone on 3+ distinct cars).
     candidates, excluded_repeat = filter_dealer_finance(candidates)
@@ -684,8 +710,19 @@ def main(argv):
             continue
         sold_seen.update(k for k in keys if k)
         sold_listings.append(row)
+    verify_listings, verify_seen = [], set()
+    for row in verify_candidates:
+        keys = {row["url"], row["id"]}
+        if keys & verify_seen or keys & sold_seen:
+            continue
+        verify_seen.update(k for k in keys if k)
+        row["verify"] = True
+        row.setdefault("verifyReason",
+            "Facebook did not return this car; status unknown, not sold")
+        verify_listings.append(row)
     listings = [r for r in listings
-                if r["url"] not in sold_seen and r["id"] not in sold_seen]
+                if r["url"] not in sold_seen and r["id"] not in sold_seen
+                and r["url"] not in verify_seen and r["id"] not in verify_seen]
     excluded_sold = len(sold_listings)
     sold_listings.sort(key=lambda x: (x.get("soldAt") is None,
         -(datetime.fromisoformat(x["soldAt"].replace("Z", "+00:00")).timestamp()
@@ -728,6 +765,8 @@ def main(argv):
         "excludedSold": excluded_sold,
         "soldCount": len(sold_listings),
         "soldListings": sold_listings,
+        "verifyCount": len(verify_listings),
+        "verifyListings": verify_listings,
         "minYear": MIN_YEAR,
         "excludedBeforeMinYear": excluded_before_min_year,
         "unknownYearKept": sum(1 for x in listings if not x.get("year")),
