@@ -587,6 +587,10 @@ def convert(item, synced_at=None):
         "partsExcludedReason": item.get("partsExcludedReason"),
         "photoRefreshedAt": item.get("photoRefreshedAt"),
         "imageExpiresAt": item.get("imageExpiresAt"),
+        "sellerContactStatus": (item.get("sellerContactStatus")
+                                if item.get("sellerContactStatus") in
+                                ("messaged", "replied", "new-reply") else None),
+        "sellerMessagedAt": normalize_iso_utc(item.get("sellerMessagedAt")),
     }
 
 
@@ -681,8 +685,13 @@ def sanitize_hot_deal_alerts(raw):
                 price = int(price)
         except (TypeError, ValueError):
             price = None
+        platform_raw = str(it.get("platform") or it.get("source") or "").lower()
+        platform = ("OfferUp" if "offerup" in platform_raw
+                    else "Facebook" if "facebook" in platform_raw or "marketplace" in platform_raw
+                    else "")
         items.append({
             "listingId": str(it.get("listingId") or it.get("id") or "")[:40],
+            "platform": platform,
             "title": str(it.get("title") or "HOT deal car")[:120],
             "url": url, "price": price,
             "city": str(it.get("city") or "")[:60],
