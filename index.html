@@ -714,6 +714,11 @@
     #searchBtn{margin-top:7px;padding:10px 12px;font-size:15px}
     #status{margin-top:6px;padding:6px 9px;font-size:11px}
   }
+
+  /* v38 cache/placeholder fix: no huge empty photo cards on phones. */
+  .ph:has(.noimg){aspect-ratio:auto;animation:none;background:var(--panel2)}
+  .noimg{height:92px;min-height:92px;aspect-ratio:auto;padding:10px}
+  @media(max-width:700px){.noimg{height:76px;min-height:76px;font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -1416,9 +1421,13 @@ const sortLabel = k => (SORTS.find(x => x.key === k) || SORTS[0]).label;
    remembered an older sort (e.g. Best profit) are reset to Newest once,
    then any sort he picks after that is remembered as before. */
 try {
-  if (localStorage.getItem("vd-sort-version") !== "3-best-deals"){
-    localStorage.removeItem("vd-sort-by-section");
-    localStorage.setItem("vd-sort-version", "3-best-deals");
+  if (localStorage.getItem("vd-sort-version") !== "4-best-deals-v38"){
+    const savedSorts = JSON.parse(localStorage.getItem("vd-sort-by-section") || "{}");
+    for (const section of Object.keys(savedSorts))
+      if (savedSorts[section] === "newest") savedSorts[section] = "bestDeal";
+    savedSorts.all = "bestDeal";
+    localStorage.setItem("vd-sort-by-section", JSON.stringify(savedSorts));
+    localStorage.setItem("vd-sort-version", "4-best-deals-v38");
   }
 } catch(e){ /* storage unavailable: default below still applies */ }
 function sortFor(tab){
@@ -2517,7 +2526,7 @@ async function loadData(manual){
   btn.disabled = true;
   $("status").textContent = manual ? "Searching — loading the newest cars…" : "Loading latest cars…";
   const getJson = async path => {
-    const r = await fetch(path + "?t=" + Date.now(), {cache: "no-store"});
+    const r = await fetch(path + "?v=38&t=" + Date.now(), {cache: "no-store"});
     if (!r.ok) throw new Error(path + " " + r.status);
     return r.json();
   };
@@ -2694,8 +2703,26 @@ initPinLock(() => {
 });
 setInterval(() => { if (DATA.generatedAt) $("status").innerHTML = statusText(); }, 60000);
 
-if ("serviceWorker" in navigator)
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator){
+  let vdSwReloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v38-reloaded")) return;
+    vdSwReloaded = true;
+    sessionStorage.setItem("vd-sw-v38-reloaded", "1");
+    location.reload();
+  });
+  navigator.serviceWorker.register("sw.js?v=38", {updateViaCache: "none"})
+    .then(reg => { reg.update().catch(() => {});
+      if (reg.waiting) reg.waiting.postMessage({type: "SKIP_WAITING"});
+      reg.addEventListener("updatefound", () => {
+        const worker = reg.installing;
+        if (worker) worker.addEventListener("statechange", () => {
+          if (worker.state === "installed" && navigator.serviceWorker.controller)
+            worker.postMessage({type: "SKIP_WAITING"});
+        });
+      });
+    }).catch(() => {});
+}
 </script>
 </body>
 </html>
