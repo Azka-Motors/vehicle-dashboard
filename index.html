@@ -777,6 +777,10 @@
         <button class="chip" data-chip="endingSoon" aria-pressed="false">🏷 Auction ending ≤3 days</button>
         <button class="chip" data-chip="savedOnly" aria-pressed="false">♥ Saved only</button>
         <button class="chip" data-chip="photoOnly" aria-pressed="false">📷 With photo</button>
+        <button class="chip" data-chip="hotOnly" aria-pressed="false">🔥 Hot deals</button>
+        <button class="chip" data-chip="listed24" aria-pressed="false">🕐 Listed ≤24h</button>
+        <button class="chip" data-chip="problemOnly" aria-pressed="false">🔧 Problem/accident</button>
+        <button class="chip" data-chip="highTrimOnly" aria-pressed="false">⭐ High trim</button>
         <button class="chip" data-chip="underOnly" aria-pressed="false">Within price guidance</button>
       </div>
       <details id="moreFilters">
@@ -1398,6 +1402,7 @@ const store = {
 };
 const SORTS = [
   {key:"newest", label:"🆕 Newest first"},
+  {key:"bestDeal", label:"🔥 Best deals first"},
   {key:"distance", label:"📍 Distance · nearest first"},
   {key:"nearNew", label:"📍🆕 Nearest + newest together"},
   {key:"priceAsc", label:"💲 Price · lowest first"},
@@ -1463,7 +1468,7 @@ const phoneLabel = raw => { const d = phoneDigits(raw);
    app shows exactly what Pashtunzai left it on.                      */
 const PRICE_MAX = 15000, DIST_MAX = RADIUS_MILES;
 const FILTER_DEFAULTS = {q:"", saleType:"all", hasPhone:false, endingSoon:false,
-  savedOnly:false, photoOnly:false, underOnly:false,
+  savedOnly:false, photoOnly:false, underOnly:false, hotOnly:false, listed24:false, problemOnly:false, highTrimOnly:false,
   source:"all", title:"all", maxPrice:PRICE_MAX, maxDist:DIST_MAX};
 let FILTERS = {...FILTER_DEFAULTS};
 try {
@@ -1476,7 +1481,7 @@ try {
   if (!["all","clean","salvage","rebuilt","notitle","unknown"].includes(FILTERS.title))
     FILTERS.title = "all";
   FILTERS.q = typeof FILTERS.q === "string" ? FILTERS.q : "";
-  for (const k of ["hasPhone","endingSoon","savedOnly","photoOnly","underOnly"])
+  for (const k of ["hasPhone","endingSoon","savedOnly","photoOnly","underOnly","hotOnly","listed24","problemOnly","highTrimOnly"])
     FILTERS[k] = FILTERS[k] === true;
   FILTERS.maxPrice = Math.min(PRICE_MAX, Math.max(500, Number(FILTERS.maxPrice) || PRICE_MAX));
   FILTERS.maxDist = Math.min(DIST_MAX, Math.max(50, Number(FILTERS.maxDist) || DIST_MAX));
@@ -1488,7 +1493,7 @@ function activeFilterCount(){
   let n = 0;
   if (FILTERS.q.trim()) n++;
   if (FILTERS.saleType !== "all") n++;
-  for (const k of ["hasPhone","endingSoon","savedOnly","photoOnly","underOnly"])
+  for (const k of ["hasPhone","endingSoon","savedOnly","photoOnly","underOnly","hotOnly","listed24","problemOnly","highTrimOnly"])
     if (FILTERS[k]) n++;
   if (FILTERS.source !== "all") n++;
   if (FILTERS.title !== "all") n++;
@@ -1596,6 +1601,11 @@ const FINANCE_PATTERNS = [
   /\ball credit (?:accepted|welcome)\b/, /\b\d+(?:\.\d+)?\s*%\s*apr\b/,
   /\blow apr\b/, /\blease (?:special|deal|available|options?)\b/,
   /\brental car\b/, /\bformer rental\b/,
+  /\b[\d,]+\s+down\b/, /\bw\.?\s*a\.?\s*c\.?\b/,
+  /\bspecial financing\b/, /\bfinanced\b/, /\bmonthly\b/,
+  /\bpayments?\b/, /\bdrive today\b/, /\bno credit needed\b/,
+  /\bpagos?\b/, /\bmensual\w*\b/, /\bcredito\b/,
+  /\bapproval guaranteed\b/, /\bguaranteed financing\b/,
 ];
 const DEALER_PATTERNS = [
   /\bdealership\b/, /\bdealer\b/, /\bauto sales\b/,
@@ -1611,6 +1621,7 @@ const DEALER_PATTERNS = [
   /\bvisit (?:our|the) (?:lot|showroom|dealership)\b/,
   /\btrade[- ]ins? (?:welcome|accepted)\b/, /\bwe (?:take|accept) trades?\b/,
   /\bsales (?:team|department|manager)\b/,
+  /\b(?:stock|stk)\s*[#:]?\s*[a-z0-9]{4,}\b/,
 ];
 const PRIVATE_PATTERNS = [
   /\bprivate seller\b/, /\bprivate party\b/, /\bfor sale by owner\b/,
@@ -1638,6 +1649,8 @@ function sellerText(x){
 }
 function dealerFinanceReason(x){
   if (!x || isAuction(x)) return null;
+  if (x.price != null && Number(x.price) > 0 && Number(x.price) < 100)
+    return "price-bait / down-payment listing";
   const source = String(x.sourceName || x.source || "").toLowerCase();
   const sellerType = String(x.sellerType || x.seller_type || "").toLowerCase();
   let text = sellerText(x);
@@ -1810,6 +1823,32 @@ function timeAgo(x){
   if (days < 30) return days + " days ago";
   return String(x.postedAt).slice(0,10);
 }
+function listedLabel(x){
+  const t = postedTime(x);
+  if (t == null) return x.postedAtApprox ? `Listed approx. ${x.postedAtApprox}` : "Listed time not shown by source";
+  const exact = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(t));
+  return `Listed ${exact} (${timeAgo(x)})`;
+}
+function checkedLabel(x){
+  const a = sourceCheckedAgo(x);
+  return a ? `Checked by source: ${a.replace(/^checked /,"")} ago`.replace(" ago ago"," ago") : null;
+}
+function dealScore(x){
+  const rows = (DATA.listings||[]).filter(y=>y.category===x.category && y.price>0 && !isAuction(y));
+  const prices = rows.map(y=>y.price).sort((a,b)=>a-b);
+  const med = prices.length ? prices[Math.floor(prices.length/2)] : null;
+  let score = 50;
+  if (med && x.price>0) score += Math.max(-35, Math.min(35, (1-x.price/med)*45));
+  const t = postedTime(x); if (t) score += Math.max(0, 12 - (Date.now()-t)/86400000*2);
+  if (x.distanceMiles!=null) score += Math.max(0, 10 - x.distanceMiles/80);
+  if (x.category==="prius-high-trim" || /prime (advanced|limited|xle|xse)|four touring|limited|xle/i.test(x.title||"")) score += 8;
+  if (/salvage|accident|wreck|damage|problem|mechanic|head gasket|needs|tow|no title|rebuilt/i.test([x.title,x.damage,x.catch].join(" "))) score += 7;
+  if (safeUrl(x.imageUrl)) score += 3;
+  if (phoneDigits(x.phone)) score += 3;
+  if (x.profitScore!=null) score = score*0.7 + x.profitScore*0.3;
+  return Math.max(0, Math.min(100, Math.round(score)));
+}
+function isHot(x){ return dealScore(x)>=75 && (postedTime(x)==null || Date.now()-postedTime(x)<7*86400000); }
 function sourceCheckedTime(x){
   const t = Date.parse(x.fetchedAt || x.lastSeenAt || "");
   return Number.isFinite(t) && t <= Date.now() ? t : null;
@@ -1823,20 +1862,6 @@ function sourceCheckedAgo(x){
   const hrs = Math.floor(mins / 60);
   if (hrs < 24) return `checked ${hrs} ${hrs === 1 ? "hr" : "hrs"} ago`;
   return `checked ${Math.floor(hrs / 24)} days ago`;
-}
-function usableMuseFeed(fb){
-  if (!fb) return false;
-  const raw = fb.syncedAt || fb.generatedAt;
-  const synced = Date.parse(raw || "");
-  if (!Number.isFinite(synced)) return false;
-  const age = Date.now() - synced;
-  return age >= -5 * 60000 && age <= 2 * 3600000;
-}
-function staleMuseFeedAge(fb){
-  if (!fb) return null;
-  const synced = Date.parse(fb.syncedAt || fb.generatedAt || "");
-  if (!Number.isFinite(synced)) return null;
-  return Math.max(0, Math.floor((Date.now() - synced) / 60000));
 }
 function isNew(x){
   const t = postedTime(x);
@@ -1871,6 +1896,10 @@ function visibleListings(opts){
   if (FILTERS.savedOnly) rows = rows.filter(x => saved.has(x.id));
   if (FILTERS.underOnly) rows = rows.filter(x => !x.aboveGuidance && x.price != null);
   if (FILTERS.photoOnly) rows = rows.filter(x => safeUrl(x.imageUrl));
+  if (FILTERS.hotOnly) rows = rows.filter(isHot);
+  if (FILTERS.listed24) rows = rows.filter(x => postedTime(x)!=null && Date.now()-postedTime(x)<=86400000);
+  if (FILTERS.problemOnly) rows = rows.filter(x => /salvage|accident|wreck|damage|problem|mechanic|head gasket|needs|tow|no title|rebuilt/i.test([x.title,x.damage,x.catch,x.titleStatus].join(" ")));
+  if (FILTERS.highTrimOnly) rows = rows.filter(x => x.category==="prius-high-trim" || /prime (advanced|limited|xle|xse)|four touring|\blimited\b|\bxle\b|\bxse\b/i.test(x.title||""));
   if (FILTERS.hasPhone) rows = rows.filter(x => phoneDigits(x.phone));
   if (FILTERS.endingSoon) rows = rows.filter(x => {
     const n = auctionDays(x); return n != null && n >= 0 && n <= 3;
@@ -1909,6 +1938,7 @@ function visibleListings(opts){
       };
       return asc(score(a), score(b)) || asc(num(a.distanceMiles), num(b.distanceMiles));
     },
+    bestDeal: (a,b) => desc(dealScore(a), dealScore(b)) || desc(postedTime(a), postedTime(b)),
     newest: (a,b) =>
       desc(postedTime(a), postedTime(b))
       || desc(num(a.profitScore), num(b.profitScore)),
@@ -2016,13 +2046,15 @@ function card(x, hero, idx){
     `~${x.distanceMiles} mi from ZIP 30168`;
   const imgUrl = safeUrl(x.imageUrl), adUrl = primaryUrl(x), mirUrl = mirrorUrl(x);
   const ph = phoneLabel(x.phone), phDigits = phoneDigits(x.phone);
-  const img = imgUrl
+  const imgInner = imgUrl
     ? photoImg(imgUrl, x.title, hero || (idx != null && idx < 6))
-    : `<div class="noimg">No photo in the feed — open the listing to see it</div>`;
+    : `<div class="noimg">📷 No photo in feed<br>Tap to open listing</div>`;
+  const img = adUrl ? `<a href="${esc(adUrl)}" target="_blank" rel="noopener" aria-label="Open listing">${imgInner}</a>` : imgInner;
   const drop = priceDrop(x);
   const auc = auctionLabel(x);
   const badges = [
     isNew(x) ? `<span class="badge new">🆕 NEW</span>` : "",
+    isHot(x) ? `<span class="badge new">🔥 HOT DEAL ${dealScore(x)}/100</span>` : `<span class="badge score">Deal ${dealScore(x)}/100</span>`,
     drop != null ? `<span class="badge drop">↓ Price drop: was ${fmt$(drop)}</span>` : "",
     ph ? `<span class="badge phoneB">📞 Has phone</span>` : "",
     auc ? `<span class="badge auction">${esc(auc)}</span>` : "",
@@ -2045,7 +2077,7 @@ function card(x, hero, idx){
       Source: <b>${esc(x.source || "Not stated")}</b> · Seller: ${esc(x.sellerType || "Not stated")}
       ${x.sellerRating ? ` · ★ ${esc(x.sellerRating)}` : ""}
       ${x.auctionDate ? `<br>🏷 Auction date: <b>${esc(String(x.auctionDate).slice(0,10))}</b>${x.lotNumber ? ` · Lot ${esc(x.lotNumber)}` : ""}` : ""}
-      ${timeAgo(x) ? `<br>🕐 Posted: <span class="ago">${esc(timeAgo(x))}</span>` : `<br>🕐 Posted time: not provided by source`}
+      <br>🕐 <span class="ago">${esc(listedLabel(x))}</span>${checkedLabel(x) ? `<br>✓ ${esc(checkedLabel(x))}` : ""}
     </div>
     <div class="badges">${badges}</div>
     ${ph ? `<a class="phone" href="tel:+1${phDigits}">📞 Call seller: ${esc(ph)}</a>` : ""}
@@ -2099,7 +2131,7 @@ function renderLatest(){
       ? `${sourceCheckedAgo(x)} · original posting time unavailable · `
       : useUpcoming
         ? `🏷 Sale ${esc(String(x.auctionDate).slice(0,10))} · `
-      : timeAgo(x) ? `🕐 ${timeAgo(x)} · ` : "";
+      : `🕐 ${listedLabel(x)} · `;
     const adUrl = primaryUrl(x);
     return `<a class="latestrow" href="${esc(adUrl || "#")}" target="_blank" rel="noopener">
       ${safeUrl(x.imageUrl) ? photoImg(x.imageUrl, "", true)
@@ -2388,13 +2420,6 @@ function statusText(){
   const excludedTxt = DATA.excludedDealerFinance
     ? ` · ${DATA.excludedDealerFinance} dealer/finance listing(s) excluded`
     : " · dealer/finance excluded where detectable";
-  if (DATA.facebookSyncStatus === "stale"){
-    const age = Number(DATA.facebookSyncAgeMinutes);
-    const ageTxt = DATA.facebookSyncAgeMinutes != null && Number.isFinite(age)
-      ? ` · last Muse sync ${age >= 60 ? Math.floor(age / 60) + " hr" : age + " min"} ago`
-      : "";
-    return `<b>${DATA.listings.length} car(s)</b> · Muse feed stale or unavailable — stale cars hidden${ageTxt}${excludedTxt}`;
-  }
   if (!DATA.generatedAt && DATA.facebookSyncedAt)
     return `<b>${DATA.listings.length} car(s)</b> · Muse sync ` +
       `${new Date(DATA.facebookSyncedAt).toLocaleString()} · automatic search file unavailable right now${excludedTxt}`;
@@ -2501,13 +2526,10 @@ async function loadData(manual){
     if (!auto && !fb) throw new Error("both data files failed");
     DATA = auto || {listings: [], coverage: [], top3HighTrim: [], generatedAt: null};
     DATA.syncedSources = [];
-    DATA.facebookSyncStatus = null;
-    DATA.facebookSyncAgeMinutes = null;
-    const freshFb = fb && usableMuseFeed(fb);
     const payloadExcluded =
       (Number(auto && auto.excludedDealerFinance) || 0) +
-      (Number(freshFb && fb.excludedDealerFinance) || 0);
-    if (freshFb){
+      (Number(fb && fb.excludedDealerFinance) || 0);
+    if (fb){
       DATA.listings = dedupeListings([...(fb.listings || []),
                                       ...(DATA.listings || [])]);
       DATA.facebookSyncedAt = fb.generatedAt || null;
@@ -2524,11 +2546,6 @@ async function loadData(manual){
         x.category === "prius-high-trim" && x.price)
         .sort((a,b) => (b.profitScore||0) - (a.profitScore||0)).slice(0, 3);
       if (ht.length && !(DATA.top3HighTrim || []).length) DATA.top3HighTrim = ht;
-    } else if (fb){
-      DATA.facebookSyncStatus = "stale";
-      DATA.facebookSyncAgeMinutes = staleMuseFeedAge(fb);
-      DATA.facebookSyncedAt = null;
-      DATA.listings = dedupeListings(DATA.listings || []);
     } else {
       DATA.listings = dedupeListings(DATA.listings || []);
     }
