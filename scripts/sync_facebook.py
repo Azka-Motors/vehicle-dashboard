@@ -21,8 +21,8 @@ from datetime import datetime, timezone, date
 from pathlib import Path
 
 from listing_rules import (BASE_ZIP, RADIUS_MILES, haversine_miles,
-                           normalize_iso_utc, now_iso, verified_posted_at,
-                           within_radius)
+                           is_sold_listing, normalize_iso_utc, now_iso,
+                           verified_posted_at, within_radius)
 from search import CITY_COORDS
 
 CATEGORY_MAP = {
@@ -538,7 +538,8 @@ def main(argv):
     for item in items:
         if not isinstance(item, dict) or item.get("hidden"):
             continue
-        if str(item.get("status") or "").lower() in ("sold", "removed", "deleted", "ended"):
+        if is_sold_listing(item) or str(item.get("status") or "").lower() in (
+                "removed", "deleted", "ended"):
             continue
         # Check the original Muse row too: it may carry description /
         # seller fields that the converted card does not keep.

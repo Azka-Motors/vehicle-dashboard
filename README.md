@@ -313,6 +313,8 @@ unless a verified OfferUp `postDate` is captured. `fetchedAt` and
 `auctionDate` is the sale date, never `postedAt`. Relative posting ages,
 when available, are kept separately as approximate with an observed-at
 time. The legacy `listedAt` alias, when present, equals `postedAt` only.
+Listings are removed from active results only when a source explicitly
+marks them sold; a missing or temporarily unavailable ad is not assumed sold.
 
 ## Deep QA notes (2026-12-18)
 

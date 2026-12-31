@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Regression tests for postedAt semantics and the 800-mile rule."""
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 import search
 import sync_facebook
@@ -54,6 +58,79 @@ class PostedAtRules(unittest.TestCase):
              "listingDate": "2026-12-21"},
             synced_at="2026-12-19T04:00:00Z")
         self.assertEqual(auction["auctionDate"], "2026-12-21")
+
+    def test_explicitly_sold_listings_are_rejected(self):
+        sold_rows = (
+            {"status": "sold"},
+            {"listingStatus": "marked_sold"},
+            {"isSold": True},
+            {"sold": "yes"},
+        )
+        for sold in sold_rows:
+            self.assertTrue(sync_facebook.is_sold_listing(sold))
+            self.assertIsNone(search.classify({
+                "title": "2012 Toyota Prius salvage",
+                "description": "needs repair",
+                "price": 2000,
+                "url": "https://offerup.com/item/detail/sold",
+                "source": "OfferUp",
+                "city": "Atlanta",
+                "state": "GA",
+                **sold,
+            }))
+
+    def test_sold_as_is_description_is_not_a_sold_status(self):
+        self.assertFalse(sync_facebook.is_sold_listing({
+            "status": "active",
+            "description": "Sold as-is; needs a hybrid battery",
+        }))
+
+    def test_muse_import_removes_explicitly_sold_listings(self):
+        active = {
+            **FACEBOOK,
+            "title": "2012 Toyota Prius salvage",
+            "priceCents": 200000,
+            "status": "active",
+        }
+        sold = {
+            **active,
+            "url": "https://www.facebook.com/marketplace/item/987",
+            "isSold": True,
+        }
+        with tempfile.TemporaryDirectory() as temp_dir:
+            input_path = Path(temp_dir) / "muse.json"
+            output_path = Path(temp_dir) / "facebook.json"
+            input_path.write_text(json.dumps([active, sold]))
+
+            sync_facebook.main([
+                "sync_facebook.py", str(input_path), str(output_path),
+            ])
+
+            exported = json.loads(output_path.read_text())
+        self.assertEqual(len(exported["listings"]), 1)
+        self.assertEqual(exported["listings"][0]["url"], active["url"])
+
+    def test_offerup_search_drops_explicitly_sold_listings(self):
+        data = {
+            "props": {"pageProps": {"searchFeedResponse": {"looseTiles": [
+                {"listing": {
+                    "listingId": "sold", "title": "2012 Toyota Prius",
+                    "locationName": "Atlanta, GA", "status": "sold",
+                }},
+                {"listing": {
+                    "listingId": "active", "title": "2012 Toyota Prius",
+                    "locationName": "Atlanta, GA", "price": "$2,000",
+                    "status": "active",
+                }},
+            ]}}}
+        }
+        page = '<script id="__NEXT_DATA__">' + json.dumps(data) + "</script>"
+        with patch.object(search, "fetch", return_value=(200, page)):
+            rows, ok = search._offerup_query("toyota prius")
+
+        self.assertTrue(ok)
+        self.assertEqual(len(rows), 1)
+        self.assertTrue(rows[0]["url"].endswith("/active"))
 
     def test_unknown_and_over_800_miles_excluded(self):
         self.assertIsNone(sync_facebook.convert(

@@ -1551,6 +1551,24 @@ function saleMatches(x){
   return FILTERS.saleType === "all"
     || (FILTERS.saleType === "auction") === isAuction(x);
 }
+function isExplicitlySold(x){
+  for (const key of ["isSold","is_sold","sold"]){
+    const value = x && x[key];
+    if (value === true || value === 1
+        || (typeof value === "string" && ["true","yes","1","sold"].includes(value.trim().toLowerCase())))
+      return true;
+  }
+  for (const key of ["status","listingStatus","listing_status","saleStatus",
+                     "sale_status","availability","availabilityStatus","availability_status"]){
+    const value = x && x[key];
+    if (value == null) continue;
+    const status = String(value).trim().toLowerCase().replace(/[\s_-]+/g, " ");
+    if (["sold","marked sold","sold out","transaction complete",
+         "transaction completed"].includes(status))
+      return true;
+  }
+  return false;
+}
 /* Private sellers + auctions only. Dealer, dealer-fee and
    finance/down-payment/monthly-payment/enganche/inicial listings are
    removed on load, so dealer cars already sitting in an older synced
@@ -2451,7 +2469,8 @@ async function loadData(manual){
     // dealer/finance cars in older data files never show.
     const dealerFiltered = filterDealerFinance(DATA.listings);
     DATA.listings = dealerFiltered.kept.filter(x =>
-      x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES
+      !isExplicitlySold(x)
+      && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES
       && !eligibilityReason(x));
     for (const x of DATA.listings)
       if (x.category === "prius-high-trim" && isAuction(x))

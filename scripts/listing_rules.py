@@ -33,9 +33,36 @@ _VERIFIED_POSTED_FIELDS = {
     "ebay": ("starttime", "itemstarttime", "listingstarttime"),
 }
 
+_SOLD_STATUSES = {
+    "sold", "marked sold", "sold out", "transaction complete",
+    "transaction completed",
+}
+
 
 def now_iso():
     return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def is_sold_listing(record):
+    """Return true only when the source explicitly marks a listing sold."""
+    if not isinstance(record, dict):
+        return False
+    for key in ("isSold", "is_sold", "sold"):
+        value = record.get(key)
+        if value is True or (isinstance(value, (int, float)) and value == 1):
+            return True
+        if isinstance(value, str) and value.strip().lower() in ("true", "yes", "1", "sold"):
+            return True
+    for key in ("status", "listingStatus", "listing_status", "saleStatus",
+                "sale_status", "availability", "availabilityStatus",
+                "availability_status"):
+        value = record.get(key)
+        if value is None:
+            continue
+        status = re.sub(r"[\s_-]+", " ", str(value).strip().lower())
+        if status in _SOLD_STATUSES:
+            return True
+    return False
 
 
 def normalize_iso_utc(value):

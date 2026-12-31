@@ -33,7 +33,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from listing_rules import (BASE_LAT, BASE_LON, BASE_ZIP, RADIUS_MILES,
-                           haversine_miles, normalize_iso_utc, now_iso,
+                           haversine_miles, is_sold_listing,
+                           normalize_iso_utc, now_iso,
                            verified_posted_at, within_radius)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -485,7 +486,7 @@ def classify(raw):
     desc = clean(raw.get("description"))
     text = f"{title} {desc}"
     t = text.lower()
-    if not title or not raw.get("url"):
+    if is_sold_listing(raw) or not title or not raw.get("url"):
         return None
 
     # Exclude individual parts (whole part-out cars stay, flagged).
@@ -866,6 +867,8 @@ def _offerup_query(q):
     for tile in tiles:
         listing = tile.get("listing")
         if not listing or not listing.get("listingId"):
+            continue
+        if is_sold_listing(listing) or is_sold_listing(tile):
             continue
         city, state = parse_city_state(listing.get("locationName") or "")
         owner = (listing.get("owner") or listing.get("seller")
