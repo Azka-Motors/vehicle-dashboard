@@ -24,6 +24,7 @@ import sys as _sys
 from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parent))
 from listing_rules import (BASE_ZIP, RADIUS_MILES, haversine_miles, parts_reason, low_price_suspicion,
+                           is_part_out_vehicle, PART_OUT_LABEL,
                            is_sold_listing, normalize_iso_utc, now_iso, sold_evidence,
                            verified_posted_at, within_radius)
 from search import CITY_COORDS
@@ -776,6 +777,14 @@ def main(argv):
             row["partsExcludedReason"] = _parts
             verify_candidates.append(row)
         else:
+            if is_part_out_vehicle(item) or is_part_out_vehicle(row):
+                # Part-out WHOLE vehicle: stays main, labelled, never HOT
+                # until complete-vehicle/title/whole-price verified.
+                if "Part-out vehicle" not in (row.get("flags") or []):
+                    row.setdefault("flags", []).append("Part-out vehicle")
+                row["catch"] = PART_OUT_LABEL
+                if row.get("profitScore") is not None:
+                    row["profitScore"] = min(row["profitScore"], 40)
             if low_price_suspicion(row):
                 row.setdefault("flags", []).append(
                     "very low price — verify whole car, not a part")
