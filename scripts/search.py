@@ -32,16 +32,13 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 
-if __package__:
-    from .listing_rules import (BASE_LAT, BASE_LON, BASE_ZIP, RADIUS_MILES,
-                                haversine_miles, is_sold_listing,
-                                normalize_iso_utc, now_iso,
-                                verified_posted_at, within_radius)
-else:
-    from listing_rules import (BASE_LAT, BASE_LON, BASE_ZIP, RADIUS_MILES,
-                               haversine_miles, is_sold_listing,
-                               normalize_iso_utc, now_iso,
-                               verified_posted_at, within_radius)
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parent))
+from listing_rules import (BASE_LAT, BASE_LON, BASE_ZIP, RADIUS_MILES,
+                           haversine_miles, is_sold_listing,
+                           normalize_iso_utc, now_iso,
+                           verified_posted_at, within_radius)
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "listings.json"
@@ -1235,3 +1232,14 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def source_posted_at(item):
+    """Verified OfferUp postDate/dateCreated only; never seen/fetch time."""
+    if not isinstance(item, dict):
+        return None
+    for key in ("postDate", "post_date", "dateCreated"):
+        value = item.get(key)
+        if value is not None:
+            return normalize_iso_utc(value)
+    return None
