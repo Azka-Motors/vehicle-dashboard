@@ -40,6 +40,8 @@ from listing_rules import (BASE_LAT, BASE_LON, BASE_ZIP, RADIUS_MILES,
                            normalize_iso_utc, now_iso,
                            verified_posted_at, within_radius)
 
+MIN_YEAR = 2006  # Peace: "I don't buy less than 2006 year"
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "listings.json"
 
@@ -397,7 +399,13 @@ def money(value):
 
 def extract_year(text):
     m = re.search(r"\b(19[9]\d|20[0-2]\d)\b", text or "")
-    return int(m.group(1)) if m else None
+    if m:
+        return int(m.group(1))
+    m = re.match(r"\s*['’]?(\d{2})\b", text or "")
+    if m:
+        yy = int(m.group(1))
+        return 1900 + yy if yy >= 50 else 2000 + yy
+    return None
 
 
 def extract_mileage(text):
@@ -527,6 +535,8 @@ def classify(raw):
         return None
 
     year = extract_year(title) or extract_year(desc)
+    if year is not None and year < MIN_YEAR:
+        return None  # Peace does not buy below 2006
     price = raw.get("price")
     if price is not None and (price <= 100 or price in (123, 1234, 12345)):
         price_label = f"${price} placeholder — real price unknown, ask seller"
