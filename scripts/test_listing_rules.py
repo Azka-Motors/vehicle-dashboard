@@ -148,7 +148,7 @@ class PostedAtRules(unittest.TestCase):
         self.assertTrue(any(r["sold"] and r["url"].endswith("/sold") for r in rows))
 
     def test_offerup_search_covers_high_trim_prius_variants(self):
-        with patch.object(search, "_offerup_query", return_value=([], True)) as query:
+        with patch.object(search.time, "sleep"), patch.object(search, "_offerup_query", return_value=([], True)) as query:
             search.search_offerup()
 
         queries = {call.args[0] for call in query.call_args_list}
