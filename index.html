@@ -2109,11 +2109,16 @@ function dealScore(x){
   // Auction price is only the current bid, not final/all-in: cap score
   // unless a verified all-in price (bid + fees) is on the row.
   if (isAuction(x) && !auctionAllInVerified(x)) score = Math.min(score, 64);
-  if (partsReason(x) || lowPriceSuspicion(x)) score = Math.min(score, 40);
+  if (partsReason(x) || lowPriceSuspicion(x) || isPartOutVehicle(x)) score = Math.min(score, 40);
   return score;
 }
+function isPartOutVehicle(x){
+  let text=[x.title,x.catch,x.damage,...(Array.isArray(x.flags)?x.flags:[])].filter(Boolean).join(" ").toLowerCase();
+  text=text.replace(/\b(?:will not|won't|wont|not|never|no)\s+(?:be\s+)?part(?:ing|ed|s)?[ -]?out\b/g," ");
+  return /\bpart(?:ing|ed|s)?[ -]?out\b|\bparts car\b|\bfor parts\b|part-out vehicle/.test(text);
+}
 function isHot(x){
-  if (partsReason(x) || lowPriceSuspicion(x)) return false;
+  if (partsReason(x) || lowPriceSuspicion(x) || isPartOutVehicle(x)) return false;
   if (isAuction(x) && !auctionAllInVerified(x)) return false;
   return dealScore(x)>=75 && (postedTime(x)==null || Date.now()-postedTime(x)<7*86400000);
 }
