@@ -1,4 +1,4 @@
-// Redesign regression checks (v47). Run: node tests/test_redesign.js
+// Redesign regression checks (v48). Run: node tests/test_redesign.js
 const fs = require("fs"), assert = require("assert"), path = require("path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const sw = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
@@ -37,13 +37,13 @@ assert(html.includes("min-height:48px") && html.includes("min-height:50px"), "ta
 assert(html.includes("padding-bottom:88px"), "bottom clearance");
 
 // Cache bump.
-assert(sw.includes("vehicle-dashboard-v47"), "sw v47");
-assert(html.includes('sw.js?v=47'), "register v47");
+assert(sw.includes("vehicle-dashboard-v48"), "sw v48");
+assert(html.includes('sw.js?v=48'), "register v48");
 assert(html.includes('key:"replies"') && html.includes("hotDealAlerts"), "replies tab");
 assert(!html.includes("replyText"), "no private reply text in app");
 console.log("test_redesign.js: all assertions passed");
 
-// 2022+ Wrecked tab (v47): before Verify, counted, All includes it via
+// 2022+ Wrecked tab (v48): before Verify, counted, All includes it via
 // main pool, and Lexus luxury never falls into the CT 200h model tab.
 assert(html.includes('key:"luxury-wrecked", label:"💥 2022+ Wrecked"'), "wrecked tab label");
 assert(tabsFn.indexOf('catByKey("luxury-wrecked")') < tabsFn.indexOf('catByKey("verify")'), "wrecked before verify");
