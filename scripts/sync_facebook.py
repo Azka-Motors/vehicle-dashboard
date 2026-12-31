@@ -38,9 +38,6 @@ CATEGORY_MAP = {
     "ct_200h": "ct200h",
     "lexus_ct200h": "ct200h",
     "lexus_ct_200h": "ct200h",
-    "accord": "accord-2020-2022",
-    "accord_2020_2022": "accord-2020-2022",
-    "honda_accord": "accord-2020-2022",
 }
 
 
@@ -50,15 +47,7 @@ def category_for(item):
     title = str(item.get("title") or "").lower()
     raw = str(item.get("category") or "")
     if re.search(r"\baccord\b", title) or "accord" in raw:
-        try:
-            year = int(item.get("year"))
-        except (TypeError, ValueError):
-            m = re.search(r"\b(20\d\d)\b", title)
-            year = int(m.group(1)) if m else None
-        if year is not None and 2020 <= year <= 2022:
-            return "accord-2020-2022"
-        if "accord" in raw:
-            return "accord-out-of-range"
+        return "accord-removed"
     if re.search(r"\bct\s?200h\b", title) or "ct200h" in raw.replace("_", "").replace("-", ""):
         try:
             year = int(item.get("year"))
@@ -408,8 +397,8 @@ def _eligibility_reason(item, row):
         return "dead/service listing"
     if "certificate of destruction" in text:
         return "certificate of destruction"
-    if row.get("category") == "accord-out-of-range":
-        return "Accord outside 2020-2022"
+    if row.get("category") == "accord-removed":
+        return "Accord removed by owner"
     if row.get("category") == "ct200h" and row.get("price") and row["price"] > 4500:
         return "CT 200h over $4,500 cap"
     if row.get("category") == "lx570" and not row.get("isAuction") \
