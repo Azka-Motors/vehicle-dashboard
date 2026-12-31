@@ -270,6 +270,21 @@ def parts_reason(record):
             return "very low non-auction price — likely part/bait, verify whole car"
     return None
 
+def is_part_out_vehicle(record):
+    """Explicit part-out / parts-car / for-parts WHOLE vehicle wording.
+    Such vehicles stay in main labelled, never HOT until complete-vehicle
+    sale, title and whole-vehicle price are verified (Peace 2026-12-31)."""
+    if not isinstance(record, dict):
+        return False
+    text = _parts_text(record)
+    # "Will not part out" is a whole-car sale, not a part-out.
+    text = re.sub(r"\b(?:will not|won't|wont|not|never|no)\s+(?:be\s+)?"
+                  r"part(?:ing|ed|s)?[ -]?out\b", " ", text)
+    return any(re.search(pat, text) for pat in _PART_OUT_VEHICLE)
+
+PART_OUT_LABEL = ("Part-out vehicle \u2014 verify complete vehicle/title/"
+                  "whole-vehicle price")
+
 def low_price_suspicion(record):
     """$501-$999 non-auction: keep, but never HOT, flag verify."""
     if _is_auction_record(record):
