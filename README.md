@@ -315,6 +315,8 @@ when available, are kept separately as approximate with an observed-at
 time. The legacy `listedAt` alias, when present, equals `postedAt` only.
 Listings are removed from active results only when a source explicitly
 marks them sold; a missing or temporarily unavailable ad is not assumed sold.
+The Latest section keeps verified posting ages separate from recent source
+check times, which are labeled as checks and never presented as ad ages.
 
 ## Deep QA notes (2026-12-18)
 

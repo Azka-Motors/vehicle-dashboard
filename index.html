@@ -1810,6 +1810,20 @@ function timeAgo(x){
   if (days < 30) return days + " days ago";
   return String(x.postedAt).slice(0,10);
 }
+function sourceCheckedTime(x){
+  const t = Date.parse(x.fetchedAt || x.lastSeenAt || "");
+  return Number.isFinite(t) && t <= Date.now() ? t : null;
+}
+function sourceCheckedAgo(x){
+  const t = sourceCheckedTime(x);
+  if (t == null) return null;
+  const mins = Math.floor((Date.now() - t) / 60000);
+  if (mins < 2) return "just checked";
+  if (mins < 60) return `checked ${mins} min ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `checked ${hrs} ${hrs === 1 ? "hr" : "hrs"} ago`;
+  return `checked ${Math.floor(hrs / 24)} days ago`;
+}
 function isNew(x){
   const t = postedTime(x);
   return t != null && Date.now() - t < 24 * 3600000;
@@ -2045,33 +2059,49 @@ function renderLatest(){
   const pool = visibleListings();
   const dated = pool.filter(x => postedTime(x) != null)
     .sort((a,b) => postedTime(b) - postedTime(a));
+  const recentlyChecked = pool.filter(x => {
+    if (postedTime(x) != null) return false;
+    const checkedAt = sourceCheckedTime(x);
+    return checkedAt != null && Date.now() - checkedAt <= 24 * 3600000;
+  }).sort((a,b) => sourceCheckedTime(b) - sourceCheckedTime(a));
   const upcoming = pool.filter(x => isAuction(x) && auctionDays(x) != null && auctionDays(x) >= 0)
     .sort((a,b) => auctionDays(a) - auctionDays(b));
   const useUpcoming = !dated.length && upcoming.length;
   const rows = (useUpcoming ? upcoming : dated).slice(0, 5);
-  if (!rows.length){ $("latest").innerHTML = ""; return; }
+  const checkedRows = recentlyChecked.slice(0, 5);
+  if (!rows.length && !checkedRows.length){ $("latest").innerHTML = ""; return; }
   const def = activeModelDef();
   const scope = def ? def.label : activeTab === "saved" ? "saved cars" : "cars";
-  const heading = useUpcoming ? `Upcoming auctions — ${scope}` : `Latest ${scope}`;
+  const heading = useUpcoming ? `Upcoming auctions — ${scope}`
+    : dated.length ? `Latest ${scope}` : `Recently checked ${scope}`;
   const note = useUpcoming
     ? "No verified seller posting times in this filtered view; soonest future sale dates first."
-    : "Newest verified seller posting times first in this filtered view; unknown posting times are not called latest.";
+    : dated.length
+      ? "Newest verified seller posting times first in this filtered view; unknown posting times are not called latest."
+      : "No verified posting times are available in this filtered view.";
+  const rowHtml = (x, sourceCheck) => {
+    const place = [x.city, x.state].filter(Boolean).join(", ");
+    const when = sourceCheck
+      ? `${sourceCheckedAgo(x)} · original posting time unavailable · `
+      : useUpcoming
+        ? `🏷 Sale ${esc(String(x.auctionDate).slice(0,10))} · `
+      : timeAgo(x) ? `🕐 ${timeAgo(x)} · ` : "";
+    const adUrl = primaryUrl(x);
+    return `<a class="latestrow" href="${esc(adUrl || "#")}" target="_blank" rel="noopener">
+      ${safeUrl(x.imageUrl) ? photoImg(x.imageUrl, "", true)
+                   : `<div class="nothumb">No photo</div>`}
+      <span class="lt"><b>${esc(x.title)}</b>
+        <span class="lm">${when}${esc(x.source)}${place ? " · " + esc(place) : ""}${x.distanceMiles != null ? " · 📍 ~" + x.distanceMiles + " mi from ZIP 30168" : ""}${phoneLabel(x.phone) ? " · 📞 Has phone" : ""}</span></span>
+      <span class="lp">${esc(shortPrice(x))}</span></a>`;
+  };
   $("latest").innerHTML = `<section class="box latest">
     <h2>🆕 ${esc(heading)}</h2>
     <p class="sub2">${esc(note)}</p>` +
-    rows.map(x => {
-      const place = [x.city, x.state].filter(Boolean).join(", ");
-      const ago = timeAgo(x);
-      const adUrl = primaryUrl(x);
-      const when = ago ? `<span class="ago">🕐 ${esc(ago)}</span> · `
-        : x.auctionDate ? `🏷 Sale ${esc(String(x.auctionDate).slice(0,10))} · ` : "";
-      return `<a class="latestrow" href="${esc(adUrl || "#")}" target="_blank" rel="noopener">
-        ${safeUrl(x.imageUrl) ? photoImg(x.imageUrl, "", true)
-                     : `<div class="nothumb">No photo</div>`}
-        <span class="lt"><b>${esc(x.title)}</b>
-          <span class="lm">${when}${esc(x.source)}${place ? " · " + esc(place) : ""}${x.distanceMiles != null ? " · 📍 ~" + x.distanceMiles + " mi from ZIP 30168" : ""}${phoneLabel(x.phone) ? " · 📞 Has phone" : ""}</span></span>
-        <span class="lp">${esc(shortPrice(x))}</span></a>`;
-    }).join("") + `</section>`;
+    rows.map(x => rowHtml(x, false)).join("") +
+    (checkedRows.length ? `<h3>Recently checked · posting time unknown</h3>
+      <p class="sub2">These were checked by a source recently; this is not the seller’s posting time.</p>` +
+      checkedRows.map(x => rowHtml(x, true)).join("") : "") +
+    `</section>`;
 }
 
 function renderTop3(){
