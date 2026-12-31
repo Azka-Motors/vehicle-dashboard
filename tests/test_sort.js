@@ -44,6 +44,7 @@ assert.deepStrictEqual(ids(sortRows(rows,"yearDesc")), ["none","new","mid","old"
 assert.strictEqual(sortFor("all"), "bestDeal");
 setSortFor("all", "newest");
 assert.strictEqual(sortFor("all"), "newest");
+assert.strictEqual(sortFor("model-prius"), "newest"); // one global sort, every tab
 setSortFor("all", "bogus");
 assert.strictEqual(sortFor("all"), "newest");
 // Input array not mutated.
