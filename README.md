@@ -318,6 +318,11 @@ marks them sold; a missing or temporarily unavailable ad is not assumed sold.
 The Latest section keeps verified posting ages separate from recent source
 check times, which are labeled as checks and never presented as ad ages.
 
+The dashboard rejects Muse exports older than two hours rather than presenting
+stale Facebook, Copart, IAA or other Muse listings as fresh. The stale feed is
+hidden while the automatic OfferUp/public search continues, and the status bar
+shows that the Muse sync is stale or unavailable.
+
 ## Deep QA notes (2026-12-18)
 
 - Coverage is honest: a source shows **🟢 Automatic (synced from Muse)**

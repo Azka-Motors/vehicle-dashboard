@@ -1824,6 +1824,20 @@ function sourceCheckedAgo(x){
   if (hrs < 24) return `checked ${hrs} ${hrs === 1 ? "hr" : "hrs"} ago`;
   return `checked ${Math.floor(hrs / 24)} days ago`;
 }
+function usableMuseFeed(fb){
+  if (!fb) return false;
+  const raw = fb.syncedAt || fb.generatedAt;
+  const synced = Date.parse(raw || "");
+  if (!Number.isFinite(synced)) return false;
+  const age = Date.now() - synced;
+  return age >= -5 * 60000 && age <= 2 * 3600000;
+}
+function staleMuseFeedAge(fb){
+  if (!fb) return null;
+  const synced = Date.parse(fb.syncedAt || fb.generatedAt || "");
+  if (!Number.isFinite(synced)) return null;
+  return Math.max(0, Math.floor((Date.now() - synced) / 60000));
+}
 function isNew(x){
   const t = postedTime(x);
   return t != null && Date.now() - t < 24 * 3600000;
@@ -2374,6 +2388,13 @@ function statusText(){
   const excludedTxt = DATA.excludedDealerFinance
     ? ` · ${DATA.excludedDealerFinance} dealer/finance listing(s) excluded`
     : " · dealer/finance excluded where detectable";
+  if (DATA.facebookSyncStatus === "stale"){
+    const age = Number(DATA.facebookSyncAgeMinutes);
+    const ageTxt = DATA.facebookSyncAgeMinutes != null && Number.isFinite(age)
+      ? ` · last Muse sync ${age >= 60 ? Math.floor(age / 60) + " hr" : age + " min"} ago`
+      : "";
+    return `<b>${DATA.listings.length} car(s)</b> · Muse feed stale or unavailable — stale cars hidden${ageTxt}${excludedTxt}`;
+  }
   if (!DATA.generatedAt && DATA.facebookSyncedAt)
     return `<b>${DATA.listings.length} car(s)</b> · Muse sync ` +
       `${new Date(DATA.facebookSyncedAt).toLocaleString()} · automatic search file unavailable right now${excludedTxt}`;
@@ -2480,10 +2501,13 @@ async function loadData(manual){
     if (!auto && !fb) throw new Error("both data files failed");
     DATA = auto || {listings: [], coverage: [], top3HighTrim: [], generatedAt: null};
     DATA.syncedSources = [];
+    DATA.facebookSyncStatus = null;
+    DATA.facebookSyncAgeMinutes = null;
+    const freshFb = fb && usableMuseFeed(fb);
     const payloadExcluded =
       (Number(auto && auto.excludedDealerFinance) || 0) +
-      (Number(fb && fb.excludedDealerFinance) || 0);
-    if (fb){
+      (Number(freshFb && fb.excludedDealerFinance) || 0);
+    if (freshFb){
       DATA.listings = dedupeListings([...(fb.listings || []),
                                       ...(DATA.listings || [])]);
       DATA.facebookSyncedAt = fb.generatedAt || null;
@@ -2500,6 +2524,11 @@ async function loadData(manual){
         x.category === "prius-high-trim" && x.price)
         .sort((a,b) => (b.profitScore||0) - (a.profitScore||0)).slice(0, 3);
       if (ht.length && !(DATA.top3HighTrim || []).length) DATA.top3HighTrim = ht;
+    } else if (fb){
+      DATA.facebookSyncStatus = "stale";
+      DATA.facebookSyncAgeMinutes = staleMuseFeedAge(fb);
+      DATA.facebookSyncedAt = null;
+      DATA.listings = dedupeListings(DATA.listings || []);
     } else {
       DATA.listings = dedupeListings(DATA.listings || []);
     }
