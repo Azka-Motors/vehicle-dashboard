@@ -102,7 +102,7 @@ Main/Best deals may contain only:
 - Available or clearly labelled Pending
 - Private sellers for non-auction listings
 - No dealer/finance/down-payment/monthly-payment/no-credit/enganche bait
-- No parts/part-out/component listings
+- No individual component listings; part-out whole vehicles are okay and must be labelled
 - No explicit Sold cars
 - No Facebook not-returned/status-unknown cars
 
@@ -122,16 +122,17 @@ Move to Verify, not Sold, when:
 If it returns Available/Pending, restore to main. If explicitly Sold, move to Sold.
 
 ### Parts exclusion
-Parts/part-out/component-for-sale must never be main/Best/Latest/HOT. Examples:
+Individual component-for-sale listings must never be main/Best/Latest/HOT. Part-out WHOLE vehicles are okay (Peace 2026-12-31): keep them in main, label “Part-out vehicle — verify complete vehicle/title/price is for the whole vehicle,” and do not HOT-rank them unless whole-vehicle price/title are verified. Examples of individual components:
 - Brake booster, hybrid battery, engine, transmission, bumper, door, wheel/tire, seat, headlight, catalytic converter, inverter, ABS pump, fender, hood, mirror, radio, charger, key fob
 
 Important distinction:
-- “2015 Prius brake booster for sale” = part, exclude from main.
+- “2015 Prius brake booster for sale” = individual part, exclude from main.
+- “2012 Prius part out / parts car / for parts” = part-out vehicle, okay in main with part-out label; verify seller will sell complete vehicle and price is not per-part.
 - “2015 Prius, needs brake booster” = whole problem car, keep.
 - “Needs hybrid battery,” “bad transmission,” “engine problem” = whole car, keep if otherwise eligible.
 
 Low-price rule:
-- Non-auction whole-car listings at $500 or less are likely part/bait: move to Verify unless whole-car status is strongly verified.
+- Non-auction listings at $500 or less are likely part/bait: move to Verify unless explicit part-out-vehicle/whole-car wording verifies the complete vehicle; even then flag low price and never HOT without verification.
 - Non-auction $501–$999: flag very-low-price, cap deal score, never HOT.
 - Auction low current bid is exempt from the low-price rule, but score must be capped, labelled “Current bid — not final, fees extra,” and never HOT based only on current bid.
 
@@ -213,7 +214,7 @@ Best deals:
 - Explain deal score in plain language.
 - Score must consider price vs market, year, trim, mileage, title, damage/problem, distance, listed age, photo availability, seller type, and risk.
 - Auction current bid must be capped and cannot become HOT only because bid is currently low.
-- Parts, dealer/finance, sold, verify, placeholder-price, and scam/bait cars cannot be HOT.
+- Individual parts, dealer/finance, sold, verify, placeholder-price, and scam/bait cars cannot be HOT. Part-out vehicles cannot be HOT until complete-vehicle sale, title, and whole-vehicle price are verified.
 
 Price sorts:
 - Unknown/placeholder price goes last, never first.
