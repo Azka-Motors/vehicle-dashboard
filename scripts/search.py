@@ -56,8 +56,12 @@ QUERIES = [
     ("prius-2017-2026", "prius prime salvage"),
     ("prius-high-trim", "prius prime advanced"),
     ("prius-high-trim", "prius prime limited"),
+    ("prius-high-trim", "prius prime xle"),
+    ("prius-high-trim", "prius prime xse"),
     ("prius-high-trim", "prius four touring"),
-    ("prius-high-trim", "prius xle salvage"),
+    ("prius-high-trim", "prius four"),
+    ("prius-high-trim", "prius xle"),
+    ("prius-high-trim", "prius limited"),
     ("4runner", "toyota 4runner"),
     ("4runner", "toyota 4runner 4x4"),
     ("4runner", "4runner salvage"),
@@ -849,7 +853,7 @@ OFFERUP_EXTRA_QUERIES = [
 def _offerup_query(q):
     """One OfferUp search page -> (raw listings, ok bool)."""
     url = "https://offerup.com/search?" + urllib.parse.urlencode(
-        {"q": q, "radius": "500"})
+        {"q": q, "radius": str(RADIUS_MILES)})
     try:
         status, text = fetch(url)
         if status != 200:

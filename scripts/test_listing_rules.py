@@ -125,12 +125,24 @@ class PostedAtRules(unittest.TestCase):
             ]}}}
         }
         page = '<script id="__NEXT_DATA__">' + json.dumps(data) + "</script>"
-        with patch.object(search, "fetch", return_value=(200, page)):
+        with patch.object(search, "fetch", return_value=(200, page)) as fetch:
             rows, ok = search._offerup_query("toyota prius")
 
         self.assertTrue(ok)
+        self.assertIn("radius=800", fetch.call_args.args[0])
         self.assertEqual(len(rows), 1)
         self.assertTrue(rows[0]["url"].endswith("/active"))
+
+    def test_offerup_search_covers_high_trim_prius_variants(self):
+        with patch.object(search, "_offerup_query", return_value=([], True)) as query:
+            search.search_offerup()
+
+        queries = {call.args[0] for call in query.call_args_list}
+        self.assertTrue({
+            "prius prime advanced", "prius prime limited", "prius prime xle",
+            "prius prime xse", "prius four touring", "prius four",
+            "prius xle", "prius limited",
+        }.issubset(queries))
 
     def test_unknown_and_over_800_miles_excluded(self):
         self.assertIsNone(sync_facebook.convert(
