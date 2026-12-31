@@ -24,7 +24,7 @@ import sys as _sys
 from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parent))
 from listing_rules import (BASE_ZIP, RADIUS_MILES, haversine_miles,
-                           is_sold_listing, normalize_iso_utc, now_iso,
+                           is_sold_listing, normalize_iso_utc, now_iso, sold_evidence,
                            verified_posted_at, within_radius)
 from search import CITY_COORDS
 
@@ -564,8 +564,8 @@ def convert(item, synced_at=None):
         "fetchedAt": fetched_at,
         "firstSeenAt": item.get("firstSeenAt"),
         "lastSeenAt": item.get("lastSeenAt"),
-        "sold": False,
-        "listingStatus": item.get("listing_status") or item.get("listingStatus") or item.get("status"),
+        **(sold_evidence(item) or {"sold": False, "soldAt": None, "soldSource": None,
+           "listingStatus": item.get("listing_status") or item.get("listingStatus") or item.get("status")}),
         "syncedAt": synced_at,
         # Legacy alias only; exactly postedAt, never fetched/synced/seen.
         "listedAt": posted_at,
@@ -605,6 +605,17 @@ def extract_listings(payload):
     raise SystemExit("Input JSON has no listings array (expected listlistings output).")
 
 
+def extract_sold(payload):
+    if isinstance(payload, dict):
+        for key in ("soldListings", "sold", "soldCars"):
+            if isinstance(payload.get(key), list):
+                return payload[key]
+        data = payload.get("data")
+        if isinstance(data, dict):
+            return extract_sold(data)
+    return []
+
+
 def main(argv):
     if len(argv) < 2:
         raise SystemExit(__doc__)
@@ -612,20 +623,19 @@ def main(argv):
     out = Path(argv[2]) if len(argv) > 2 else Path(__file__).resolve().parent.parent / "data" / "facebook.json"
     text = sys.stdin.read() if src == "-" else Path(src).read_text()
     payload_in = json.loads(text)
-    items = extract_listings(payload_in)
+    items = extract_listings(payload_in) + extract_sold(payload_in)
     source_sync_in = payload_in.get("sourceSync") if isinstance(payload_in, dict) else None
     synced_at = now_iso()
-    candidates, excluded_dealer_finance, excluded_distance = [], 0, 0
+    candidates, sold_candidates = [], []
+    excluded_dealer_finance, excluded_distance = 0, 0
     excluded_unknown_distance, excluded_out_of_area, excluded_sold = 0, 0, 0
     excluded_before_min_year = 0
     for item in items:
         if not isinstance(item, dict) or item.get("hidden"):
             continue
-        if is_sold_listing(item):
-            excluded_sold += 1
-            continue
-        if str(item.get("status") or "").lower() in ("removed", "deleted", "ended"):
-            continue
+        sold_item = is_sold_listing(item)
+        if str(item.get("status") or "").lower() in ("removed", "deleted") and not sold_item:
+            continue  # disappearance/removal alone is never sold
         # Check the original Muse row too: it may carry description /
         # seller fields that the converted card does not keep.
         if dealer_finance_reason(item):
@@ -647,7 +657,7 @@ def main(argv):
                 excluded_before_min_year += 1
             continue
         row["catch"] = _clean_catch(row)
-        candidates.append(row)
+        (sold_candidates if sold_item else candidates).append(row)
     # Dealer/finance again on converted rows + dealer-like repeat
     # sellers (same id/profile/name/phone on 3+ distinct cars).
     candidates, excluded_repeat = filter_dealer_finance(candidates)
@@ -664,6 +674,22 @@ def main(argv):
             continue
         seen.update(k for k in keys if k)
         listings.append(row)
+    # Sold folder: explicit sold/ended only, deduped, never in main list.
+    sold_listings, sold_seen = [], set()
+    for row in sold_candidates:
+        keys = {row["url"], row["id"]}
+        if row.get("lotNumber"):
+            keys.add("lot:" + str(row["lotNumber"]))
+        if keys & sold_seen:
+            continue
+        sold_seen.update(k for k in keys if k)
+        sold_listings.append(row)
+    listings = [r for r in listings
+                if r["url"] not in sold_seen and r["id"] not in sold_seen]
+    excluded_sold = len(sold_listings)
+    sold_listings.sort(key=lambda x: (x.get("soldAt") is None,
+        -(datetime.fromisoformat(x["soldAt"].replace("Z", "+00:00")).timestamp()
+          if x.get("soldAt") else 0), x["distanceMiles"]))
     listings.sort(key=lambda x: (
         x["postedAt"] is None,
         -(datetime.fromisoformat(x["postedAt"].replace("Z", "+00:00")).timestamp()
@@ -700,6 +726,8 @@ def main(argv):
         "excludedUnknownDistance": excluded_unknown_distance,
         "excludedOutOfArea": excluded_out_of_area,
         "excludedSold": excluded_sold,
+        "soldCount": len(sold_listings),
+        "soldListings": sold_listings,
         "minYear": MIN_YEAR,
         "excludedBeforeMinYear": excluded_before_min_year,
         "unknownYearKept": sum(1 for x in listings if not x.get("year")),
@@ -717,7 +745,8 @@ def main(argv):
     print(f"Wrote {out}: {len(listings)} car(s) [{counts}], {with_phone} with phone, "
           f"{with_photo} with photo, {excluded_dealer_finance} dealer/finance excluded, "
           f"{excluded_distance} unknown/over-800-mile excluded, "
-          f"{excluded_before_min_year} pre-{MIN_YEAR} excluded.")
+          f"{excluded_before_min_year} pre-{MIN_YEAR} excluded, "
+          f"{len(sold_listings)} explicit sold in Sold tab.")
 
 
 if __name__ == "__main__":
