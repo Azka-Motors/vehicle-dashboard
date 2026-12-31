@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from scripts.search import BASE_ZIP, RADIUS_MILES, facebook_links
-from scripts.sync_facebook import _clean_catch, convert, main
+from scripts.sync_facebook import convert, main, outside_focus_area
 
 
 class ListingGeographyTests(unittest.TestCase):
@@ -23,7 +23,6 @@ class ListingGeographyTests(unittest.TestCase):
             "title": "2012 Toyota Prius",
             "category": "prius_early",
             "distanceMi": 801,
-            "distanceFromZip": BASE_ZIP,
             "state": "NC",
             "url": "https://example.com/car/1",
         })
@@ -35,7 +34,6 @@ class ListingGeographyTests(unittest.TestCase):
             "title": "2012 Toyota Prius",
             "category": "prius_early",
             "distanceMi": 900,
-            "distanceFromZip": BASE_ZIP,
             "state": "fl",
             "url": "https://example.com/car/2",
         })
@@ -47,7 +45,6 @@ class ListingGeographyTests(unittest.TestCase):
             "title": "2019 Toyota Prius Limited",
             "category": "prius_high_trim",
             "distanceMi": 1900,
-            "distanceFromZip": BASE_ZIP,
             "state": "CA",
             "url": "https://example.com/car/3",
         })
@@ -63,34 +60,31 @@ class ListingGeographyTests(unittest.TestCase):
         })
 
         self.assertIsNone(row)
+        self.assertTrue(outside_focus_area({"distanceMiles": None}))
 
     def test_old_600_mile_warning_is_removed_from_synced_catch(self):
         row = convert({
             "title": "2012 Toyota Prius",
             "category": "prius_early",
             "distanceMi": 800,
-            "distanceFromZip": BASE_ZIP,
             "state": "NC",
             "catchText": "Updated recently; beyond ~600 mi; no phone",
             "url": "https://example.com/car/10",
         })
 
-        catch = _clean_catch(row)
-        self.assertNotIn("600 mi", catch)
-        self.assertIn("no phone", catch)
+        self.assertNotIn("600 mi", row["catch"])
+        self.assertIn("no phone", row["catch"])
 
     def test_listing_at_800_mile_boundary_remains_in_scope(self):
         row = convert({
             "title": "2012 Toyota Prius",
             "category": "prius_early",
             "distanceMi": 800,
-            "distanceFromZip": BASE_ZIP,
             "state": "NC",
             "url": "https://example.com/car/5",
         })
 
-        self.assertIsNotNone(row)
-        self.assertEqual(row["distanceMiles"], 800)
+        self.assertFalse(outside_focus_area(row))
 
     def test_import_excludes_every_out_of_radius_and_unknown_listing(self):
         listings = [
@@ -98,7 +92,6 @@ class ListingGeographyTests(unittest.TestCase):
                 "title": "2012 Toyota Prius",
                 "category": "prius_early",
                 "distanceMi": 801,
-                "distanceFromZip": BASE_ZIP,
                 "state": "NC",
                 "url": "https://example.com/car/6",
             },
@@ -106,7 +99,6 @@ class ListingGeographyTests(unittest.TestCase):
                 "title": "2019 Toyota Prius Limited",
                 "category": "prius_high_trim",
                 "distanceMi": 750,
-                "distanceFromZip": BASE_ZIP,
                 "state": "CA",
                 "url": "https://example.com/car/7",
             },
@@ -114,7 +106,6 @@ class ListingGeographyTests(unittest.TestCase):
                 "title": "2019 Toyota Prius Limited",
                 "category": "prius_high_trim",
                 "distanceMi": 1900,
-                "distanceFromZip": BASE_ZIP,
                 "state": "CA",
                 "url": "https://example.com/car/8",
             },
@@ -135,7 +126,8 @@ class ListingGeographyTests(unittest.TestCase):
 
         self.assertEqual(len(result["listings"]), 1)
         self.assertEqual(result["listings"][0]["category"], "prius-high-trim")
-        self.assertEqual(result["excludedDistance"], 3)
+        self.assertEqual(result["excludedOutOfArea"], 2)
+        self.assertEqual(result["excludedUnknownDistance"], 1)
 
 
 if __name__ == "__main__":
