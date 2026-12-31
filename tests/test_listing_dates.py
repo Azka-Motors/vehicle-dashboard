@@ -133,7 +133,7 @@ class SyncInvariantTests(unittest.TestCase):
         self.assertEqual(row["fetchedAt"], "2026-12-31T00:00:00Z")
         self.assertEqual(row["syncedAt"], "2026-12-31T01:00:00Z")
 
-    def test_explicitly_sold_and_duplicates_excluded(self):
+    def test_explicitly_sold_moves_to_sold_tab_and_duplicates_excluded(self):
         import contextlib, io, json, tempfile
         from pathlib import Path
         from scripts.sync_facebook import main
@@ -152,6 +152,8 @@ class SyncInvariantTests(unittest.TestCase):
         self.assertEqual(len(result["listings"]), 1)
         self.assertEqual(result["excludedSold"], 1)
         self.assertFalse(result["listings"][0]["sold"])
+        self.assertEqual(len(result["soldListings"]), 1)
+        self.assertTrue(result["soldListings"][0]["sold"])
 
 class AccordRemovedTest(unittest.TestCase):
     def test_accord_excluded(self):
