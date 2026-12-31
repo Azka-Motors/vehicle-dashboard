@@ -1132,6 +1132,7 @@ const CATS = [
   {key:"lx570", label:"LX 570 Accident",
    q:"lexus lx 570 salvage", q2:"lexus lx 570 accident", years:[2010,2026], cap:null,
    make:"lexus", modelSlug:"lexus-lx_570", cg:null},
+  {key:"sold", label:"✅ Sold"},
   {key:"saved", label:"♥ Saved"},
 ];
 const catByKey = k => CATS.find(c => c.key === k);
@@ -1259,7 +1260,7 @@ function modelOf(x){
       return m.key;
   }
   // Unknown category in future data still gets its own model tab.
-  return c && !["all","saved"].includes(c) ? "cat:" + c : null;
+  return c && !["all","saved","sold"].includes(c) ? "cat:" + c : null;
 }
 function modelDef(key){
   const known = MODELS.find(m => m.key === key);
@@ -1322,7 +1323,8 @@ function displayTabs(){
         make:def.make, modelSlug:def.modelSlug, cg:def.cg});
     }
   for (const c of CATS)
-    if (!["all","saved"].includes(c.key) && !c.key.startsWith("model-")) tabs.push(c);
+    if (!["all","saved","sold"].includes(c.key) && !c.key.startsWith("model-")) tabs.push(c);
+  tabs.push(catByKey("sold"));
   tabs.push(catByKey("saved"));
   return tabs;
 }
@@ -1587,7 +1589,7 @@ function isExplicitlySold(x){
     if (value == null) continue;
     const status = String(value).trim().toLowerCase().replace(/[\s_-]+/g, " ");
     if (["sold","marked sold","sold out","transaction complete",
-         "transaction completed"].includes(status))
+         "transaction completed","ended","closed","listing ended","auction ended","sale ended"].includes(status))
       return true;
   }
   return false;
@@ -1877,13 +1879,20 @@ function isHot(x){
   if (isAuction(x) && !auctionAllInVerified(x)) return false;
   return dealScore(x)>=75 && (postedTime(x)==null || Date.now()-postedTime(x)<7*86400000);
 }
+function soldLabel(x){
+  const d = x.soldAt ? new Date(x.soldAt) : null;
+  const when = d && !isNaN(d) ? "Sold " + d.toLocaleString([], {month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}) : "Sold — date not shown by source";
+  return when + (x.soldSource ? " · " + x.soldSource : x.listingStatus ? " · status: " + x.listingStatus : "");
+}
 function dealBadge(x){
+  if (isExplicitlySold(x)) return `<span class="badge warn">✅ ${esc(soldLabel(x))}</span>`;
   if (isAuction(x) && !auctionAllInVerified(x))
     return `<span class="badge warn">Auction score ${dealScore(x)}/100 capped · current bid, not final, fees extra</span>`;
   return isHot(x) ? `<span class="badge new">🔥 HOT DEAL ${dealScore(x)}/100</span>`
                   : `<span class="badge score">Deal ${dealScore(x)}/100</span>`;
 }
 function dealSmall(x){
+  if (isExplicitlySold(x)) return "✅ Sold";
   if (isAuction(x) && !auctionAllInVerified(x))
     return `Auction score ${dealScore(x)}/100 capped<br>*current bid, not final, fees extra`;
   return `${isHot(x)?"🔥 HOT ":""}Deal ${dealScore(x)}/100`;
@@ -1916,10 +1925,12 @@ function visibleListings(opts){
   opts = opts || {};
   const saved = store.saved, hidden = store.hidden;
   const q = FILTERS.q.trim().toLowerCase();
-  let rows = DATA.listings.filter(x => !hidden.has(x.id)
+  const pool = activeTab === "sold" ? (DATA.soldListings || []) : DATA.listings;
+  let rows = pool.filter(x => !hidden.has(x.id)
     && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
   if (!opts.ignoreTab){
-    if (activeTab === "saved") rows = rows.filter(x => saved.has(x.id));
+    if (activeTab === "sold") { /* sold pool only */ }
+    else if (activeTab === "saved") rows = rows.filter(x => saved.has(x.id));
     else if (activeTab.startsWith("model-")){
       const def = activeModelDef();
       rows = rows.filter(x => modelOf(x) === def.key);
@@ -1997,6 +2008,7 @@ function renderTabs(){
     if (mk) counts["model-" + mk] = (counts["model-" + mk]||0) + 1;
     if (saved.has(x.id)) counts.saved = (counts.saved||0) + 1;
   }
+  counts.sold = (DATA.soldListings || []).filter(x => !store.hidden.has(x.id)).length;
   $("tabs").innerHTML = displayTabs().map(c =>
     `<button class="tab ${c.key===activeTab?"active":""}" data-tab="${esc(c.key)}">
        ${esc(c.label)} <span class="n">${counts[c.key]||0}</span></button>`).join("");
@@ -2092,7 +2104,7 @@ function card(x, hero, idx){
   const drop = priceDrop(x);
   const auc = auctionLabel(x);
   const badges = [
-    isNew(x) ? `<span class="badge new">🆕 NEW</span>` : "",
+    (!isExplicitlySold(x) && isNew(x)) ? `<span class="badge new">🆕 NEW</span>` : "",
     dealBadge(x),
     drop != null ? `<span class="badge drop">↓ Price drop: was ${fmt$(drop)}</span>` : "",
     ph ? `<span class="badge phoneB">📞 Has phone</span>` : "",
@@ -2142,6 +2154,7 @@ function card(x, hero, idx){
    models (an unscoped strip made model tabs look like they showed
    the wrong car). Hidden cars excluded; auction toggle applies. */
 function renderLatest(){
+  if (activeTab === "sold"){ $("latest").innerHTML = `<section class="box latest"><h2>✅ Sold cars</h2><p class="sub2">Explicit Sold/ended only from source. Sold cars are removed from main page, Best deals and Latest. Disappearance alone never moves a car here.</p></section>`; return; }
   const pool = visibleListings();
   const dated = pool.filter(x => postedTime(x) != null)
     .sort((a,b) => postedTime(b) - postedTime(a));
@@ -2193,6 +2206,7 @@ function renderLatest(){
 }
 
 function renderTop3(){
+  if (activeTab === "sold"){ $("top3").innerHTML = ""; return; }
   if (activeTab !== "all" && activeTab !== "prius-high-trim" && activeTab !== "model-prius"){
     $("top3").innerHTML = ""; return;
   }
@@ -2293,7 +2307,8 @@ function renderCoverage(){
 }
 
 function renderTapLinks(){
-  const cats = (activeTab === "all" || activeTab === "saved")
+  const cats = activeTab === "sold" ? []
+    : (activeTab === "all" || activeTab === "saved")
     ? displayTabs().filter(c => c.q && c.key.startsWith("model-"))
     : [tabDef(activeTab)].filter(c => c && c.q);
   $("taplinks").innerHTML = cats.map(cat => {
@@ -2365,7 +2380,7 @@ function renderFilterBar(shown){
     ? `⚙ More filters · ${n} filter${n === 1 ? "" : "s"} on`
     : "⚙ More filters";
   $("resultCount").textContent =
-    `Showing ${shown} of ${DATA.listings.length} car(s)`;
+    `Showing ${shown} of ${(activeTab==="sold"?(DATA.soldListings||[]):DATA.listings).length} car(s)`;
   if (n && !$("moreFilters").dataset.touched) $("moreFilters").open = false;
   $("unhideAll").textContent =
     `↩ Unhide all hidden cars (${store.hidden.size})`;
@@ -2412,7 +2427,7 @@ function render(){
   renderFilterBar(rows.length);
   // Best-deal hero stays on All cars: the highest profit-score car in
   // view gets the hero card, wherever Newest-first sorting puts it.
-  const heroId = (activeTab === "all" && rows.length)
+  const heroId = (activeTab === "all" && rows.length && !isExplicitlySold(rows[0]))
     ? rows.reduce((best, x) =>
         (x.profitScore ?? -1) > (best.profitScore ?? -1) ? x : best, rows[0]).id
     : null;
@@ -2428,7 +2443,9 @@ function render(){
   const empty = $("empty");
   if (!rows.length){
     empty.hidden = false;
-    empty.innerHTML = DATA.listings.length
+    empty.innerHTML = activeTab === "sold"
+      ? "<b>No sold cars yet.</b><br>When a source explicitly marks a car Sold/ended, it moves here and leaves the main page."
+      : DATA.listings.length
       ? "<b>No cars match this tab/filter right now.</b><br>" +
         "Try another tab, tap <b>⇅ Sort · ⚙ Filters → Clear all filters</b>, " +
         "or use the tap-to-search buttons below."
@@ -2447,7 +2464,7 @@ function render(){
     b.addEventListener("click", () => {
       const h = store.hidden; h.add(b.dataset.hide); store.hidden = h; render();
     }));
-  const byId = id => DATA.listings.find(x => String(x.id) === String(id));
+  const byId = id => [...DATA.listings, ...(DATA.soldListings||[])].find(x => String(x.id) === String(id));
   document.querySelectorAll("[data-share]").forEach(b =>
     b.addEventListener("click", () => { const x = byId(b.dataset.share); if (x) shareCar(x); }));
   document.querySelectorAll("[data-copy]").forEach(b =>
@@ -2478,7 +2495,8 @@ function statusText(){
   const feedTxt = DATA.feedCount ? ` · ${DATA.feedCount} in feeds, ${Math.max(0,DATA.feedCount-DATA.listings.length)} hidden by dedupe/finance/eligibility` : "";
   const photoN = DATA.listings.filter(x=>safeUrl(x.imageUrl)).length;
   const photoTxt = DATA.listings.length ? ` · 📷 photos ${photoN}/${DATA.listings.length} (${Math.round(100*photoN/DATA.listings.length)}%)` : "";
-  return `<b>${DATA.listings.length} cars shown</b>${feedTxt}${photoTxt} · OfferUp auto-search ${gen.toLocaleString()} ` +
+  const soldTxt = ` · ✅ Sold tab ${(DATA.soldListings||[]).length}`;
+  return `<b>${DATA.listings.length} cars shown</b>${feedTxt}${photoTxt}${soldTxt} · OfferUp auto-search ${gen.toLocaleString()} ` +
          `(${mins} min ago) · ${nextTxt}${fbTxt}${excludedTxt}`;
 }
 
@@ -2558,7 +2576,7 @@ async function loadData(manual){
   btn.disabled = true;
   $("status").textContent = manual ? "Searching — loading the newest cars…" : "Loading latest cars…";
   const getJson = async path => {
-    const r = await fetch(path + "?v=39&t=" + Date.now(), {cache: "no-store"});
+    const r = await fetch(path + "?v=41&t=" + Date.now(), {cache: "no-store"});
     if (!r.ok) throw new Error(path + " " + r.status);
     return r.json();
   };
@@ -2575,6 +2593,8 @@ async function loadData(manual){
       (Number(auto && auto.excludedDealerFinance) || 0) +
       (Number(fb && fb.excludedDealerFinance) || 0);
     DATA.feedCount = ((fb && fb.listings) || []).length + ((auto && auto.listings) || []).length;
+    DATA.soldListings = dedupeListings([...((fb && fb.soldListings) || []),
+                                        ...((auto && auto.soldListings) || [])]);
     if (fb){
       DATA.listings = dedupeListings([...(fb.listings || []),
                                       ...(DATA.listings || [])]);
@@ -2598,6 +2618,13 @@ async function loadData(manual){
     // Private sellers + auctions only, enforced again on the page so
     // dealer/finance cars in older data files never show.
     const dealerFiltered = filterDealerFinance(DATA.listings);
+    const soldFromFeeds = dealerFiltered.kept.filter(x =>
+      isExplicitlySold(x) && !isAccord(x) && !beforeMinYear(x)
+      && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
+    DATA.soldListings = dedupeListings([...(DATA.soldListings || []), ...soldFromFeeds])
+      .filter(x => isExplicitlySold(x) && !isAccord(x) && !beforeMinYear(x)
+        && !dealerFinanceReason(x)
+        && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
     DATA.listings = dealerFiltered.kept.filter(x =>
       !isAccord(x) && !beforeMinYear(x)
       && !isExplicitlySold(x)
@@ -2738,12 +2765,12 @@ setInterval(() => { if (DATA.generatedAt) $("status").innerHTML = statusText(); 
 if ("serviceWorker" in navigator){
   let vdSwReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v38-reloaded")) return;
+    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v41-reloaded")) return;
     vdSwReloaded = true;
-    sessionStorage.setItem("vd-sw-v38-reloaded", "1");
+    sessionStorage.setItem("vd-sw-v41-reloaded", "1");
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=40", {updateViaCache: "none"})
+  navigator.serviceWorker.register("sw.js?v=41", {updateViaCache: "none"})
     .then(reg => { reg.update().catch(() => {});
       if (reg.waiting) reg.waiting.postMessage({type: "SKIP_WAITING"});
       reg.addEventListener("updatefound", () => {
