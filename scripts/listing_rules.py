@@ -185,3 +185,86 @@ def within_radius(distance_miles):
     except (TypeError, ValueError):
         return False
     return 0 <= distance <= RADIUS_MILES
+
+# --- Parts / part-out exclusion (Peace screenshot 2026-12-31: $200
+# "2015 Prius" OfferUp photo was a brake booster, scored HOT 100).
+# Whole problem cars ("needs hybrid battery", "bad brake booster",
+# "engine issue") stay: a component named as the PROBLEM is not a
+# component for sale. Only component-as-product, part-out wording, or
+# non-auction price <=$500 (likely part/bait) is flagged.
+_PART_COMPONENTS = (
+    r"brake booster|abs pump|hybrid battery|battery pack|engine|motor|"
+    r"transmission|bumper|door|fender|hood|mirror|headlight|tail ?light|"
+    r"wheel|tire|rim|seat|catalytic converter|alternator|starter|radiator|"
+    r"inverter|ecu|airbag|floor mats?|key fob|owners? manual")
+_PART_STRONG = [
+    r"\bpart(?:ing|ed)?[ -]?out\b", r"\bparts[ -]?only\b",
+    r"\bonly parts\b", r"\bselling (?:the )?parts\b",
+    r"\bparts for sale\b", r"\bparts car\b",
+    r"\b(?:" + _PART_COMPONENTS + r")s? only\b",
+    r"\b(?:" + _PART_COMPONENTS + r") for sale\b",
+    r"\bfor parts\s*[-–:]\s*(?:" + _PART_COMPONENTS + r")\b",
+    r"\boem part\b",
+]
+_ENTIRE_VEHICLE = [
+    r"entire vehicle only", r"whole car (?:only|offered|for sale)",
+    r"selling (?:the )?entire (?:car|vehicle)",
+    r"individual parts will not be sold",
+    r"not (?:selling|separating) (?:individual )?parts",
+]
+def _parts_text(record):
+    bits = []
+    for k in ("title","description","desc","catch","damage","priceLabel"):
+        if record.get(k): bits.append(str(record[k]))
+    flags = record.get("flags")
+    if isinstance(flags, list): bits.extend(str(f) for f in flags)
+    return " ".join(bits).lower()
+
+def _is_auction_record(record):
+    if record.get("isAuction") or record.get("is_auction"):
+        return True
+    src = str(record.get("sourceName") or record.get("source") or "").lower()
+    return any(w in src for w in ("copart","iaa","iaai","sca","autobidmaster","ridesafely","a better bid"))
+
+def parts_reason(record):
+    """Reason this is a part/part-out/low-price bait, or None.
+    Auction current bids are exempt from the low-price rule."""
+    if not isinstance(record, dict):
+        return None
+    text = _parts_text(record)
+    title = str(record.get("title") or "").lower()
+    entire = any(re.search(p, text) for p in _ENTIRE_VEHICLE)
+    # Title is a component (no model year, component named up front).
+    if re.search(r"\b(?:" + _PART_COMPONENTS + r")\b", title) \
+            and not re.search(r"\b(19|20)\d\d\b", title):
+        return "parts listing — component in title, not a whole car"
+    for p in _PART_STRONG:
+        if re.search(p, text):
+            if entire and "part" not in p:
+                continue
+            if entire:
+                # "entire vehicle only / parts will not be sold separately"
+                # is a whole salvage car, keep it.
+                if re.search(r"parts[ -]?only|only parts|for parts", text):
+                    continue
+            return "parts/part-out listing — not a confirmed whole car"
+    if re.search(r"\bfor parts\b", text) and not entire:
+        return "listed for parts — whole-car sale not confirmed"
+    if not _is_auction_record(record):
+        try:
+            price = float(record.get("price"))
+        except (TypeError, ValueError):
+            price = None
+        if price is not None and 0 < price <= 500:
+            return "very low non-auction price — likely part/bait, verify whole car"
+    return None
+
+def low_price_suspicion(record):
+    """$501-$999 non-auction: keep, but never HOT, flag verify."""
+    if _is_auction_record(record):
+        return False
+    try:
+        price = float(record.get("price"))
+    except (TypeError, ValueError):
+        return False
+    return 500 < price < 1000
