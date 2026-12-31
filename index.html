@@ -1857,7 +1857,7 @@ function dealScore(x){
   if (x.distanceMiles!=null) score += Math.max(0, 10 - x.distanceMiles/80);
   if (x.category==="prius-high-trim" || /prime (advanced|limited|xle|xse)|four touring|limited|xle/i.test(x.title||"")) score += 8;
   if (/salvage|accident|wreck|damage|problem|mechanic|head gasket|needs|tow|no title|rebuilt/i.test([x.title,x.damage,x.catch].join(" "))) score += 7;
-  if (safeUrl(x.imageUrl)) score += 3;
+  if (safeUrl(x.imageUrl)) score += 6; else score -= 12; // photo-first: missing-photo cars rank lower
   if (phoneDigits(x.phone)) score += 3;
   if (x.profitScore!=null) score = score*0.7 + x.profitScore*0.3;
   score = Math.max(0, Math.min(100, Math.round(score)));
@@ -1970,7 +1970,7 @@ function visibleListings(opts){
       };
       return asc(score(a), score(b)) || asc(num(a.distanceMiles), num(b.distanceMiles));
     },
-    bestDeal: (a,b) => desc(dealScore(a), dealScore(b)) || desc(postedTime(a), postedTime(b)),
+    bestDeal: (a,b) => desc(dealScore(a), dealScore(b)) || desc(safeUrl(a.imageUrl)?1:0, safeUrl(b.imageUrl)?1:0) || desc(postedTime(a), postedTime(b)),
     newest: (a,b) =>
       desc(postedTime(a), postedTime(b))
       || desc(num(a.profitScore), num(b.profitScore)),
@@ -2079,7 +2079,7 @@ function card(x, hero, idx){
   const imgUrl = safeUrl(x.imageUrl), adUrl = primaryUrl(x), mirUrl = mirrorUrl(x);
   const ph = phoneLabel(x.phone), phDigits = phoneDigits(x.phone);
   const imgInner = imgUrl
-    ? photoImg(imgUrl, x.title, hero || (idx != null && idx < 6))
+    ? photoImg(imgUrl, x.title, hero || (idx != null && idx < 12))
     : `<div class="noimg">📷 Photo on listing site<br>Tap to open listing</div>`;
   const img = adUrl ? `<a href="${esc(adUrl)}" target="_blank" rel="noopener" aria-label="Open listing">${imgInner}</a>` : imgInner;
   const drop = priceDrop(x);
@@ -2468,7 +2468,9 @@ function statusText(){
     ? ` · Muse sync (Facebook/Copart/IAA + more) ${new Date(DATA.facebookSyncedAt).toLocaleString()}`
     : "";
   const feedTxt = DATA.feedCount ? ` · ${DATA.feedCount} in feeds, ${Math.max(0,DATA.feedCount-DATA.listings.length)} hidden by dedupe/finance/eligibility` : "";
-  return `<b>${DATA.listings.length} cars shown</b>${feedTxt} · OfferUp auto-search ${gen.toLocaleString()} ` +
+  const photoN = DATA.listings.filter(x=>safeUrl(x.imageUrl)).length;
+  const photoTxt = DATA.listings.length ? ` · 📷 photos ${photoN}/${DATA.listings.length} (${Math.round(100*photoN/DATA.listings.length)}%)` : "";
+  return `<b>${DATA.listings.length} cars shown</b>${feedTxt}${photoTxt} · OfferUp auto-search ${gen.toLocaleString()} ` +
          `(${mins} min ago) · ${nextTxt}${fbTxt}${excludedTxt}`;
 }
 
