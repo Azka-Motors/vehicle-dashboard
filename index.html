@@ -1268,6 +1268,9 @@ const CATS = [
   {key:"lx570", label:"LX 570 Accident",
    q:"lexus lx 570 salvage", q2:"lexus lx 570 accident", years:[2010,2026], cap:null,
    make:"lexus", modelSlug:"lexus-lx_570", cg:null},
+  {key:"luxury-wrecked", label:"💥 2022+ Wrecked",
+   q:"2022 BMW salvage", q2:"2023 Lexus Mercedes Corolla wrecked",
+   years:[2022,2027], cap:null, make:"bmw", modelSlug:"bmw-3_series", cg:null},
   {key:"verify", label:"⚠️ Verify"},
   {key:"sold", label:"✅ Sold"},
   {key:"replies", label:"🔔 Replies"},
@@ -1397,6 +1400,11 @@ function modelOf(x){
     if (m && m.match({...x, category:"", damage:"", title:t, trim:""}))
       return m.key;
   }
+  // 2022+ Wrecked is its own tab, never a model tab: BMW/Lexus/
+  // Mercedes rows there get no model tab (Lexus luxury must not fall
+  // into CT 200h, which only matches ct200h above), while Corolla
+  // rows already matched the Corolla model tab by title above.
+  if (c === "luxury-wrecked") return null;
   // Unknown category in future data still gets its own model tab.
   return c && !["all","saved","sold"].includes(c) ? "cat:" + c : null;
 }
@@ -1458,6 +1466,7 @@ function displayTabs(){
       q:m.q, q2:m.q2, years:m.years, cap:m.cap ?? null,
       make:m.make, modelSlug:m.modelSlug, cg:m.cg});
   }
+  tabs.push(catByKey("luxury-wrecked"));
   tabs.push(catByKey("verify"));
   tabs.push(catByKey("sold"));
   tabs.push(catByKey("replies"));
@@ -1730,7 +1739,14 @@ function officialUrl(x){
 function primaryUrl(x){ return officialUrl(x) || safeUrl(x.url); }
 function mirrorUrl(x){
   const m = safeUrl(x.mirrorUrl) || safeUrl(x.url);
-  return m && m !== primaryUrl(x) ? m : null;
+  if (!m || m === primaryUrl(x)) return null;
+  // A long official Copart/IAA slug URL is not a mirror.
+  try {
+    const mh = new URL(m).hostname.replace(/^www\./, "");
+    const ph = new URL(primaryUrl(x)).hostname.replace(/^www\./, "");
+    if (mh === ph) return null;
+  } catch(e){}
+  return m;
 }
 function primaryLabel(x){
   const s = String(x.sourceName || x.source || "").toLowerCase();
@@ -1936,6 +1952,16 @@ function auctionLabel(x){
   if (n === 0) return hasTime ? "🏷 Auction today" : "🏷 Sale date today — verify time";
   if (n === 1) return "🏷 Auction tomorrow";
   return `🏷 Auction in ${n}d`;
+}
+function auctionWhen(x){
+  if (!x.auctionDate) return "";
+  const raw = String(x.auctionDate);
+  if (!/T\d{2}:\d{2}/.test(raw)) return raw.slice(0,10) + " — time not shown, verify ET";
+  const d = new Date(raw);
+  if (isNaN(d)) return raw.slice(0,10);
+  return new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",
+    month:"short",day:"numeric",year:"numeric",hour:"numeric",
+    minute:"2-digit",timeZoneName:"short"}).format(d);
 }
 function shortPrice(x){
   if (auctionAllInVerified(x)) return `All-in ${fmt$(x.allInPrice)}`;
@@ -2214,6 +2240,7 @@ function renderTabs(){
   const main = DATA.listings.filter(x => !hidden.has(x.id)
     && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES);
   const counts = {all: main.length,
+    "luxury-wrecked": main.filter(x => x.category === "luxury-wrecked").length,
     verify: (DATA.verifyListings || []).filter(x => !hidden.has(x.id)).length,
     sold: (DATA.soldListings || []).filter(x => !hidden.has(x.id)).length,
     replies: hotAlerts().newReplyCount || hotAlerts().messagedCount};
@@ -2354,7 +2381,7 @@ function card(x, hero, idx){
         <span>${esc(String(x.source || "Source not stated").replace(/\s*\(synced from Muse\)\s*$/i, ""))} · ${esc(status)}</span>
         <span>${esc(fmtMi(x.mileage))}${x.drivetrain ? ` · ${esc(x.drivetrain)}` : ""} · Seller: ${esc(x.sellerType || "not stated")}${x.sellerRating ? ` · ★ ${esc(x.sellerRating)}` : ""}</span>
         ${x.damage ? `<span>Problem: ${esc(x.damage)}</span>` : ""}
-        ${x.auctionDate ? `<span>🏷 Auction: <b>${esc(String(x.auctionDate).slice(0,10))}</b>${x.lotNumber ? ` · Lot ${esc(x.lotNumber)}` : ""}</span>` : ""}
+        ${x.auctionDate ? `<span>🏷 Auction ends: <b>${esc(auctionWhen(x))}</b>${x.lotNumber ? ` · Lot ${esc(x.lotNumber)}` : ""}</span>` : ""}
       </div>
       ${badges ? `<div class="badges">${badges}</div>` : ""}
       ${ph ? `<a class="phone" href="tel:+1${phDigits}">📞 Call seller ${esc(ph)}</a>` : ""}
@@ -2376,7 +2403,9 @@ function card(x, hero, idx){
    the wrong car). Hidden cars excluded; auction toggle applies. */
 function renderLatest(){
   $("top3").innerHTML = "";
-  if (activeTab === "verify"){
+  if (activeTab === "luxury-wrecked"){
+    $("latest").innerHTML = `<div class="notice"><b>💥 2022+ Wrecked:</b> 2022–2027 BMW, Lexus, Mercedes-Benz and Toyota Corolla — wrecked, salvage/rebuilt, or engine/transmission/mechanical problem. Auction bid is not final; fees and tow extra. Mirror prices are labelled mirror — verify on the official lot page.</div>`;
+  } else if (activeTab === "verify"){
     $("latest").innerHTML = `<div class="notice"><b>Verify:</b> status unknown or parts excluded. These cars are not on the main page and are not marked sold.</div>`;
   } else if (activeTab === "replies"){
     const a = hotAlerts();
@@ -2725,7 +2754,7 @@ async function loadData(manual){
   btn.disabled = true;
   $("status").textContent = manual ? "Searching — loading the newest cars…" : "Loading latest cars…";
   const getJson = async path => {
-    const r = await fetch(path + "?v=45&t=" + Date.now(), {cache: "no-store"});
+    const r = await fetch(path + "?v=47&t=" + Date.now(), {cache: "no-store"});
     if (!r.ok) throw new Error(path + " " + r.status);
     return r.json();
   };
@@ -2940,7 +2969,7 @@ if ("serviceWorker" in navigator){
     sessionStorage.setItem("vd-sw-v44-reloaded", "1");
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=46", {updateViaCache: "none"})
+  navigator.serviceWorker.register("sw.js?v=47", {updateViaCache: "none"})
     .then(reg => { reg.update().catch(() => {});
       if (reg.waiting) reg.waiting.postMessage({type: "SKIP_WAITING"});
       reg.addEventListener("updatefound", () => {
