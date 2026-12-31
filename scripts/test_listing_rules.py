@@ -196,3 +196,33 @@ class PostedAtRules(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class PartsRules(unittest.TestCase):
+    def test_brake_booster_screenshot_excluded(self):
+        # $200 OfferUp "2015 Prius", photo was a brake booster.
+        self.assertIsNotNone(sync_facebook.parts_reason(
+            {"title": "2015 Toyota Prius", "price": 200, "source": "OfferUp"}))
+        self.assertIsNone(search.classify({
+            "title": "2015 Toyota Prius", "description": "brake booster",
+            "price": 200, "url": "https://offerup.com/item/detail/parts",
+            "source": "OfferUp", "city": "Atlanta", "state": "GA"}))
+
+    def test_whole_problem_car_stays(self):
+        self.assertIsNone(sync_facebook.parts_reason(
+            {"title": "2015 Toyota Prius", "price": 1200,
+             "damage": "Battery/brake booster, tow"}))
+        self.assertIsNone(sync_facebook.parts_reason(
+            {"title": "2010 Toyota Prius", "price": 1997,
+             "damage": "FOR PARTS ONLY. Selling entire vehicle only. "
+                       "Individual parts will not be sold separately"}))
+
+    def test_part_out_and_component_title(self):
+        self.assertIsNotNone(sync_facebook.parts_reason(
+            {"title": "2012 Toyota Prius part out.", "price": None}))
+        self.assertIsNotNone(sync_facebook.parts_reason(
+            {"title": "Prius hybrid battery for sale", "price": 600}))
+
+    def test_auction_low_bid_exempt(self):
+        self.assertIsNone(sync_facebook.parts_reason(
+            {"title": "2012 Toyota Prius", "price": 200,
+             "source": "Copart", "isAuction": True}))
