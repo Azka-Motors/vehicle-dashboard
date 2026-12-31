@@ -36,7 +36,7 @@ import sys as _sys
 from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parent))
 from listing_rules import (BASE_LAT, BASE_LON, BASE_ZIP, RADIUS_MILES,
-                           haversine_miles, is_sold_listing,
+                           haversine_miles, is_sold_listing, sold_evidence,
                            normalize_iso_utc, now_iso,
                            verified_posted_at, within_radius)
 
@@ -513,8 +513,8 @@ def classify(raw):
     desc = clean(raw.get("description"))
     text = f"{title} {desc}"
     t = text.lower()
-    if is_sold_listing(raw) or not title or not raw.get("url"):
-        return None
+    if not title or not raw.get("url"):
+        return None  # explicit sold kept for Sold tab, never main list
 
     # Exclude individual parts (whole part-out cars stay, flagged).
     whole_car = any(w in t for w in ("whole car", "complete car", "entire car",
@@ -729,6 +729,8 @@ def classify(raw):
         "sourceUpdatedObservedAt": normalize_iso_utc(
             raw.get("sourceUpdatedObservedAt")),
         "fetchedAt": fetched_at,
+        **(sold_evidence(raw) or {"sold": False, "soldAt": None,
+           "soldSource": None, "listingStatus": raw.get("listingStatus") or raw.get("status")}),
         "syncedAt": None,
         "auctionDate": auction_date,
         "isAuction": is_auction,
@@ -900,8 +902,7 @@ def _offerup_query(q):
         listing = tile.get("listing")
         if not listing or not listing.get("listingId"):
             continue
-        if is_sold_listing(listing) or is_sold_listing(tile):
-            continue
+        sold_raw = listing if is_sold_listing(listing) else tile if is_sold_listing(tile) else {}
         city, state = parse_city_state(listing.get("locationName") or "")
         owner = (listing.get("owner") or listing.get("seller")
                  or listing.get("user") or listing.get("merchant") or {})
@@ -925,6 +926,9 @@ def _offerup_query(q):
                           or listing.get("sellerName"),
             "sellerId": owner.get("id") or owner.get("userId")
                         or listing.get("sellerId") or listing.get("ownerId"),
+            "sold": bool(sold_raw), "listingStatus": sold_raw.get("status") or sold_raw.get("listingStatus"),
+            "soldAt": sold_raw.get("soldAt") or sold_raw.get("endedAt"),
+            "soldSource": "explicit OfferUp status" if sold_raw else None,
         })
     return out, True
 
@@ -1195,6 +1199,8 @@ def main():
     # Cross-listing pass: the same seller id/profile/name/phone on 3+
     # distinct non-auction cars is dealer-like and all of them go.
     listings, excluded_dealer_finance = filter_dealer_finance(listings)
+    sold_listings = [x for x in listings if is_sold_listing(x)]
+    listings = [x for x in listings if not is_sold_listing(x)]
     kept_by_source = {}
     for item in listings:
         kept_by_source[item.get("source")] = \
@@ -1239,6 +1245,8 @@ def main():
                  "posting time or null; fetchedAt is separate. No seller is "
                  "messaged and nothing is bid on, ever."),
         "listings": listings,
+        "soldCount": len(sold_listings),
+        "soldListings": sold_listings,
         "top3HighTrim": top3,
         "coverage": coverage,
         "facebookLinks": facebook_links(),
