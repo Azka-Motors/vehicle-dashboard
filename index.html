@@ -2179,8 +2179,16 @@ function plainCoverage(c){
     note = "Tap a button above to search this site yourself.";
   else
     note = "This site blocks the app's automatic search robot and no cars from it are synced yet. Tap a button above to search it yourself — it opens already filled in.";
-  return {auto, note,
-          pill: syncedCars ? "🟢 Automatic (synced from Muse)"
+  const lastSync = c.lastSuccessfulSync ? new Date(c.lastSuccessfulSync) : null;
+  const stale = c.status === "stale" || c.error
+    || (lastSync && Date.now() - lastSync.getTime() > 60*60*1000);
+  const syncNote = lastSync
+    ? ` Last successful sync: ${lastSync.toLocaleString()}${stale ? " — STALE" : ""}.`
+    : "";
+  const errNote = c.error ? ` Last attempt error: ${c.error}.` : "";
+  return {auto: auto && !stale, note: note + syncNote + errNote,
+          pill: stale && syncedCars ? "🟠 Stale sync"
+              : syncedCars ? "🟢 Automatic (synced from Muse)"
               : auto ? "🟢 Automatic" : "🟡 Tap to search"};
 }
 
