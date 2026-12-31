@@ -35,6 +35,7 @@ from pathlib import Path
 import sys as _sys
 from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parent))
+from listing_rules import wrecked_match, public_row
 from listing_rules import (parts_reason, low_price_suspicion,BASE_LAT, BASE_LON, BASE_ZIP, RADIUS_MILES,
                            haversine_miles, is_sold_listing, sold_evidence,
                            normalize_iso_utc, now_iso,
@@ -68,10 +69,18 @@ QUERIES = [
     ("prius-high-trim", "prius xle"),
     ("prius-high-trim", "prius limited"),
     ("4runner", "toyota 4runner"),
+    ("4runner", "4 runner v6 4x4"),
+    ("4runner", "4runner trd"),
+    ("4runner", "4runner sr5 limited"),
     ("4runner", "toyota 4runner 4x4"),
     ("4runner", "4runner salvage"),
     ("lx570", "lexus lx 570 salvage"),
     ("lx570", "lx570 accident"),
+    ("lx570", "lx570 mechanical problem"),
+    ("lx570", "lx 570 rebuilt"),
+    *(("luxury-wrecked", make+" "+issue)
+      for make in ("BMW","Lexus","Mercedes-Benz","Toyota Corolla","Corolla Cross")
+      for issue in ("wrecked","salvage","rebuilt","engine problem","not running")) ,
     ("ct200h", "lexus ct 200h"),
     ("ct200h", "lexus ct200h salvage"),
     ("ct200h", "ct 200h hybrid needs work"),
@@ -238,9 +247,12 @@ _BENIGN_DEALER_MENTIONS = [
 
 
 def _seller_text(item):
+    # catch/catchText/profitNote are internal dashboard notes, not seller
+    # wording (e.g. "verify ... before travel/payment" must not trigger
+    # the finance filter); seller text is title/description/seller fields.
     keys = ("title", "description", "desc", "sellerType", "seller_type",
             "sellerName", "seller", "dealerName", "businessName",
-            "priceLabel", "catch", "catchText", "damage", "profitNote",
+            "priceLabel", "damage",
             "source", "sourceName")
     parts = []
     for key in keys:
@@ -534,7 +546,7 @@ def classify(raw):
     if year is not None and year < MIN_YEAR:
         return None  # Peace does not buy below 2006
     price = raw.get("price")
-    if price is not None and (price <= 100 or price in (123, 1234, 12345)):
+    if not _is_auction_item(raw) and price is not None and (price <= 100 or price in (123, 1234, 12345)):
         price_label = f"${price} placeholder — real price unknown, ask seller"
         real_price = None
     elif price:
@@ -548,6 +560,8 @@ def classify(raw):
     # trade-in (or vice versa) must not land in the wrong tab.
     tt = title.lower()
     def model_flags(text):
+        text = re.sub(r"\b(pruis|pirus|prious|piruis)\b","prius",text)
+        text = re.sub(r"\b(?:four|4)[ -]?runner\b","4runner",text)
         return ("prius" in text, "4runner" in text or "4 runner" in text,
                 bool(re.search(r"\blx\s?570\b", text)),
                 bool(re.search(r"\bct\s?200h\b", text)),
@@ -555,20 +569,21 @@ def classify(raw):
     is_prius, is_4runner, is_lx, is_ct, is_accord = model_flags(tt)
     if not any((is_prius, is_4runner, is_lx, is_ct, is_accord)):
         is_prius, is_4runner, is_lx, is_ct, is_accord = model_flags(t)
-    problem = any(w in t for w in PROBLEM_WORDS)
+    condition = re.sub(r"\b(?:no|without) (?:known |reported )?(?:damage|accident|problem)s?\b|accident[- ]free", "", t)
+    problem = any(w in condition for w in PROBLEM_WORDS) or "no arranca" in t or "motor dañado" in t
     category = None
     flags = []
     drivetrain = None
 
     if is_accord:
         return None  # Accord removed by owner
+    elif wrecked_match(title, text, year):
+        category = "luxury-wrecked"
     elif is_ct:
         # Lexus CT 200h, 2010 and up (US model years 2011-2017).
         # Any condition; problem cars especially wanted, guidance $4,500.
         if not year or year < 2010 or year > 2017:
             return None
-        if real_price and real_price > 4500:
-            return None  # CT 200h dashboard cap is $4,500
         category = "ct200h"
     elif is_lx:
         if not year or year < 2010:
@@ -643,6 +658,14 @@ def classify(raw):
     if not city:
         city, state = parse_city_state(text)
     dist, approx = distance_for(city, state)
+    if dist is None:
+        # Source-reported distance (e.g. Facebook Marketplace distance
+        # from the ZIP 30168 search centre) is known distance too.
+        for _k in ("distanceMi", "distanceMiles"):
+            try:
+                dist = round(float(raw[_k])); approx = True; break
+            except (KeyError, TypeError, ValueError):
+                pass
     florida = state == "FL"
     if not within_radius(dist):
         return None  # strict: known distance, <=800 mi from ZIP 30168, every category
@@ -700,7 +723,12 @@ def classify(raw):
         "title": title,
         "year": year,
         "price": real_price,
-        "priceLabel": price_label,
+        "priceLabel": raw.get("priceLabel") or price_label,
+        "priceType": raw.get("priceType") or ("asking" if real_price and not is_auction else "unknown"),
+        "lotNumber": raw.get("lotNumber"),
+        "vin": raw.get("vin"),
+        "lastCheckedAt": normalize_iso_utc(raw.get("lastCheckedAt")),
+        "imageExpiresAt": normalize_iso_utc(raw.get("imageExpiresAt")),
         "mileage": mileage,
         "city": city,
         "state": state,
@@ -710,7 +738,7 @@ def classify(raw):
         "radiusMiles": RADIUS_MILES,
         "florida": florida,
         "titleStatus": ts,
-        "damage": damage_note(text),
+        "damage": (damage_note(text) or "Accident or mechanical issue reported") if category=="luxury-wrecked" else damage_note(text),
         "source": raw.get("source"),
         "sellerType": raw.get("sellerType") or "Not stated",
         "sellerName": raw.get("sellerName") or raw.get("dealerName")
@@ -752,12 +780,14 @@ class SourceResult:
         self.errors = []
         self.queries_run = 0
         self.pages_ok = 0
+        self.stopped = False
+        self.query_log = []
 
     def coverage(self, kept):
-        if self.pages_ok == 0 and self.errors:
+        if self.stopped or (self.pages_ok == 0 and self.errors):
             status = "blocked"
         elif self.pages_ok > 0:
-            status = "checked"
+            status = "checked" if self.raw else "empty"
         else:
             status = "not-checked"
         note = "; ".join(sorted(set(self.errors))[:2])
@@ -766,7 +796,7 @@ class SourceResult:
             "status": status,
             "listingsKept": kept,
             "rawFound": len(self.raw),
-            "queriesRun": self.queries_run,
+            "queriesRun": self.queries_run, "queries": self.query_log,
             "pagesLoaded": self.pages_ok,
             "note": note or ("Searched automatically" if self.pages_ok else "Tap to search yourself"),
             "checkedAt": now_iso(),
@@ -792,14 +822,16 @@ def search_craigslist():
             res.queries_run += 1
             try:
                 status, text = fetch(url, accept="application/rss+xml,*/*")
-                if status != 200 or "<item" not in text:
-                    res.errors.append("Site blocks automatic search")
-                    continue
+                if status != 200 or not re.search(r"<(?:rss|rdf:RDF|feed)\b", text, re.I):
+                    res.errors.append("No usable feed. Check access.")
+                    res.stopped=True
+                    return res
                 res.pages_ok += 1
                 res.raw.extend(parse_rss(text, "Craigslist", city))
             except Exception as exc:  # noqa: BLE001
                 note_error(res, exc)
                 if isinstance(exc, urllib.error.HTTPError) and exc.code in (403, 429):
+                    res.stopped=True
                     # Blocked for this IP; hammering more cities won't help.
                     res.errors.append("Use the tap-to-search buttons on the dashboard")
                     return res
@@ -869,7 +901,8 @@ OFFERUP_EXTRA_QUERIES = [
     # follows the search machine's IP, so city words in the query help
     # surface Atlanta/Florida cars; results are still distance-filtered
     # by the city/state printed on each listing.
-    "prius mechanic special", "prius head gasket", "prius hybrid battery",
+    "pruis needs work", "pirus salvage", "piruis", "prious", "four runner 4x4",
+    "prius no arranca", "prius motor dañado", "prius mechanic special", "prius head gasket", "prius hybrid battery",
     "prius wrecked", "prius accident", "prius no title",
     "prius salvage atlanta", "prius salvage miami", "prius salvage orlando",
     "4runner wrecked", "4runner mechanic special", "4runner 4x4 atlanta",
@@ -916,15 +949,15 @@ def _offerup_query(q):
             "mileage": listing.get("vehicleMiles"),
             # The public OfferUp search feed has no posting-time field.
             # Do not substitute fetch time or a detail page's Last updated.
-            "postedAt": None,
-            "postedAtSource": None,
+            "postedAt": listing.get("postDate") or listing.get("post_date"),
+            "postedAtSource": "OfferUp postDate" if listing.get("postDate") else "OfferUp post_date" if listing.get("post_date") else None,
             "fetchedAt": now_iso(),
             "sellerType": "OfferUp seller (type not shown in feed)",
             "sellerName": owner.get("name") or owner.get("displayName")
                           or listing.get("sellerName"),
             "sellerId": owner.get("id") or owner.get("userId")
                         or listing.get("sellerId") or listing.get("ownerId"),
-            "sold": bool(sold_raw), "listingStatus": sold_raw.get("status") or sold_raw.get("listingStatus"),
+            "sold": bool(sold_raw), "listingStatus": sold_raw.get("status") or sold_raw.get("listingStatus") or listing.get("listingStatus") or listing.get("status"),
             "soldAt": sold_raw.get("soldAt") or sold_raw.get("endedAt"),
             "soldSource": "explicit OfferUp status" if sold_raw else None,
         })
@@ -932,19 +965,20 @@ def _offerup_query(q):
 
 
 def search_offerup():
-    """OfferUp public search pages (embedded JSON), 4 queries at a time
-    so 30 queries stay fast without hammering. Location is IP-based,
-    so results are distance-filtered later by city/state. Detail pages
-    return 403 to this network, so phones only come from title/feed
-    text when the seller put one there."""
+    """Sequential public reads only. Stop on the first unsuccessful response."""
     res = SourceResult("OfferUp")
     queries = list(dict.fromkeys([q for _h, q in QUERIES] + OFFERUP_EXTRA_QUERIES))
-    res.queries_run = len(queries)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        for raw, ok in pool.map(_offerup_query, queries):
-            if ok:
-                res.pages_ok += 1
-                res.raw.extend(raw)
+    for q in queries:
+        raw,ok = _offerup_query(q)
+        res.queries_run += 1
+        res.query_log.append({"query":q,"at":now_iso(),"raw":len(raw),"status":"checked" if ok else "blocked"})
+        if not ok:
+            res.stopped=True
+            res.errors.append("Search incomplete. Check access.")
+            break
+        res.pages_ok+=1
+        res.raw.extend(raw)
+        time.sleep(1)
     if res.pages_ok == 0:
         res.errors.append("Site blocks automatic search")
         res.errors.append("Use the tap-to-search buttons on the dashboard")
@@ -1040,7 +1074,6 @@ def generic_page_search(name, url_template, link_pattern):
     solving, no login, no cookies.
     """
     res = SourceResult(name)
-    blocked_streak = 0
     for _hint, q in QUERIES:
         url = url_template.format(q=urllib.parse.quote_plus(q))
         res.queries_run += 1
@@ -1049,29 +1082,20 @@ def generic_page_search(name, url_template, link_pattern):
             low = text.lower()
             if status != 200:
                 res.errors.append("Site blocks automatic search")
-                blocked_streak += 1
-                if blocked_streak >= 2 and res.pages_ok == 0:
-                    res.errors.append("Use the tap-to-search buttons on the dashboard")
-                    break
-                continue
+                res.stopped=True
+                break
             if any(w in low for w in ("captcha", "incapsula", "akamai-block",
                                       "page unavailable", "access denied",
                                       "verify you are human", "are you a robot")):
                 res.errors.append("Site blocks automatic search")
-                blocked_streak += 1
-                if blocked_streak >= 2 and res.pages_ok == 0:
-                    res.errors.append("Use the tap-to-search buttons on the dashboard")
-                    break
-                continue
+                res.stopped=True
+                break
             links = re.findall(link_pattern, text)
             if not links:
                 # JS shell / soft block: no real listings in the HTML.
                 res.errors.append("Site blocks automatic search")
-                blocked_streak += 1
-                if blocked_streak >= 2 and res.pages_ok == 0:
-                    res.errors.append("Use the tap-to-search buttons on the dashboard")
-                    break
-                continue
+                res.stopped=True
+                break
             added = 0
             for href, label in links[:40]:
                 full = urllib.parse.urljoin(url, html.unescape(href))
@@ -1091,13 +1115,10 @@ def generic_page_search(name, url_template, link_pattern):
                 added += 1
             if added:
                 res.pages_ok += 1
-                blocked_streak = 0
         except Exception as exc:  # noqa: BLE001
             note_error(res, exc)
-            blocked_streak += 1
-            if blocked_streak >= 2 and res.pages_ok == 0:
-                res.errors.append("Use the tap-to-search buttons on the dashboard")
-                break
+            res.stopped=True
+            break
         time.sleep(0.5)
     return res
 
@@ -1184,9 +1205,6 @@ def main():
             if not item:
                 continue
             keys = [item["url"].split("?")[0].split("#")[0].rstrip("/").lower()]
-            if item["price"] and item["city"]:
-                keys.append("|".join([item["title"].lower(), str(item["price"]),
-                                      item["city"].lower()]))
             if any(k in seen for k in keys):
                 continue
             seen.update(keys)
@@ -1249,8 +1267,30 @@ def main():
         "coverage": coverage,
         "facebookLinks": facebook_links(),
     }
+    old = json.loads(OUT.read_text()) if OUT.exists() else {}
+    prior = {r["id"]:r for r in old.get("listings",[])}
+    closed = {r["id"]:r for r in old.get("soldListings",[]) if is_sold_listing(r)}
+    closed.update({r["id"]:r for r in sold_listings})
+    active = {r["id"]:r for r in listings if r["id"] not in closed}
+    for key,row in active.items():
+        row["firstSeenAt"]=prior.get(key,{}).get("firstSeenAt") or payload["generatedAt"]
+    for key,row in prior.items():
+        if key not in active and key not in closed:
+            active[key]={**row,"recheckRequired":True}
+    payload["listings"]=[public_row(r) for r in active.values()]
+    payload["soldListings"]=[public_row(r) for r in closed.values()]
+    payload["soldCount"]=len(closed)
+    sources=old.get("sourceSync",{})
+    for c in coverage:
+        if c["status"]=="manual": continue
+        previous=sources.get(c["source"],{})
+        sources[c["source"]]={**c,"lastAttempt":c["checkedAt"],
+            "lastSuccessfulSync":c["checkedAt"] if c["status"] in ("checked","empty") else previous.get("lastSuccessfulSync")}
+    payload["sourceSync"]=sources
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    staged=OUT.with_suffix(".tmp")
+    staged.write_text(json.dumps(payload, indent=2, allow_nan=False), encoding="utf-8")
+    staged.replace(OUT)
 
     print(f"Wrote {OUT} with {len(listings)} listings in {elapsed}s")
     for c in coverage:
