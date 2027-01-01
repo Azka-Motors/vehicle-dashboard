@@ -6,7 +6,10 @@ const feeds = new Set(["data/listings.json","data/facebook.json"].map(p=>new URL
 const pages = new Set(SHELL.map(p=>new URL(p,ROOT).href));
 self.addEventListener("install",event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
-  await cache.addAll([...pages].map(url=>new Request(url,{cache:"reload"})));
+  await Promise.allSettled([...pages].map(async url=>{
+    const r=await fetch(new Request(url,{cache:"reload"}));
+    if(r.ok) await cache.put(url,r);
+  }));
   await self.skipWaiting();
 })()));
 self.addEventListener("message",event=>{
@@ -28,7 +31,8 @@ self.addEventListener("activate",event=>event.waitUntil((async()=>{
 async function networkFirst(request,key){
   const cache=await caches.open(CACHE);
   try{
-    const response=await fetch(request,{cache:"no-store"});
+    const ctl=new AbortController(); const timer=setTimeout(()=>ctl.abort(),8000);
+    let response; try{ response=await fetch(request,{cache:"no-store",signal:ctl.signal}); } finally{ clearTimeout(timer); }
     if(!response.ok) throw Error("HTTP "+response.status);
     if(feeds.has(key)){
       const payload=await response.clone().json();
