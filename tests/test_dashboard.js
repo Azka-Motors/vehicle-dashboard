@@ -103,6 +103,17 @@ run('example.verify=true; Discovery.remember(demo); example.verify=false;Discove
 check('example.huntChange==="Now in main results"');
 run('example.price=3000; Discovery.compare(demo); const second={...example,id:"second",vin:null}; demo.listings.push(second); Discovery.compare(demo); Discovery.remember(demo,[example]); Discovery.compare(demo)');
 check('!example.huntChange && second.huntChange==="New to this device"');
+// Peace screenshot 2026-12-31: persisted Prius v chip hid 291/311 Prius.
+run('activeTab="model-prius";FILTERS={...FILTER_DEFAULTS};setSortFor(activeTab,"newest");setModelFilter("prius","v");render()');
+check('visibleListings().length<DATA.listings.filter(x=>modelOf(x)==="prius").length');
+check('activeFilterCount()===1 && $("resultsTitle").textContent==="Prius v"');
+check('$("resultsMeta").textContent.includes("filter on")');
+assert.ok(!saved.has("vd-model-filter"));
+run('setModelFilter("prius","all");render()');
+check('visibleListings().length===DATA.listings.filter(x=>modelOf(x)==="prius"&&!store.hidden.has(x.id)).length');
+check('activeFilterCount()===0 && $("resultsTitle").textContent==="Prius"');
+check('postedTime(visibleListings()[0])===Math.max(...visibleListings().map(x=>postedTime(x)||0))');
+console.log('Prius newest',run('visibleListings().length'),run('visibleListings()[0].title'),run('visibleListings()[0].postedAt'));
 now+=7200000;
 await run('loadData(false)');
 check('!DATA.listings.some(isHot) && DATA.verifyListings.length>0');
