@@ -37,8 +37,8 @@ assert(html.includes("min-height:48px") && html.includes("min-height:50px"), "ta
 assert(html.includes("padding-bottom:88px"), "bottom clearance");
 
 // Cache bump.
-assert(sw.includes("vehicle-dashboard-v54"), "sw v54");
-assert(html.includes('sw.js?v=54'), "register v54");
+assert(sw.includes("vehicle-dashboard-v55"), "sw v55");
+assert(html.includes('sw.js?v=55'), "register v55");
 assert(html.includes('key:"replies"') && html.includes("hotDealAlerts"), "replies tab");
 assert(!html.includes("replyText"), "no private reply text in app");
 console.log("test_redesign.js: all assertions passed");
@@ -53,9 +53,9 @@ assert(html.includes('match:x => /ct\\s?200h/.test(txt(x))'), "CT match stays ct
 assert(html.includes("function auctionWhen(x)"), "auction ET label");
 console.log("test_redesign.js: 2022+ Wrecked assertions passed");
 
-// v54 Latest strip + ranking wiring.
+// v55 Latest strip + ranking wiring.
 for (const bit of ["function latestStripHtml","🆕 Latest listed","Last 1h:","Last 6h:","Last 24h:",
                    "Time not shown by source:","fetched/synced time is never used as listed time",
                    "AzkaHunt.huntAdjust(x,auction,DATA.sourceSync)"])
-  assert(html.includes(bit), "v54 latest/ranking " + bit);
-console.log("test_redesign.js: v54 assertions passed");
+  assert(html.includes(bit), "v55 latest/ranking " + bit);
+console.log("test_redesign.js: v55 assertions passed");
