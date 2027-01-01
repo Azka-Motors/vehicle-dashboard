@@ -27,7 +27,11 @@ for(const sort of ['newest','distance','priceAsc','bestDeal','priceDesc','yearDe
  assert.ok(list.length>0);
 }
 const check=expr=>assert.ok(run(expr),expr);
-check('DATA.listings.every(x=>!isVerify(x)&&!isExplicitlySold(x)&&!isAccord(x)&&!partsReason(x)&&!dealerFinanceReason(x)&&!beforeMinYear(x)&&AzkaHunt.reason(x,isAuction(x),DATA.sourceSync)==="")');
+check('DATA.listings.every(x=>!isVerify(x)&&!isExplicitlySold(x)&&!isAccord(x)&&!partsReason(x)&&!dealerFinanceReason(x)&&!beforeMinYear(x))');
+check('DATA.listings.filter(isAuction).length>0'); // audit: auctions must not be hidden by soft evidence gaps
+for(const mins of [60,180,720,1440]){run('activeTab="all";FILTERS={...FILTER_DEFAULTS,minutes:'+mins+'};render()');check('visibleListings().every(x=>recent(x,'+mins+'))');}
+run('activeTab="all";FILTERS={...FILTER_DEFAULTS};setSortFor("all","newest");render()');
+check('visibleListings().filter(x=>postedTime(x)).length>0 && postedTime(visibleListings()[0])>=postedTime(visibleListings().find(x=>postedTime(x)))');
 check('DATA.soldListings.every(isExplicitlySold)');
 check('DATA.verifyListings.every(x=>!isHot(x)&&!isExplicitlySold(x))');
 check('DATA.soldListings.every(x=>!isHot(x))');
@@ -71,7 +75,7 @@ check('activeTab==="verify" && FILTERS.minutes===60 && visibleListings().every(x
 console.log('Recent review',urgent,run('visibleListings().length'));
 run('activeTab="all"; FILTERS={...FILTER_DEFAULTS};window.__vdLimit=108;applySort("priceAsc")');
 check('window.__vdLimit===36');
-check('visibleListings().every((x,i,a)=>!i||x.price==null||x.price>=a[i-1].price)');
+check('visibleListings().every((x,i,a)=>{const p=AzkaHunt.price(x,isAuction(x)),q=i?AzkaHunt.price(a[i-1],isAuction(a[i-1])):null;return !i||p==null||q==null||p>=q})');
 if(process.env.REPORT) console.log('METRICS',JSON.stringify(run(`({sources:coverageRows().map(c=>[c.source,plainCoverage(c).pill,plainCoverage(c).note]),counts:[DATA.listings.length,DATA.verifyListings.length,DATA.soldListings.length,DATA.listings.filter(isAuction).length,DATA.listings.filter(x=>recent(x,1440)).length,DATA.listings.filter(x=>postedTime(x)).length,DATA.listings.filter(x=>x.listingStatus==='Pending').length,DATA.listings.filter(x=>x.imageExpiresAt).length],reasons:DATA.verifyListings.reduce((acc,x)=>{let k=x.verifyReason;acc[k]=(acc[k]||0)+1;return acc},{})})`)));
 check('!Discovery.all(DATA).some(x=>x.huntChange)');
 check('normalizeModel("2015 PrUis")==="2015 prius" && normalizeModel("four-runner")==="4runner"');
