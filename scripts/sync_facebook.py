@@ -128,14 +128,14 @@ def public_image(item):
     return None
 
 
-AUCTION_SOURCES = ("Copart", "IAA", "SCA", "AutoBidMaster", "A Better Bid", "RideSafely")
+AUCTION_SOURCES = ("Copart", "IAA", "SCA", "AutoBidMaster", "A Better Bid", "RideSafely", "GovDeals")
 
 # Pashtunzai does not buy from dealers and does not want finance cars.
 # Non-auction listings must look like private sellers; auctions are the
 # only exception. Dealer-heavy marketplaces need explicit private/owner
 # evidence, because an unlabelled Cars.com/Autotrader/CarGurus/TrueCar
 # listing is normally dealer inventory.
-AUCTION_SOURCE_WORDS = ("copart", "iaa", "iaai", "sca", "autobidmaster",
+AUCTION_SOURCE_WORDS = ("copart", "iaa", "iaai", "sca", "autobidmaster", "govdeals",
                         "a better bid", "ridesafely", "salvageautosauction")
 DEALER_MARKETPLACES = ("truecar", "cars.com", "autotrader", "cargurus")
 REPEAT_SELLER_LIMIT = 3  # 3+ distinct non-auction cars = dealer-like
