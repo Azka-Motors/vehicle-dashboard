@@ -37,8 +37,8 @@ assert(html.includes("min-height:48px") && html.includes("min-height:50px"), "ta
 assert(html.includes("padding-bottom:88px"), "bottom clearance");
 
 // Cache bump.
-assert(sw.includes("vehicle-dashboard-v52"), "sw v52");
-assert(html.includes('sw.js?v=52'), "register v52");
+assert(sw.includes("vehicle-dashboard-v53"), "sw v53");
+assert(html.includes('sw.js?v=53'), "register v53");
 assert(html.includes('key:"replies"') && html.includes("hotDealAlerts"), "replies tab");
 assert(!html.includes("replyText"), "no private reply text in app");
 console.log("test_redesign.js: all assertions passed");
