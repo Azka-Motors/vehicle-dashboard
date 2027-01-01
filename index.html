@@ -1139,7 +1139,7 @@ const AzkaHunt = (() => {
     const needle=norm(q);
     return !!needle && [x.id,x.lotNumber,x.vin].some(v=>norm(v).includes(needle));
   }
-  /* Hunt ranking adjustment (v54): a cheap old/stale/unknown-time car
+  /* Hunt ranking adjustment (v55): a cheap old/stale/unknown-time car
      must not top Best deals. Fresh verified listings earn the bonus;
      age decays, unknown listed time and stale sources are penalised
      and capped, price-null is capped low, and provisional auction
@@ -1151,16 +1151,16 @@ const AzkaHunt = (() => {
     const at=time(x,now);
     if(at!==null){
       const ageH=Math.max(0,(now-at)/hour);
-      if(ageH<=1) add(12,'Listed within an hour');
-      else if(ageH<=6) add(10,'Listed within 6 hours');
-      else if(ageH<=24) add(7,'Listed within 24 hours');
+      if(ageH<=1) add(8,'Listed within an hour');
+      else if(ageH<=6) add(7,'Listed within 6 hours');
+      else if(ageH<=24) add(5,'Listed within 24 hours');
       else if(ageH<=72) add(2,'Listed within 3 days');
       else if(ageH<=168) add(-6,'Listed over 3 days ago');
       else if(ageH<=336){add(-12,'Listed over a week ago');limit(60,'Old listing capped');}
       else if(ageH<=720){add(-20,'Listed over 2 weeks ago');limit(52,'Old listing capped');}
       else {add(-28,'Listed over a month ago');limit(45,'Old listing capped');}
     }else if(auction){
-      add(-6,'Listed time not shown by auction source');limit(62,'Unknown listed time capped');
+      add(-4,'Auction listed time not shown');limit(78,'Auction capped');
     }else{
       add(-14,'Listed time not shown by source');limit(62,'Unknown listed time capped');
     }
@@ -1176,7 +1176,7 @@ const AzkaHunt = (() => {
     else if(!auction&&p<1000) limit(40,'Very low price capped');
     if(auction){
       if(indexed(x)) limit(50,'Mirror/indexed auction capped');
-      else if(/buy[ -]it[ -]now/i.test(priceNote(x))) limit(64,'Auction Buy Now provisional');
+      else if(/buy[ -]it[ -]now/i.test(priceNote(x))) limit(78,'Auction Buy Now — fees/tow extra, verify lot');
       else limit(58,'Auction bid provisional — not final');
     }
     return {points,cap,notes};
@@ -1758,7 +1758,8 @@ function sortRows(rows, key){
       return asc(score(a), score(b)) || asc(num(a.distanceMiles), num(b.distanceMiles));
     },
     bestDeal: (a,b) => desc(dealScore(a), dealScore(b))
-                      || desc(safeUrl(a.imageUrl)?1:0, safeUrl(b.imageUrl)?1:0)
+                      || asc(num(a.distanceMiles), num(b.distanceMiles))
+                      || asc(sortPrice(a), sortPrice(b))
                       || desc(postedTime(a), postedTime(b)),
     newest: (a,b) => desc(postedTime(a), postedTime(b))
                       || asc(num(a.distanceMiles), num(b.distanceMiles))
@@ -2311,16 +2312,20 @@ function hasProblem(x){
 }
 let scores=new WeakMap(), markets=new Map();
 function segment(x){
-  const name=String(x.title||"").replace(/^\d{4}\s+/,"").toLowerCase();
-  const model=x.category==="luxury-wrecked"?name.split(/\s+/).slice(0,2).join(" "):
-    x.category?.startsWith("prius")?(name.match(/prius(?: prime| v\b| c\b)?/)||["prius"])[0]:x.category;
-  const trim=name.match(/\b(four touring|four|advanced|limited|xse|xle|trd pro|trd|sr5|premium)\b/)?.[0]||x.trim||"base";
-  return [model,trim,titleGroup(x),hasProblem(x)].join("|");
+  const t=String(x.title||"").toLowerCase();
+  if(/prius prime|plug-in/.test(t)) return "prius-prime";
+  if(/prius v\b/.test(t)) return "prius-v";
+  if(/prius c\b/.test(t)) return "prius-c";
+  if(/prius/.test(t)) return "prius";
+  if(/ct ?200/.test(t)) return "ct200h";
+  if(/4runner/.test(t)) return "4runner";
+  if(/lx ?570/.test(t)) return "lx570";
+  return x.category||"other";
 }
 function rebuildMarket(){
   markets=new Map(); scores=new WeakMap();
   for(const x of DATA.listings){
-    if(isAuction(x)||x.listingStatus!=="Available"||AzkaHunt.partOut(x)||!x.year||!(x.mileage>0)||titleGroup(x)==="unknown"||!(AzkaHunt.price(x,false)>=1000)) continue;
+    if(isAuction(x)||AzkaHunt.partOut(x)||!x.year||!(AzkaHunt.price(x,false)>=1000)) continue;
     const key=segment(x);
     if(!markets.has(key)) markets.set(key,[]);
     markets.get(key).push(x);
@@ -2329,35 +2334,44 @@ function rebuildMarket(){
 function rating(x){
   if(scores.has(x)) return scores.get(x);
   const notes=[], auction=isAuction(x), price=AzkaHunt.price(x,auction);
-  const peers=(markets.get(segment(x))||[]).filter(y=>y!==x && Math.abs(y.year-x.year)<=2 &&
-    x.mileage>0 && Math.abs(y.mileage-x.mileage)<=50000).map(y=>y.price).sort((a,b)=>a-b);
+  const peers=(markets.get(segment(x))||[]).filter(y=>y!==x && x.year && Math.abs(y.year-x.year)<=3 &&
+    (!x.mileage||!y.mileage||Math.abs(y.mileage-x.mileage)<=100000)).map(y=>y.price).sort((a,b)=>a-b);
   let score=50, discount=false;
   const add=(n,why)=>{score+=n;notes.push(why)};
-  if(!auction && price && peers.length>=3){
+  let pct=null;
+  if(price && peers.length>=5){
     const mid=(peers[Math.floor(peers.length/2)]+peers[Math.floor((peers.length-1)/2)])/2;
-    const pct=Math.round((1-price/mid)*100);
+    pct=Math.round((1-price/mid)*100);
     discount=pct>=20;
-    add(Math.max(-30,Math.min(30,pct)),Math.abs(pct)+"% "+(pct>=0?"below":"above")+" median of "+peers.length+" similar asking prices");
+    add(Math.max(-30,Math.min(28,Math.round(pct*0.7))),Math.abs(pct)+"% "+(pct>=0?"below":"above")+" median $"+Math.round(mid).toLocaleString()+" of "+peers.length+" similar asking prices");
   }else notes.push(auction?"Auction amount is provisional":"Too few similar asking prices");
   const hunt=AzkaHunt.huntAdjust(x,auction,DATA.sourceSync);
   score+=hunt.points; notes.push(...hunt.notes);
   if(x.distanceMiles!=null && x.distanceMiles<=25) add(10,"Within 25 miles");
   else if(x.distanceMiles!=null && x.distanceMiles<=75) add(6,"Within 75 miles");
   else if(x.distanceMiles!=null && x.distanceMiles<=200) add(2,"Within 200 miles");
-  if(x.distanceMiles>500) add(-6,"Over 500 miles");
-  if(x.category==="prius-high-trim"||x.category==="prius-2017plus"||/\b(limited|xle|xse|advanced|four touring|trd pro|prime)\b/i.test(x.title)) add(5,"Preferred model/trim");
+  if(x.distanceMiles>600) add(-16,"Over 600 miles");
+  else if(x.distanceMiles>400) add(-10,"Over 400 miles");
+  if(["prius-high-trim","prius-2017-2026","ct200h","lx570"].includes(x.category)||/\b(four touring|four|five|advanced|limited|xle|xse|trd pro|prime|plug-in)\b/i.test(x.title)) add(8,"Preferred model/trim");
   if(!(x.mileage>0)) add(-6,"Mileage unknown");
-  else if(x.mileage>200000) add(-9,"Over 200k miles");
+  else if(x.mileage>300000) add(-12,"Over 300k miles");
+  else if(x.mileage>200000) add(-7,"Over 200k miles");
   if(titleGroup(x)==="clean") add(5,"Clean title reported");
-  else add(titleGroup(x)==="notitle"?-20:-9,"Title risk or unknown");
+  else add(titleGroup(x)==="notitle"?-20:-7,"Title risk or unknown");
   if(hasProblem(x)){
-    add(-2,"Check condition");
-    if(!auction&&discount&&recent(x,4320)) add(6,"Fresh problem-car opportunity below similar prices");
+    if(price&&price<=2500) add(8,"Problem-car opportunity at low price — verify repair/title");
+    else if(price&&price<=4500) add(5,"Problem-car opportunity — verify repair/title");
+    else add(-4,"Check condition");
   }
   if(priceDrop(x)) add(5,"Price drop");
   if(!auction&&price&&price<=1500) add(10,"Low absolute asking price");
-  else if(!auction&&price&&price<=2500) add(7,"Low absolute asking price");
-  else if(!auction&&price&&price<=4000) add(4,"Low absolute asking price");
+  else if(!auction&&price&&price<=2500) add(8,"Low absolute asking price");
+  else if(!auction&&price&&price<=4000) add(5,"Low absolute asking price");
+  if(auction&&price&&price<=1200) add(10,"Low Buy Now/bid — fees/tow extra");
+  else if(auction&&price&&price<=2500) add(6,"Low auction price — fees/tow extra");
+  if(!auction&&price>10000&&(pct===null||pct<25)){add(-18,"Retail price — not a hunt unless well below market");score=Math.min(score,58);}
+  else if(!auction&&price>6000&&(pct===null||pct<20)){add(-14,"Retail price — not a hunt unless below market");score=Math.min(score,64);}
+  if(!auction&&!hasProblem(x)&&price>5000&&(pct===null||pct<15)) add(-8,"Clean retail car, not below market");
   if(x.aboveGuidance) add(-12,"Above price guidance");
   if(!AzkaHunt.photo(x)) add(-6,"Missing or expired photo");
   if(Number.isFinite(x.sellerRating)&&x.sellerRating<3) add(-6,"Low seller rating");
@@ -3369,12 +3383,12 @@ setInterval(() => { if (!pinDataStarted || !$("pinLock").hidden || document.hidd
 if ("serviceWorker" in navigator){
   let vdSwReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v54-reloaded")) return;
+    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v55-reloaded")) return;
     vdSwReloaded = true;
-    sessionStorage.setItem("vd-sw-v54-reloaded", "1");
+    sessionStorage.setItem("vd-sw-v55-reloaded", "1");
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=54", {updateViaCache: "none"})
+  navigator.serviceWorker.register("sw.js?v=55", {updateViaCache: "none"})
     .then(reg => { window.__vdReg=reg; reg.update().catch(() => {});
       if (reg.waiting) reg.waiting.postMessage({type: "SKIP_WAITING"});
       reg.addEventListener("updatefound", () => {
