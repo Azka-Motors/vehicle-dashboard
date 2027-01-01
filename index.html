@@ -1139,7 +1139,7 @@ const AzkaHunt = (() => {
     const needle=norm(q);
     return !!needle && [x.id,x.lotNumber,x.vin].some(v=>norm(v).includes(needle));
   }
-  /* Hunt ranking adjustment (v55): a cheap old/stale/unknown-time car
+  /* Hunt ranking adjustment (v56): a cheap old/stale/unknown-time car
      must not top Best deals. Fresh verified listings earn the bonus;
      age decays, unknown listed time and stale sources are penalised
      and capped, price-null is capped low, and provisional auction
@@ -1739,7 +1739,7 @@ function sortRows(rows, key){
   const asc = (a,b) => a == null && b == null ? 0 : a == null ? 1 : b == null ? -1 : a - b;
   const desc = (a,b) => a == null && b == null ? 0 : a == null ? 1 : b == null ? -1 : b - a;
   const by = {
-    profit: (a,b) => desc(num(a.profitScore), num(b.profitScore))
+    profit: (a,b) => desc(dealScore(a), dealScore(b)) /* v56: never stored profitScore — stale/unknown-time/price-null rows carried inflated stored scores */
                       || asc(sortPrice(a), sortPrice(b)),
     priceAsc: (a,b) => asc(sortPrice(a), sortPrice(b))
                       || asc(num(a.distanceMiles), num(b.distanceMiles)),
@@ -3383,12 +3383,12 @@ setInterval(() => { if (!pinDataStarted || !$("pinLock").hidden || document.hidd
 if ("serviceWorker" in navigator){
   let vdSwReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v55-reloaded")) return;
+    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v56-reloaded")) return;
     vdSwReloaded = true;
-    sessionStorage.setItem("vd-sw-v55-reloaded", "1");
+    sessionStorage.setItem("vd-sw-v56-reloaded", "1");
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=55", {updateViaCache: "none"})
+  navigator.serviceWorker.register("sw.js?v=56", {updateViaCache: "none"})
     .then(reg => { window.__vdReg=reg; reg.update().catch(() => {});
       if (reg.waiting) reg.waiting.postMessage({type: "SKIP_WAITING"});
       reg.addEventListener("updatefound", () => {
