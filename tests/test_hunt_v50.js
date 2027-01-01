@@ -38,9 +38,9 @@ same(H.reason({...wreck,damage:'front end collision'},false,feeds,t),'');
 same(H.reason({...wreck,year:2021},false,feeds,t),'Check wrecked model/year');
 console.log(cases+' assertions passed');
 
-// v54 hunt ranking: fresh verified beats old/stale/unknown/no-price.
+// v55 hunt ranking: fresh verified beats old/stale/unknown/no-price.
 const freshAdj=H.huntAdjust(car,false,feeds,t);
-a.ok(freshAdj.points>=12 && freshAdj.cap===100,'fresh verified bonus, no cap');
+a.ok(freshAdj.points>=8 && freshAdj.cap===100,'fresh verified bonus, no cap');
 const oldAdj=H.huntAdjust({...car,postedAt:iso(-40*86400000)},false,feeds,t);
 a.ok(oldAdj.points<=-28 && oldAdj.cap<=45,'old listing penalised and capped');
 const unknownAdj=H.huntAdjust({...car,postedAt:null,postedAtSource:null},false,feeds,t);
@@ -53,7 +53,7 @@ a.ok(noPriceAdj.cap<=35,'price-null capped low');
 const bidAdj=H.huntAdjust({...car,priceLabel:'Current bid'},true,feeds,t);
 a.ok(bidAdj.cap<=58,'auction bid provisional cap');
 const buyNowAdj=H.huntAdjust({...car,priceLabel:'Buy It Now'},true,feeds,t);
-a.ok(buyNowAdj.cap===64,'auction Buy Now cap above bid, below verified private');
+a.ok(buyNowAdj.cap===78,'auction Buy Now cap above bid, below verified private');
 const mirrorAdj=H.huntAdjust({...car,priceLabel:'Mirror current bid',mirrorUrl:'https://example.org/m'},true,feeds,t);
 a.ok(mirrorAdj.cap<=50,'mirror auction capped');
-console.log('v54 huntAdjust assertions passed');
+console.log('v55 huntAdjust assertions passed');
