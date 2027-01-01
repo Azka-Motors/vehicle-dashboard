@@ -1816,7 +1816,7 @@ function isAuction(x){
   if (x.saleType === "auction") return true;
   if (x.saleType === "nonauction" || x.saleType === "non-auction") return false;
   const text = [x.source, x.sourceName, x.url].join(" ").toLowerCase();
-  return /copart|\biaa\b|iaai|\bsca\b|autobidmaster|a better bid|ridesafely|salvageautosauction|usaauto\.lt/.test(text);
+  return /copart|\biaa\b|iaai|\bsca\b|autobidmaster|govdeals|a better bid|ridesafely|salvageautosauction|usaauto\.lt/.test(text);
 }
 /* Primary link for a car. Copart/IAA cards must open the actual
    bidding site, not a salvage mirror: copart.com/lot/<lot> and
