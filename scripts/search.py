@@ -1084,13 +1084,16 @@ def generic_page_search(name, url_template, link_pattern):
                 res.errors.append("Site blocks automatic search")
                 res.stopped=True
                 break
-            if any(w in low for w in ("captcha", "incapsula", "akamai-block",
+            links = re.findall(link_pattern, text)
+            # Block markers only count when no listing links were found:
+            # normal IAA pages contain "incapsula" beacon references and
+            # were falsely reported blocked (audit 2026-12-31).
+            if not links and any(w in low for w in ("captcha", "incapsula", "akamai-block",
                                       "page unavailable", "access denied",
                                       "verify you are human", "are you a robot")):
                 res.errors.append("Site blocks automatic search")
                 res.stopped=True
                 break
-            links = re.findall(link_pattern, text)
             if not links:
                 # JS shell / soft block: no real listings in the HTML.
                 res.errors.append("Site blocks automatic search")
