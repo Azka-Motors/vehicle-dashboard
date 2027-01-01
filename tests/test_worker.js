@@ -8,7 +8,7 @@ const caches={
   keys:async()=>[...stores.keys()],delete:async k=>stores.delete(k)
 };
 const self={registration:{scope},addEventListener:(k,f)=>listeners[k]=f,clients:{claim:async()=>{}},skipWaiting:async()=>{}};
-vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../sw.js'),'utf8'),{self,caches,URL,Request,Response,
+vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../sw.js'),'utf8'),{self,caches,URL,Request,Response,AbortController,setTimeout,clearTimeout,
   fetch:async()=>{if(mode==='offline')throw Error('offline');
     return new Response(mode==='bad'?'{}':JSON.stringify({generatedAt:new Date().toISOString(),listings:[]}));}
 });
