@@ -929,7 +929,7 @@
       <select id="ageWindow" aria-label="Listed within"><option value="0">Any listed time</option>
         <option value="15">Last 15 minutes</option><option value="30">Last 30 minutes</option>
         <option value="60">Last hour</option><option value="180">Last 3 hours</option>
-        <option value="360">Last 6 hours</option><option value="1440">Last 24 hours</option></select>
+        <option value="360">Last 6 hours</option><option value="720">Last 12 hours</option><option value="1440">Last 24 hours</option></select>
       <button id="urgent" hidden></button><button id="resetHunt" hidden>Clear filters</button>
       <span id="activeSummary"></span>
     </div>
@@ -1770,7 +1770,7 @@ try {
     FILTERS.title = "all";
   if(FILTERS.listed24) FILTERS.minutes=1440;
   delete FILTERS.listed24;
-  if(![0,15,30,60,180,360,1440].includes(FILTERS.minutes)) FILTERS.minutes=0;
+  if(![0,15,30,60,180,360,720,1440].includes(FILTERS.minutes)) FILTERS.minutes=0;
   FILTERS.q = typeof FILTERS.q === "string" ? FILTERS.q : "";
   for (const k of ["hasPhone","endingSoon","savedOnly","photoOnly","underOnly","hotOnly","changes","drops","problemOnly","highTrimOnly"])
     FILTERS[k] = FILTERS[k] === true;
@@ -2571,7 +2571,7 @@ function card(x, hero, idx){
     : isVerify(x) ? (x.verifyReason || (partsReason(x)
         ? "Parts excluded from main: " + partsReason(x)
         : "Facebook did not return — status unknown, not sold"))
-    : (x.listingStatus || "Available");
+    : (x.listingStatus || "Availability not confirmed");
   return `<article class="card ${isNew(x) ? "isnew" : ""}">
     <div class="ph">${img}</div>
     <div class="body">
@@ -2614,7 +2614,13 @@ function renderLatest(){
   if (activeTab === "luxury-wrecked"){
     $("latest").innerHTML = `<div class="notice"><b>💥 2022+ Wrecked:</b> 2022–2027 BMW, Lexus, Mercedes-Benz and Toyota Corolla — wrecked, salvage/rebuilt, or engine/transmission/mechanical problem. Auction bids can change. Mirror prices are labelled mirror — verify on the official lot page.</div>`;
   } else if (activeTab === "verify"){
-    $("latest").innerHTML = `<div class="notice"><b>Verify:</b> Check seller, price, condition or availability. These leads are excluded from All cars and HOT.</div>`;
+    const vrows=(DATA.verifyListings||[]).filter(x=>!store.hidden.has(x.id));
+    const byReason={}; for(const x of vrows){const r=String(x.verifyReason||"Recheck listing").split(":")[0].slice(0,60);byReason[r]=(byReason[r]||0)+1;}
+    const breakdown=Object.entries(byReason).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`${esc(r)}: ${n}`).join(" · ");
+    const freshV=vrows.filter(x=>recent(x,1440)).sort((a,b)=>postedTime(b)-postedTime(a)).slice(0,5);
+    const freshHtml=freshV.length?`<div class="notice"><b>🆕 Newly listed, awaiting verification (${vrows.filter(x=>recent(x,1440)).length} in last 24h):</b><br>`+
+      freshV.map(x=>`<a href="${esc(primaryUrl(x)||"#")}" target="_blank" rel="noopener">${esc(x.title||"Listing")}</a> — ${esc(listedLabel(x))}`).join("<br>")+`</div>`:"";
+    $("latest").innerHTML = `<div class="notice"><b>Verify (${vrows.length}):</b> ${breakdown}. Not sold unless source says sold. Excluded from All cars and HOT.</div>`+freshHtml;
   } else if (activeTab === "replies"){
     const a = hotAlerts();
     $("latest").innerHTML = `<div class="notice"><b>🔔 HOT-deal replies:</b> ${a.messagedCount} seller(s) messaged · ${a.replyCount} replied · ${a.newReplyCount} new. Messaging paused. Historical activity only.</div>`;
@@ -2966,8 +2972,15 @@ function partition(data,fb,auto){
     if(base==="dead/service listing")continue;
     const scope=/^(prius-2010-2016|prius-2017-20[0-9]{2}|prius-high-trim|4runner|ct200h|lx570|luxury-wrecked)$/.test(x.category) &&
       !(x.category.startsWith("prius") && yr(x)!=null && yr(x)<2010);
+    // AzkaHunt.reason is HOT-grade evidence (confirmed availability,
+    // exact private-seller label, source checked <60 min). Using it as
+    // the main/Verify gate hid 284 of 609 cars incl. all 98 auctions
+    // (audit 2026-12-31). Soft gaps stay in main with warning badges;
+    // only hard scope/parts/dealer/past-auction reasons go to Verify.
+    const soft=/^(Availability unconfirmed|Confirm private seller|Source needs recheck|Confirm full asking price|Confirm whole car)$/;
+    const huntWhy=AzkaHunt.reason(x,isAuction(x),data.sourceSync);
     const why=(!scope?"Check model and year":null)||partsReason(x)||blocked||(isVerify(x)?x.verifyReason||"Recheck listing":!keep.has(x)?"Check repeat seller":null)
-      ||base||AzkaHunt.reason(x,isAuction(x),data.sourceSync);
+      ||base||(soft.test(huntWhy)?null:huntWhy);
     if(why){
       x.verify=true;
       x.verifyReason=why;
@@ -3024,7 +3037,7 @@ async function loadData(manual){
   btn.disabled = true;
   $("status").textContent = manual ? "Searching — loading the newest cars…" : "Loading latest cars…";
   const getJson = async path => {
-    const r = await fetch(path + "?v=51&t=" + Date.now(), {cache: "no-store"});
+    const r = await fetch(path + "?v=52&t=" + Date.now(), {cache: "no-store"});
     if (!r.ok) throw new Error(path + " " + r.status);
     const feed=await r.json();
     if(!Array.isArray(feed?.listings)||["coverage","soldListings","verifyListings","partsExcludedListings"].some(k=>feed[k]!=null&&!Array.isArray(feed[k]))||!Number.isFinite(Date.parse(feed.generatedAt))) throw Error("Unreadable feed");
@@ -3239,15 +3252,10 @@ initPinLock(() => {
   loadData(false);
 });
 setInterval(() => { if (!pinDataStarted || !$("pinLock").hidden || document.hidden) return;
-  const stale=DATA.listings.filter(x=>!AzkaHunt.fresh(x,DATA.sourceSync));
-  if(stale.length){
-    const expired=new Set(stale);
-    DATA.listings=DATA.listings.filter(x=>!expired.has(x));
-    DATA.verifyListings.push(...stale.map(x=>({...x,huntChange:null,verify:true,verifyReason:"Source needs recheck"})));
-    rebuildMarket();
-  }
+  // Stale-source cars stay in main with a stale badge (audit fix);
+  // never silently move inventory to Verify as time passes.
   if(DATA.generatedAt||DATA.facebookSyncedAt)$("status").innerHTML=statusText();
-  if(stale.length || FILTERS.minutes || FILTERS.hotOnly || document.querySelector(".scorepill.hot")){
+  if(FILTERS.minutes || FILTERS.hotOnly || document.querySelector(".scorepill.hot")){
     scores=new WeakMap();render();
   } else {
     const n=(DATA.verifyListings||[]).filter(x=>recent(x,60)&&!store.hidden.has(x.id)).length;
@@ -3258,12 +3266,12 @@ setInterval(() => { if (!pinDataStarted || !$("pinLock").hidden || document.hidd
 if ("serviceWorker" in navigator){
   let vdSwReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v51-reloaded")) return;
+    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v52-reloaded")) return;
     vdSwReloaded = true;
-    sessionStorage.setItem("vd-sw-v51-reloaded", "1");
+    sessionStorage.setItem("vd-sw-v52-reloaded", "1");
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=51", {updateViaCache: "none"})
+  navigator.serviceWorker.register("sw.js?v=52", {updateViaCache: "none"})
     .then(reg => { reg.update().catch(() => {});
       if (reg.waiting) reg.waiting.postMessage({type: "SKIP_WAITING"});
       reg.addEventListener("updatefound", () => {
