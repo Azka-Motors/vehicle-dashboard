@@ -3225,15 +3225,17 @@ async function huntCheck(){
       if(!Array.isArray(feed.listings)||feed.offline||r.headers?.get("X-Azka-Offline")) throw Error("Invalid feed");
       const old=name==="facebook"?DATA.facebookSyncedAt:DATA.huntAutoTime;
       const newer=Date.parse(feed.generatedAt)> (Date.parse(old)||0) || (stamp && DATA.etags?.[name] && stamp!==DATA.etags[name]);
-      if (!newer && stamp) huntTags.set(name,stamp);
+      if (stamp) huntTags.set(name,stamp);
       return newer;
     }));
     const bar=$("huntUpdates");
     if (!$("pinLock").hidden || document.hidden) return;
     const changed=updates.some(x=>x.status==="fulfilled" && x.value);
     const failed=updates.some(x=>x.status==="rejected");
-    bar.hidden=!changed && !failed;
-    bar.textContent=changed?"Updated listings · tap to review changes":failed?"Update check incomplete · retry":"";
+    if(changed){ bar.hidden=true; loadData(false); return; } // auto-refresh, no tap needed (audit fix)
+    bar.hidden=!failed;
+    bar.textContent=failed?"Update check incomplete · retry":"";
+    if(window.__vdReg) window.__vdReg.update().catch(()=>{});
   } finally { huntChecking=false; }
 }
 const huntButton=document.createElement("button");
@@ -3272,7 +3274,7 @@ if ("serviceWorker" in navigator){
     location.reload();
   });
   navigator.serviceWorker.register("sw.js?v=52", {updateViaCache: "none"})
-    .then(reg => { reg.update().catch(() => {});
+    .then(reg => { window.__vdReg=reg; reg.update().catch(() => {});
       if (reg.waiting) reg.waiting.postMessage({type: "SKIP_WAITING"});
       reg.addEventListener("updatefound", () => {
         const worker = reg.installing;
