@@ -1139,7 +1139,49 @@ const AzkaHunt = (() => {
     const needle=norm(q);
     return !!needle && [x.id,x.lotNumber,x.vin].some(v=>norm(v).includes(needle));
   }
-  return {time,photo,price,auctionLabel,reason,hot,codeMatch,fresh,partOut,indexed};
+  /* Hunt ranking adjustment (v54): a cheap old/stale/unknown-time car
+     must not top Best deals. Fresh verified listings earn the bonus;
+     age decays, unknown listed time and stale sources are penalised
+     and capped, price-null is capped low, and provisional auction
+     bids stay below verified private/Buy Now opportunities. */
+  function huntAdjust(x,auction,feeds,now=Date.now()){
+    let points=0, cap=100; const notes=[];
+    const add=(n,why)=>{points+=n;notes.push(why)};
+    const limit=(n,why)=>{if(n<cap){cap=n;notes.push(why)}};
+    const at=time(x,now);
+    if(at!==null){
+      const ageH=Math.max(0,(now-at)/hour);
+      if(ageH<=1) add(12,'Listed within an hour');
+      else if(ageH<=6) add(10,'Listed within 6 hours');
+      else if(ageH<=24) add(7,'Listed within 24 hours');
+      else if(ageH<=72) add(2,'Listed within 3 days');
+      else if(ageH<=168) add(-6,'Listed over 3 days ago');
+      else if(ageH<=336){add(-12,'Listed over a week ago');limit(60,'Old listing capped');}
+      else if(ageH<=720){add(-20,'Listed over 2 weeks ago');limit(52,'Old listing capped');}
+      else {add(-28,'Listed over a month ago');limit(45,'Old listing capped');}
+    }else if(auction){
+      add(-6,'Listed time not shown by auction source');limit(62,'Unknown listed time capped');
+    }else{
+      add(-14,'Listed time not shown by source');limit(62,'Unknown listed time capped');
+    }
+    const entry=feeds?.[source(x)];
+    const lag=now-Date.parse(entry?.lastSuccessfulSync);
+    if(!fresh(x,feeds,now)){
+      if(Number.isFinite(lag)&&lag>=0&&lag<=24*hour){add(-8,'Source not checked in the last hour');limit(65,'Stale source capped');}
+      else {add(-16,'Source stale or unchecked — verify availability');limit(55,'Stale source capped');}
+    }
+    if(at===null&&!fresh(x,feeds,now)) limit(50,'Unknown time + stale source capped');
+    const p=price(x,auction);
+    if(!p){add(-10,'No verified price');limit(35,'No verified price capped');}
+    else if(!auction&&p<1000) limit(40,'Very low price capped');
+    if(auction){
+      if(indexed(x)) limit(50,'Mirror/indexed auction capped');
+      else if(/buy[ -]it[ -]now/i.test(priceNote(x))) limit(64,'Auction Buy Now provisional');
+      else limit(58,'Auction bid provisional — not final');
+    }
+    return {points,cap,notes};
+  }
+  return {time,photo,price,auctionLabel,reason,hot,codeMatch,fresh,partOut,indexed,huntAdjust};
 })();
 if (typeof module!=='undefined' && module.exports) module.exports=AzkaHunt;
 
@@ -2297,20 +2339,30 @@ function rating(x){
     discount=pct>=20;
     add(Math.max(-30,Math.min(30,pct)),Math.abs(pct)+"% "+(pct>=0?"below":"above")+" median of "+peers.length+" similar asking prices");
   }else notes.push(auction?"Auction amount is provisional":"Too few similar asking prices");
-  if(recent(x,60)) add(12,"Listed within an hour");
-  else if(recent(x,1440)) add(8,"Listed today or yesterday");
-  if(x.distanceMiles!=null && x.distanceMiles<=75) add(6,"Within 75 miles");
+  const hunt=AzkaHunt.huntAdjust(x,auction,DATA.sourceSync);
+  score+=hunt.points; notes.push(...hunt.notes);
+  if(x.distanceMiles!=null && x.distanceMiles<=25) add(10,"Within 25 miles");
+  else if(x.distanceMiles!=null && x.distanceMiles<=75) add(6,"Within 75 miles");
+  else if(x.distanceMiles!=null && x.distanceMiles<=200) add(2,"Within 200 miles");
   if(x.distanceMiles>500) add(-6,"Over 500 miles");
-  if(x.category==="prius-high-trim"||/\b(limited|xle|xse|advanced|four touring|trd pro)\b/i.test(x.title)) add(5,"Preferred trim");
+  if(x.category==="prius-high-trim"||x.category==="prius-2017plus"||/\b(limited|xle|xse|advanced|four touring|trd pro|prime)\b/i.test(x.title)) add(5,"Preferred model/trim");
   if(!(x.mileage>0)) add(-6,"Mileage unknown");
   else if(x.mileage>200000) add(-9,"Over 200k miles");
   if(titleGroup(x)==="clean") add(5,"Clean title reported");
   else add(titleGroup(x)==="notitle"?-20:-9,"Title risk or unknown");
-  if(hasProblem(x)) add(-4,"Check condition");
+  if(hasProblem(x)){
+    add(-2,"Check condition");
+    if(!auction&&discount&&recent(x,4320)) add(6,"Fresh problem-car opportunity below similar prices");
+  }
+  if(priceDrop(x)) add(5,"Price drop");
+  if(!auction&&price&&price<=1500) add(10,"Low absolute asking price");
+  else if(!auction&&price&&price<=2500) add(7,"Low absolute asking price");
+  else if(!auction&&price&&price<=4000) add(4,"Low absolute asking price");
+  if(x.aboveGuidance) add(-12,"Above price guidance");
   if(!AzkaHunt.photo(x)) add(-6,"Missing or expired photo");
   if(Number.isFinite(x.sellerRating)&&x.sellerRating<3) add(-6,"Low seller rating");
-  if(auction) score=Math.min(score,64);
-  if(!price||(!auction&&price<1000)||isVerify(x)||isExplicitlySold(x)||AzkaHunt.partOut(x)) score=Math.min(score,40);
+  score=Math.min(score,hunt.cap);
+  if(isVerify(x)||isExplicitlySold(x)||AzkaHunt.partOut(x)) score=Math.min(score,40);
   const result={score:Math.max(0,Math.min(100,score)),notes,discount};
   scores.set(x,result);
   return result;
@@ -2621,10 +2673,37 @@ function card(x, hero, idx){
    on the LX 570 tab it shows only the latest LX 570s, never other
    models (an unscoped strip made model tabs look like they showed
    the wrong car). Hidden cars excluded; auction toggle applies. */
+function latestStripHtml(rows){
+  const now=Date.now();
+  const timed=rows.filter(x=>postedTime(x)!==null)
+    .sort((a,b)=>postedTime(b)-postedTime(a));
+  const unknown=rows.length-timed.length;
+  const within=h=>timed.filter(x=>now-postedTime(x)<=h*3600000).length;
+  const freshSources=Object.entries(DATA.sourceSync||{})
+    .filter(([name])=>["Facebook Marketplace","OfferUp","Craigslist","Copart","IAA","eBay Motors","GovDeals"].includes(name))
+    .map(([name,e])=>{
+      const t=Date.parse(e.lastSuccessfulSync);
+      const when=Number.isFinite(t)?new Date(t).toLocaleString("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}):"unknown";
+      const state=AzkaHunt.fresh({sourceName:name},DATA.sourceSync)?"fresh":"stale";
+      return `${name}: ${state}, last success ${when}`;
+    }).join(" · ");
+  const top=timed.slice(0,5).map(x=>{
+    const img=safeUrl(AzkaHunt.photo(x));
+    const place=[x.city,x.state].filter(Boolean).join(", ")||"Location not stated";
+    return `<div class="latestrow">${img?photoImg(img,x.title,false):'<div class="nothumb">No photo</div>'}
+      <div class="lt"><b><a href="${esc(primaryUrl(x)||"#")}" target="_blank" rel="noopener">${esc(x.title||"Listing")}</a></b>
+      <span class="lm">🕐 ${esc(listedLabel(x))} · 📍 ${esc(place)}${x.distanceMiles!=null?` · ~${esc(x.distanceMiles)} mi`:""} · ${esc(String(x.sourceName||x.source||"Source not stated"))} · Score ${esc(dealScore(x))}</span></div>
+      <div class="lp">${esc(displayPrice(x))}</div></div>`;
+  }).join("");
+  return `<section class="box latest"><h2>🆕 Latest listed</h2>
+    <p class="sub2">Verified listed time only — fetched/synced time is never used as listed time. Last 1h: <b>${within(1)}</b> · Last 6h: <b>${within(6)}</b> · Last 24h: <b>${within(24)}</b> · Time not shown by source: <b>${unknown}</b> of ${rows.length} in this view.<br>Sources: ${esc(freshSources||"source freshness not shown")}</p>
+    ${top||`<p class="sub2">No car in this view has a verified listed time from its source yet.</p>`}</section>`;
+}
 function renderLatest(){
   $("top3").innerHTML = "";
   if (activeTab === "luxury-wrecked"){
-    $("latest").innerHTML = `<div class="notice"><b>💥 2022+ Wrecked:</b> 2022–2027 BMW, Lexus, Mercedes-Benz and Toyota Corolla — wrecked, salvage/rebuilt, or engine/transmission/mechanical problem. Auction bids can change. Mirror prices are labelled mirror — verify on the official lot page.</div>`;
+    $("latest").innerHTML = `<div class="notice"><b>💥 2022+ Wrecked:</b> 2022–2027 BMW, Lexus, Mercedes-Benz and Toyota Corolla — wrecked, salvage/rebuilt, or engine/transmission/mechanical problem. Auction bids can change. Mirror prices are labelled mirror — verify on the official lot page.</div>`
+      + latestStripHtml(visibleListings({ignoreSource:true}));
   } else if (activeTab === "verify"){
     const vrows=(DATA.verifyListings||[]).filter(x=>!store.hidden.has(x.id));
     const byReason={}; for(const x of vrows){const r=String(x.verifyReason||"Recheck listing").split(":")[0].slice(0,60);byReason[r]=(byReason[r]||0)+1;}
@@ -2638,7 +2717,9 @@ function renderLatest(){
     $("latest").innerHTML = `<div class="notice"><b>🔔 HOT-deal replies:</b> ${a.messagedCount} seller(s) messaged · ${a.replyCount} replied · ${a.newReplyCount} new. Messaging paused. Historical activity only.</div>`;
   } else if (activeTab === "sold"){
     $("latest").innerHTML = `<div class="notice sold"><b>Sold:</b> only cars the source explicitly marked sold or ended.</div>`;
-  } else $("latest").innerHTML = "";
+  } else {
+    $("latest").innerHTML = latestStripHtml(visibleListings({ignoreSource:true}));
+  }
 }
 
 /* Plain-language coverage: green = automatic, yellow = tap yourself.
@@ -3288,12 +3369,12 @@ setInterval(() => { if (!pinDataStarted || !$("pinLock").hidden || document.hidd
 if ("serviceWorker" in navigator){
   let vdSwReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v53-reloaded")) return;
+    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v54-reloaded")) return;
     vdSwReloaded = true;
-    sessionStorage.setItem("vd-sw-v53-reloaded", "1");
+    sessionStorage.setItem("vd-sw-v54-reloaded", "1");
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=53", {updateViaCache: "none"})
+  navigator.serviceWorker.register("sw.js?v=54", {updateViaCache: "none"})
     .then(reg => { window.__vdReg=reg; reg.update().catch(() => {});
       if (reg.waiting) reg.waiting.postMessage({type: "SKIP_WAITING"});
       reg.addEventListener("updatefound", () => {
