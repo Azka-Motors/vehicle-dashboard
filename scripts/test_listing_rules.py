@@ -143,7 +143,7 @@ class PostedAtRules(unittest.TestCase):
             rows, ok = search._offerup_query("toyota prius")
 
         self.assertTrue(ok)
-        self.assertIn("radius=800", fetch.call_args.args[0])
+        self.assertIn("sort=-posted", fetch.call_args.args[0])
         self.assertEqual(len(rows), 2)
         self.assertTrue(any(r["sold"] and r["url"].endswith("/sold") for r in rows))
 
