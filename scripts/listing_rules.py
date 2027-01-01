@@ -30,7 +30,8 @@ _VERIFIED_POSTED_FIELDS = {
     "facebook": ("listing_created_at.utc", "creation_date", "created_time"),
     "offerup": ("postdate", "post_date"),
     "craigslist": ("dc:date", "pubdate"),
-    "ebay": ("starttime", "itemstarttime", "listingstarttime"),
+    "ebay": ("starttime", "itemstarttime", "listingstarttime", "itemstartdate"),
+    "govdeals": ("auction start", "assetauctionstartdate", "startdate"),
 }
 
 _SOLD_STATUSES = {
