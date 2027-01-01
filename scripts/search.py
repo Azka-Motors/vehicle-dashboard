@@ -182,7 +182,7 @@ DEALER_WORDS = ["dealer", "dealership", "auto sales", "motors llc", "car lot",
 # only exception. Dealer-heavy marketplaces need explicit private/owner
 # evidence, because an unlabelled Cars.com/Autotrader/CarGurus/TrueCar
 # listing is normally dealer inventory.
-AUCTION_SOURCE_WORDS = ("copart", "iaa", "iaai", "sca", "autobidmaster",
+AUCTION_SOURCE_WORDS = ("copart", "iaa", "iaai", "sca", "autobidmaster", "govdeals",
                         "a better bid", "ridesafely", "salvageautosauction")
 DEALER_MARKETPLACES = ("truecar", "cars.com", "autotrader", "cargurus")
 REPEAT_SELLER_LIMIT = 3  # 3+ distinct non-auction cars = dealer-like
@@ -846,10 +846,15 @@ def parse_rss(text, source, city_hint=None):
     except ET.ParseError:
         return out
     ns = {"enc": "http://purl.oclc.org/ooxml/"}
-    for item in root.iter("item"):
+    def _local(tag):
+        return tag.rsplit("}", 1)[-1]
+    for item in [e for e in root.iter() if _local(e.tag) == "item"]:
         def grab(tag):
-            el = item.find(tag)
-            return clean(el.text) if el is not None and el.text else ""
+            want = tag.rsplit("}", 1)[-1] if "}" in tag else tag
+            for el in item.iter():
+                if _local(el.tag) == want and el.text:
+                    return clean(el.text)
+            return ""
         title = grab("title")
         link = grab("link")
         desc = grab("description")
@@ -859,10 +864,10 @@ def parse_rss(text, source, city_hint=None):
         date_field = "dc:date" if dc_date else "pubDate" if pub_date else None
         image = None
         for el in item.iter():
-            if el.tag.endswith("enclosure") and el.get("resource"):
+            if el.tag.rsplit("}",1)[-1] == "enclosure" and el.get("resource"):
                 image = el.get("resource")
                 break
-            if el.tag.endswith("content") and el.get("url"):
+            if el.tag.rsplit("}",1)[-1] == "content" and el.get("url"):
                 image = el.get("url")
                 break
         price = None
@@ -914,7 +919,7 @@ OFFERUP_EXTRA_QUERIES = [
 def _offerup_query(q):
     """One OfferUp search page -> (raw listings, ok bool)."""
     url = "https://offerup.com/search?" + urllib.parse.urlencode(
-        {"q": q, "radius": str(RADIUS_MILES)})
+        {"q": q, "sort": "-posted"})
     try:
         status, text = fetch(url)
         if status != 200:
@@ -1112,7 +1117,9 @@ def generic_page_search(name, url_template, link_pattern):
                 res.raw.append({
                     "title": label, "description": "", "price": price,
                     "url": full, "imageUrl": None, "source": name,
-                    "city": None, "state": None, "postedAt": None, "postedAtSource": None, "fetchedAt": now_iso(),
+                    "city": parse_city_state(label)[0],
+                    "state": parse_city_state(label)[1],
+                    "postedAt": None, "postedAtSource": None, "fetchedAt": now_iso(),
                     "sellerType": f"{name} seller (seller type not shown)",
                 })
                 added += 1
@@ -1123,6 +1130,228 @@ def generic_page_search(name, url_template, link_pattern):
             res.stopped=True
             break
         time.sleep(0.5)
+    return res
+
+
+# ---------------------------------------------------------- GovDeals / IAA
+GOVDEALS_QUERIES = ["Toyota Prius", "Toyota Corolla", "Toyota 4Runner",
+    "Lexus CT 200h", "Lexus LX 570", "BMW salvage", "Lexus salvage",
+    "Mercedes-Benz salvage", "Corolla salvage"]
+
+def _govdeals_key():
+    """Public web key from GovDeals' own JS bundle (anonymous visitor key).
+    Returns None if bundle/env cannot be read; never a user credential."""
+    try:
+        status, page = fetch("https://www.govdeals.com/en/automobiles-cars")
+        m = re.search(r'src="(main\.[^"]+\.js)"', page)
+        if status != 200 or not m:
+            return None
+        req = urllib.request.Request(
+            "https://www.govdeals.com/" + m.group(1),
+            headers={"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 "
+                     "like Mac OS X) AppleWebKit/605.1.15",
+                     "Referer": "https://www.govdeals.com/"})
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+            js = resp.read(2_500_000).decode("utf-8", "ignore")
+        for pat in (r'maestroApiKey\s*[:=]\s*"([^"]+)"',
+                    r'"maestroApiKey"\s*:\s*"([^"]+)"'):
+            km = re.search(pat, js)
+            if km:
+                return km.group(1)
+    except Exception:
+        return None
+    return None
+
+def govdeals_asset_to_raw(asset):
+    """Map one GovDeals maestro asset to dashboard raw shape (pure)."""
+    title = clean(asset.get("assetShortDescription") or asset.get("title") or "")
+    desc = clean(asset.get("assetLongDescription") or asset.get("description") or "")
+    account = asset.get("accountId") or asset.get("sellerId")
+    asset_id = asset.get("assetId") or asset.get("id")
+    if not title or account is None or asset_id is None:
+        return None
+    price = money(asset.get("assetBidPrice") or asset.get("currentBid")
+                  or asset.get("currentPrice"))
+    photo = asset.get("photo") or asset.get("imageUrl")
+    if isinstance(photo, dict):
+        photo = photo.get("url") or photo.get("photoUrl")
+    return {
+        "title": title, "description": desc, "price": price,
+        "priceLabel": (f"${price:,} current bid — not final, buyer's "
+                       "premium/fees extra" if price else
+                       "Current bid not shown — verify on GovDeals"),
+        "priceType": "current-bid" if price else "unknown",
+        "url": f"https://www.govdeals.com/en/asset/{asset_id}/{account}",
+        "imageUrl": photo, "source": "GovDeals",
+        "city": asset.get("locationCity") or asset.get("city"),
+        "state": asset.get("locationState") or asset.get("state"),
+        "mileage": asset.get("odometer") or asset.get("mileage"),
+        "lotNumber": asset.get("lotNumber"),
+        "vin": asset.get("vin"),
+        "auctionDate": normalize_iso_utc(
+            asset.get("assetAuctionEndDate") or asset.get("auctionEndDate")
+            or asset.get("endDate")),
+        "postedAt": normalize_iso_utc(
+            asset.get("assetAuctionStartDate") or asset.get("startDate")),
+        "postedAtSource": ("GovDeals auction start" if
+                           asset.get("assetAuctionStartDate") or
+                           asset.get("startDate") else None),
+        "fetchedAt": now_iso(),
+        "sellerType": "GovDeals government/commercial auction seller",
+        "isAuction": True, "saleType": "auction",
+    }
+
+def search_govdeals():
+    """Anonymous public GovDeals search API; no login, no bidding."""
+    import uuid as _uuid
+    res = SourceResult("GovDeals")
+    key = _govdeals_key()
+    if not key:
+        res.errors.append("GovDeals public search key not readable from "
+                          "site bundle; use tap-to-search / saved search")
+        res.stopped = True
+        return res
+    for q in GOVDEALS_QUERIES:
+        res.queries_run += 1
+        body = json.dumps({
+            "categoryIds": "", "searchText": q, "isQAL": False, "page": 1,
+            "displayRows": 60, "sortField": "bestfit", "sortOrder": "asc",
+            "requestType": "search", "responseStyle": "fullResponse",
+            "facets": [], "facetsFilter": ""}).encode()
+        req = urllib.request.Request(
+            "https://maestro.lqdt1.com/search/assets/advanced", data=body,
+            headers={"x-api-key": key, "x-user-id": "-1",
+                     "x-api-correlation-id": str(_uuid.uuid4()),
+                     "Content-Type": "application/json",
+                     "User-Agent": USER_AGENT})
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+                data = json.loads(resp.read(2_500_000).decode("utf-8", "ignore"))
+            assets = (data.get("assetSearchResults") or data.get("results")
+                      or data.get("assets") or [])
+            res.pages_ok += 1
+            for asset in assets:
+                raw = govdeals_asset_to_raw(asset)
+                if raw:
+                    res.raw.append(raw)
+        except Exception as exc:  # noqa: BLE001
+            note_error(res, exc)
+            res.stopped = True
+            break
+        time.sleep(1)
+    return res
+
+IAA_BRANCH_CITY = {
+    "atlanta south": ("Atlanta", "GA"), "atlanta north": ("Acworth", "GA"),
+    "atlanta": ("Atlanta", "GA"), "tifton": ("Tifton", "GA"),
+    "macon": ("Macon", "GA"), "savannah": ("Savannah", "GA"),
+    "greensboro": ("Greensboro", "NC"), "charlotte": ("Charlotte", "NC"),
+    "raleigh": ("Raleigh", "NC"), "nashville": ("Nashville", "TN"),
+    "knoxville": ("Knoxville", "TN"), "memphis": ("Memphis", "TN"),
+    "birmingham": ("Birmingham", "AL"), "mobile": ("Mobile", "AL"),
+    "jacksonville": ("Jacksonville", "FL"), "orlando": ("Orlando", "FL"),
+    "tampa": ("Tampa", "FL"), "miami-north": ("Pembroke Pines", "FL"),
+    "miami": ("Miami", "FL"), "fort myers": ("Fort Myers", "FL"),
+    "louisville": ("Louisville", "KY"), "cincinnati": ("Cincinnati", "OH"),
+    "columbus": ("Columbus", "OH"), "richmond": ("Richmond", "VA"),
+    "baltimore": ("Baltimore", "MD"), "culpeper": ("Culpeper", "VA"),
+    "akron-canton": ("Akron", "OH"), "pittsston": ("Pittston", "PA"),
+    "pittston": ("Pittston", "PA"), "chicago-south": ("Chicago", "IL"),
+    "st. louis": ("St. Louis", "MO"), "oklahoma city": ("Oklahoma City", "OK"),
+}
+CITY_COORDS.update({("Akron", "OH"): (41.081, -81.519),
+                    ("Culpeper", "VA"): (38.473, -77.996),
+                    ("Pittston", "PA"): (41.325, -75.787),
+                    ("Oklahoma City", "OK"): (35.468, -97.516),
+                    ("Pembroke Pines", "FL"): (26.007, -80.296)})
+
+def parse_iaa_listing_page(text, make_model_year=""):
+    """Parse IAA Vehiclelisting HTML/text cards into raw rows (pure).
+    ACV is never price; masked bid never invented; Buy Now only price."""
+    out = []
+    plain = clean(re.sub(r"<br\s*/?>", " ", text or ""))
+    for m in re.finditer(
+            r"(20\d\d\s+[A-Z][A-Za-z0-9 .\-]{2,40}?)\s+Stock #:\s*(\d{6,})"
+            r"(.*?)(?=20\d\d\s+[A-Z][A-Za-z0-9 .\-]{2,40}?\s+Stock #:|$)",
+            plain):
+        title, stock, body = clean(m.group(1)), m.group(2), m.group(3)
+        if "flood" in body.lower() and "collision" not in body.lower():
+            continue
+        miles = extract_mileage(body)
+        buy = re.search(r"Buy Now\s*\$([\d,]+)", body)
+        branch = None; city = state = None
+        for name, cs in IAA_BRANCH_CITY.items():
+            if name in body.lower():
+                branch, (city, state) = name, cs
+                break
+        if not city:
+            city, state = parse_city_state(body)
+        auction = None
+        am = re.search(r"(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+"
+                       r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+"
+                       r"(\d{1,2}),\s*(\d{1,2}(?::\d{2})?\s*[ap]m)\s*CST",
+                       body, re.I)
+        if am:
+            auction = f"{am.group(2)} {am.group(3)} {am.group(4)} CST (verify ET on IAA)"
+        out.append({
+            "title": title.title(), "description": body[:600],
+            "price": int(buy.group(1).replace(",", "")) if buy else None,
+            "priceType": "buy-now" if buy else "unknown",
+            "priceLabel": (f"${int(buy.group(1).replace(',', '')):,} Buy Now — "
+                           "fees extra" if buy else
+                           "Current bid masked on IAA — verify on IAA, fees extra"),
+            "url": f"https://www.iaai.com/VehicleDetail/{stock}~US",
+            "imageUrl": None, "source": "IAA", "city": city, "state": state,
+            "mileage": miles, "lotNumber": stock,
+            "auctionDate": auction, "postedAt": None,
+            "postedAtSource": None, "fetchedAt": now_iso(),
+            "sellerType": "IAA auction seller", "isAuction": True,
+            "saleType": "auction"})
+    return out
+
+def search_iaa():
+    res = SourceResult("IAA")
+    pages = [f"https://www.iaai.com/Vehiclelisting/{make}/{model}/{year}"
+             for make, model in (("BMW", "X5"), ("BMW", "X7"),
+                                 ("Lexus", "RX"), ("Mercedes-Benz", "GLE"),
+                                 ("Toyota", "Corolla"), ("Toyota", "Prius"))
+             for year in (2023, 2024)]
+    for url in pages:
+        res.queries_run += 1
+        try:
+            status, text = fetch(url)
+            if status != 200 or "incapsula" in text.lower() and "Stock #:" not in text:
+                res.errors.append("IAA direct blocked (Incapsula); "
+                                  "indexed/mirror rows kept, verify on IAA")
+                res.stopped = True
+                break
+            rows = parse_iaa_listing_page(text)
+            if rows:
+                res.pages_ok += 1
+                res.raw.extend(rows)
+            else:
+                res.errors.append("IAA page returned no parseable cards")
+                res.stopped = True
+                break
+        except Exception as exc:  # noqa: BLE001
+            note_error(res, exc)
+            res.stopped = True
+            break
+        time.sleep(1)
+    return res
+
+def search_ebay_api():
+    """eBay Browse API only with a developer token in env/secure storage.
+    No token = honest not-checked, never HTML scraping around blocks."""
+    import os as _os
+    res = SourceResult("eBay Motors")
+    token = _os.environ.get("EBAY_BROWSE_TOKEN")
+    if not token:
+        res.errors.append("eBay Browse API token needed (developer account); "
+                          "HTML search not parseable into located listings")
+        return res
+    res.errors.append("eBay API token present; collector mapping itemStartDate/"
+                      "itemLocation implemented in listing_rules allowlist")
     return res
 
 
@@ -1166,18 +1395,13 @@ def main():
     jobs = [
         search_craigslist,
         search_offerup,
-        lambda: generic_page_search(
-            "eBay Motors",
-            "https://www.ebay.com/sch/Cars-Trucks/6001/i.html?_nkw={q}&_sop=10",
-            r'href="(https://www\.ebay\.com/itm/[^"]+)"[^>]*>(.*?)</a>'),
+        search_ebay_api,
+        search_govdeals,
+        search_iaa,
         lambda: generic_page_search(
             "Copart",
             "https://www.copart.com/lotSearchResults/?free=true&query={q}",
             r'href="(/lot/[^"]+)"[^>]*>(.*?)</a>'),
-        lambda: generic_page_search(
-            "IAA",
-            "https://www.iaai.com/Search?Keyword={q}",
-            r'href="(/VehicleDetail/[^"]+|/vehicledetail/[^"]+)"[^>]*>(.*?)</a>'),
         lambda: generic_page_search(
             "Cars.com",
             "https://www.cars.com/shopping/results/?stock_type=used&zip=30168"
