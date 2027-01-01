@@ -57,3 +57,12 @@ a.ok(buyNowAdj.cap===78,'auction Buy Now cap above bid, below verified private')
 const mirrorAdj=H.huntAdjust({...car,priceLabel:'Mirror current bid',mirrorUrl:'https://example.org/m'},true,feeds,t);
 a.ok(mirrorAdj.cap<=50,'mirror auction capped');
 console.log('v55 huntAdjust assertions passed');
+
+// v56 regression: stored profitScore must never drive Best deals/profit sort.
+const html56=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+a.ok(!/desc\(num\([ab]\.profitScore\)/.test(html56),'profit sort must not use stored profitScore');
+a.ok(/profit: \(a,b\) => desc\(dealScore\(a\), dealScore\(b\)\)/.test(html56),'profit sort uses live dealScore');
+const inflated={...car,profitScore:92,postedAt:null,postedAtSource:null,sourceName:'OfferUp'};
+a.ok(H.huntAdjust(inflated,false,{'OfferUp':{status:'stale',lastSuccessfulSync:iso(-3*86400000)}},t).cap<=50,'stale/time-not-shown inflated profitScore capped');
+a.ok(H.huntAdjust({...car,profitScore:89,price:null},false,feeds,t).cap<=35,'price-null inflated profitScore capped');
+console.log('v56 stored-profitScore regression assertions passed');
