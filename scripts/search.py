@@ -141,7 +141,8 @@ CITY_COORDS = {
     ("Detroit", "MI"): (42.331, -83.046), ("Milwaukee", "WI"): (43.039, -87.907),
     ("Raleigh", "NC"): (35.780, -78.639), ("Durham", "NC"): (35.994, -78.899),
     ("Fayetteville", "NC"): (35.053, -78.879), ("Wilson", "NC"): (35.721, -77.915),
-    ("Carrboro", "NC"): (35.910, -79.075), ("La Vergne", "TN"): (36.012, -86.582),
+    ("Carrboro", "NC"): (35.910, -79.075), ("Fayetteville", "NC"): (35.053, -78.878),
+    ("Lansing", "MI"): (42.733, -84.555), ("Washington", "DC"): (38.907, -77.037), ("La Vergne", "TN"): (36.012, -86.582),
 }
 
 
@@ -579,6 +580,12 @@ def classify(raw):
         return None  # Accord removed by owner
     elif wrecked_match(title, text, year):
         category = "luxury-wrecked"
+    elif "corolla" in tt and _is_auction_item(raw):
+        # GovDeals/auction Corolla 2006+ in scope; private Corolla only
+        # via 2022+ wrecked rule above.
+        if not year or year < 2006:
+            return None
+        category = "corolla"
     elif is_ct:
         # Lexus CT 200h, 2010 and up (US model years 2011-2017).
         # Any condition; problem cars especially wanted, guidance $4,500.
