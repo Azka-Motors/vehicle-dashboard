@@ -1522,18 +1522,21 @@ function modelFilters(def){
     {key:"y16", label:"2016+", test:x => yr(x) >= 2016},
   ];
 }
-function modelFilterFor(modelKey){
-  try {
-    const m = JSON.parse(localStorage.getItem("vd-model-filter") || "{}");
-    return m[modelKey] || "all";
-  } catch(e){ return "all"; }
-}
+/* Model sub-chip (e.g. Prius v) is session-only, never persisted:
+   a saved chip silently hid 291 of 311 Prius behind a Dec 29 car
+   (Peace screenshot 2026-12-31). Clear any old saved chip. */
+const MODEL_CHIP = {};
+try { localStorage.removeItem("vd-model-filter"); } catch(e){}
+function modelFilterFor(modelKey){ return MODEL_CHIP[modelKey] || "all"; }
 function setModelFilter(modelKey, key){
-  try {
-    const m = JSON.parse(localStorage.getItem("vd-model-filter") || "{}");
-    m[modelKey] = key;
-    localStorage.setItem("vd-model-filter", JSON.stringify(m));
-  } catch(e){}
+  if (!key || key === "all") delete MODEL_CHIP[modelKey];
+  else MODEL_CHIP[modelKey] = key;
+}
+function activeModelChip(){
+  const def = activeModelDef();
+  if (!def) return null;
+  const f = modelFilters(def).find(v => v.key === modelFilterFor(def.key));
+  return f && f.key !== "all" ? {def, chip:f} : null;
 }
 function activeModelDef(){
   if (!activeTab.startsWith("model-")) return null;
@@ -1774,6 +1777,7 @@ try {
   FILTERS.q = typeof FILTERS.q === "string" ? FILTERS.q : "";
   for (const k of ["hasPhone","endingSoon","savedOnly","photoOnly","underOnly","hotOnly","changes","drops","problemOnly","highTrimOnly"])
     FILTERS[k] = FILTERS[k] === true;
+  FILTERS.changes = false; // Since-review view is session-only; never reopen hiding inventory
   FILTERS.maxPrice = Math.min(PRICE_MAX, Math.max(500, Number(FILTERS.maxPrice) || PRICE_MAX));
   FILTERS.maxDist = Math.min(DIST_MAX, Math.max(50, Number(FILTERS.maxDist) || DIST_MAX));
 } catch(e){ /* defaults */ }
@@ -1792,6 +1796,7 @@ function activeFilterCount(){
   if (FILTERS.title !== "all") n++;
   if (FILTERS.maxPrice < PRICE_MAX) n++;
   if (FILTERS.maxDist < DIST_MAX) n++;
+  if (activeModelChip()) n++;
   return n;
 }
 function sourceGroup(x){
@@ -2137,8 +2142,12 @@ function renderChanges(){
   const bar=$("changes");
   const counts=groups.map(([tab,label,rows])=>[tab,label,rows.filter(visible).length]).filter(entry=>entry[2]);
   bar.hidden=!counts.length&&!FILTERS.changes;
-  bar.innerHTML=counts.length?'<strong>Since review</strong>'+counts.map(([tab,label,n])=>
-    '<button data-changed="'+tab+'">'+label+' ('+n+')</button>').join(''):'';
+  bar.innerHTML=(counts.length?'<strong>New since review</strong>'+counts.map(([tab,label,n])=>
+    '<button data-changed="'+tab+'"'+(FILTERS.changes&&activeTab===tab?' class="active" aria-pressed="true"':'')+'>'+label+' ('+n+')</button>').join(''):'')
+    +(FILTERS.changes?'<button data-changed-all="1">Show all cars</button>':'');
+  for(const b of bar.querySelectorAll("[data-changed-all]")){
+    b.onclick=()=>{FILTERS.changes=false;saveFilters();render();};
+  }
   for(const b of bar.querySelectorAll("[data-changed]")){
     b.onclick=()=>{
       activeTab=b.dataset.changed;
@@ -2450,7 +2459,10 @@ function renderTabs(){
        ${esc(c.label)} <span class="n">${counts[c.key]||0}</span></button>`).join("");
   document.querySelectorAll(".tab").forEach(b =>
     b.addEventListener("click", () => {
-      activeTab = b.dataset.tab; window.__vdLimit = 36; render();
+      activeTab = b.dataset.tab; window.__vdLimit = 36;
+      // Tapping a model tab always shows ALL of that model first.
+      if (activeTab.startsWith("model-")) setModelFilter(activeTab.slice(6), "all");
+      render();
       window.scrollTo({top:0, behavior:"smooth"});
     }));
   const active = document.querySelector(".tab.active");
@@ -2724,7 +2736,8 @@ function renderSortBar(count, rows){
   document.querySelectorAll("[data-quicksort]").forEach(b =>
     b.addEventListener("click", () => applySort(b.dataset.quicksort)));
   const cat = tabDef(activeTab);
-  $("resultsTitle").textContent = cat ? cat.label : "Cars";
+  const mc = activeModelChip();
+  $("resultsTitle").textContent = mc ? mc.chip.label : (cat ? cat.label : "Cars");
   let note = "";
   if (rows && cur === "newest"){
     const timed = rows.filter(x => postedTime(x) != null).length;
@@ -2735,8 +2748,11 @@ function renderSortBar(count, rows){
     const recent=rows.filter(x=>{const at=postedTime(x);return at!==null && Date.now()-at<=3600000;}).length;
     if(recent) note+=" · "+recent+" listed in the past hour";
   }
+  const mcTotal = mc ? DATA.listings.filter(x => !store.hidden.has(x.id)
+    && x.distanceMiles != null && Number(x.distanceMiles) <= RADIUS_MILES
+    && modelOf(x) === mc.def.key).length : 0;
   $("resultsMeta").textContent =
-    `${count} car${count === 1 ? "" : "s"} · ${sortLabel(cur)}${note}` +
+    `${count} car${count === 1 ? "" : "s"}${mc ? ` of ${mcTotal} ${mc.def.label} — ${mc.chip.label} filter on, tap Clear filters for all` : ""} · ${sortLabel(cur)}${note}` +
     (filters ? ` · ${filters} filter${filters===1?"":"s"} on` : "");
 }
 function applySort(key){
@@ -2834,7 +2850,9 @@ function render(){
   $("urgent").textContent=urgent+" to verify · last hour";
   $("resetHunt").hidden=!activeFilterCount();
   const labels=Array.from(document.querySelectorAll("[data-chip]")).filter(b=>FILTERS[b.dataset.chip]).map(b=>b.textContent);
-  if(FILTERS.changes) labels.push("Changes since review");
+  if(FILTERS.changes) labels.push("New since review only");
+  const mcLabel = activeModelChip();
+  if(mcLabel) labels.push(mcLabel.chip.label + " only");
   if(FILTERS.q) labels.push(FILTERS.q);
   if(FILTERS.title!=="all") labels.push(FILTERS.title);
   if(FILTERS.source!=="all") labels.push(FILTERS.source);
@@ -3175,7 +3193,9 @@ $("unhideAll").addEventListener("click", () => {
   store.hidden = new Set(); render(); toast("Hidden cars are back");
 });
 $("clearFilters").addEventListener("click", () => {
-  FILTERS = {...FILTER_DEFAULTS}; saveFilters(); render();
+  FILTERS = {...FILTER_DEFAULTS};
+  for (const k of Object.keys(MODEL_CHIP)) delete MODEL_CHIP[k];
+  saveFilters(); render();
   toast("Filters cleared — showing all cars in this tab");
 });
 window.addEventListener("scroll", () => {
@@ -3268,12 +3288,12 @@ setInterval(() => { if (!pinDataStarted || !$("pinLock").hidden || document.hidd
 if ("serviceWorker" in navigator){
   let vdSwReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v52-reloaded")) return;
+    if (vdSwReloaded || sessionStorage.getItem("vd-sw-v53-reloaded")) return;
     vdSwReloaded = true;
-    sessionStorage.setItem("vd-sw-v52-reloaded", "1");
+    sessionStorage.setItem("vd-sw-v53-reloaded", "1");
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js?v=52", {updateViaCache: "none"})
+  navigator.serviceWorker.register("sw.js?v=53", {updateViaCache: "none"})
     .then(reg => { window.__vdReg=reg; reg.update().catch(() => {});
       if (reg.waiting) reg.waiting.postMessage({type: "SKIP_WAITING"});
       reg.addEventListener("updatefound", () => {
