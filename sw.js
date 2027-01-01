@@ -1,5 +1,5 @@
 // Only this hunting dashboard owns these keys. Never delete sibling app caches.
-const CACHE = "vehicle-dashboard-v54";
+const CACHE = "vehicle-dashboard-v55";
 const SHELL = ["./","./index.html","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png"];
 const ROOT = self.registration.scope;
 const feeds = new Set(["data/listings.json","data/facebook.json"].map(p=>new URL(p,ROOT).href));
