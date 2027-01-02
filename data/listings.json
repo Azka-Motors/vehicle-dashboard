@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2027-01-01T19:30:53Z",
-  "startedAt": "2027-01-01T19:28:24Z",
+  "generatedAt": "2027-01-02T07:33:36Z",
+  "startedAt": "2027-01-02T07:31:13Z",
   "base": "Austell, GA 30168",
   "baseZip": "30168",
   "radiusMiles": 800,
-  "searchSeconds": 149.1,
+  "searchSeconds": 142.1,
   "excludedDealerFinance": 0,
   "note": "Private sellers and auctions only \u2014 dealer, dealer-fee and finance/down-payment/monthly-payment listings are excluded. Only known distances within 800 miles of ZIP 30168 are kept. postedAt is the verified original source posting time or null; fetchedAt is separate. No seller is messaged and nothing is bid on, ever.",
   "listings": [
@@ -40,7 +40,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:28Z",
+      "fetchedAt": "2027-01-02T07:31:18Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -90,13 +90,13 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:24Z",
+      "fetchedAt": "2027-01-02T07:31:14Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
       "listingStatus": null,
       "syncedAt": null,
-      "auctionDate": "Jan 01 1:09am CST (verify ET on IAA)",
+      "auctionDate": "Jan 02 12:32am CST (verify ET on IAA)",
       "isAuction": true,
       "listedAt": null,
       "url": "https://www.iaai.com/VehicleDetail/46732210~US",
@@ -140,7 +140,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:24Z",
+      "fetchedAt": "2027-01-02T07:31:14Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -190,7 +190,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:24Z",
+      "fetchedAt": "2027-01-02T07:31:14Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -240,7 +240,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:24Z",
+      "fetchedAt": "2027-01-02T07:31:14Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -290,7 +290,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:24Z",
+      "fetchedAt": "2027-01-02T07:31:14Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -340,7 +340,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:26Z",
+      "fetchedAt": "2027-01-02T07:31:16Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -390,7 +390,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:26Z",
+      "fetchedAt": "2027-01-02T07:31:16Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -440,7 +440,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:26Z",
+      "fetchedAt": "2027-01-02T07:31:16Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -490,7 +490,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:26Z",
+      "fetchedAt": "2027-01-02T07:31:16Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -540,7 +540,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:26Z",
+      "fetchedAt": "2027-01-02T07:31:16Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -590,7 +590,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:26Z",
+      "fetchedAt": "2027-01-02T07:31:16Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -640,7 +640,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:26Z",
+      "fetchedAt": "2027-01-02T07:31:16Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -690,7 +690,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:26Z",
+      "fetchedAt": "2027-01-02T07:31:16Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -740,7 +740,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:28Z",
+      "fetchedAt": "2027-01-02T07:31:18Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -790,7 +790,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:28Z",
+      "fetchedAt": "2027-01-02T07:31:18Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -840,7 +840,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:28Z",
+      "fetchedAt": "2027-01-02T07:31:18Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -890,7 +890,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:28Z",
+      "fetchedAt": "2027-01-02T07:31:18Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -940,7 +940,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:28Z",
+      "fetchedAt": "2027-01-02T07:31:18Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -990,7 +990,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:28Z",
+      "fetchedAt": "2027-01-02T07:31:18Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -1040,7 +1040,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:29Z",
+      "fetchedAt": "2027-01-02T07:31:20Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -1090,7 +1090,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:29Z",
+      "fetchedAt": "2027-01-02T07:31:20Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -1140,7 +1140,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:29Z",
+      "fetchedAt": "2027-01-02T07:31:20Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -1190,7 +1190,7 @@
       "postedAtObservedAt": null,
       "sourceUpdatedAtApprox": null,
       "sourceUpdatedObservedAt": null,
-      "fetchedAt": "2027-01-01T19:28:31Z",
+      "fetchedAt": "2027-01-02T07:31:21Z",
       "sold": false,
       "soldAt": null,
       "soldSource": null,
@@ -1453,7 +1453,7 @@
       "queries": [],
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2027-01-01T19:30:53Z"
+      "checkedAt": "2027-01-02T07:33:36Z"
     },
     {
       "source": "OfferUp",
@@ -1464,470 +1464,470 @@
       "queries": [
         {
           "query": "toyota prius",
-          "at": "2027-01-01T19:28:24Z",
+          "at": "2027-01-02T07:31:14Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "toyota prius salvage",
-          "at": "2027-01-01T19:28:26Z",
+          "at": "2027-01-02T07:31:16Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "toyota prius needs work",
-          "at": "2027-01-01T19:28:28Z",
+          "at": "2027-01-02T07:31:18Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius v salvage",
-          "at": "2027-01-01T19:28:30Z",
+          "at": "2027-01-02T07:31:20Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius c salvage",
-          "at": "2027-01-01T19:28:32Z",
+          "at": "2027-01-02T07:31:22Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "toyota prius salvage 2018",
-          "at": "2027-01-01T19:28:34Z",
+          "at": "2027-01-02T07:31:24Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius prime salvage",
-          "at": "2027-01-01T19:28:36Z",
+          "at": "2027-01-02T07:31:25Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius prime advanced",
-          "at": "2027-01-01T19:28:38Z",
+          "at": "2027-01-02T07:31:27Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius prime limited",
-          "at": "2027-01-01T19:28:40Z",
+          "at": "2027-01-02T07:31:29Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius prime xle",
-          "at": "2027-01-01T19:28:41Z",
+          "at": "2027-01-02T07:31:31Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius prime xse",
-          "at": "2027-01-01T19:28:43Z",
+          "at": "2027-01-02T07:31:33Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "prius four touring",
-          "at": "2027-01-01T19:28:45Z",
+          "at": "2027-01-02T07:31:35Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius four",
-          "at": "2027-01-01T19:28:47Z",
+          "at": "2027-01-02T07:31:36Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius xle",
-          "at": "2027-01-01T19:28:48Z",
+          "at": "2027-01-02T07:31:38Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius limited",
-          "at": "2027-01-01T19:28:50Z",
+          "at": "2027-01-02T07:31:40Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "toyota 4runner",
-          "at": "2027-01-01T19:28:52Z",
+          "at": "2027-01-02T07:31:41Z",
           "raw": 6,
           "status": "checked"
         },
         {
           "query": "4 runner v6 4x4",
-          "at": "2027-01-01T19:28:54Z",
+          "at": "2027-01-02T07:31:44Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "4runner trd",
-          "at": "2027-01-01T19:28:56Z",
+          "at": "2027-01-02T07:31:45Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "4runner sr5 limited",
-          "at": "2027-01-01T19:28:59Z",
+          "at": "2027-01-02T07:31:47Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "toyota 4runner 4x4",
-          "at": "2027-01-01T19:29:01Z",
+          "at": "2027-01-02T07:31:49Z",
           "raw": 3,
           "status": "checked"
         },
         {
           "query": "4runner salvage",
-          "at": "2027-01-01T19:29:03Z",
+          "at": "2027-01-02T07:31:51Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "lexus lx 570 salvage",
-          "at": "2027-01-01T19:29:05Z",
+          "at": "2027-01-02T07:31:52Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "lx570 accident",
-          "at": "2027-01-01T19:29:08Z",
+          "at": "2027-01-02T07:31:54Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "lx570 mechanical problem",
-          "at": "2027-01-01T19:29:10Z",
+          "at": "2027-01-02T07:31:56Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "lx 570 rebuilt",
-          "at": "2027-01-01T19:29:12Z",
+          "at": "2027-01-02T07:31:58Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "BMW wrecked",
-          "at": "2027-01-01T19:29:14Z",
+          "at": "2027-01-02T07:32:00Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "BMW salvage",
-          "at": "2027-01-01T19:29:16Z",
+          "at": "2027-01-02T07:32:02Z",
           "raw": 5,
           "status": "checked"
         },
         {
           "query": "BMW rebuilt",
-          "at": "2027-01-01T19:29:18Z",
+          "at": "2027-01-02T07:32:04Z",
           "raw": 2,
           "status": "checked"
         },
         {
           "query": "BMW engine problem",
-          "at": "2027-01-01T19:29:21Z",
+          "at": "2027-01-02T07:32:06Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "BMW not running",
-          "at": "2027-01-01T19:29:23Z",
+          "at": "2027-01-02T07:32:07Z",
           "raw": 17,
           "status": "checked"
         },
         {
           "query": "Lexus wrecked",
-          "at": "2027-01-01T19:29:24Z",
+          "at": "2027-01-02T07:32:09Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "Lexus salvage",
-          "at": "2027-01-01T19:29:26Z",
+          "at": "2027-01-02T07:32:11Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "Lexus rebuilt",
-          "at": "2027-01-01T19:29:28Z",
+          "at": "2027-01-02T07:32:13Z",
           "raw": 2,
           "status": "checked"
         },
         {
           "query": "Lexus engine problem",
-          "at": "2027-01-01T19:29:30Z",
+          "at": "2027-01-02T07:32:15Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "Lexus not running",
-          "at": "2027-01-01T19:29:32Z",
+          "at": "2027-01-02T07:32:17Z",
           "raw": 8,
           "status": "checked"
         },
         {
           "query": "Mercedes-Benz wrecked",
-          "at": "2027-01-01T19:29:34Z",
+          "at": "2027-01-02T07:32:19Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "Mercedes-Benz salvage",
-          "at": "2027-01-01T19:29:36Z",
+          "at": "2027-01-02T07:32:21Z",
           "raw": 2,
           "status": "checked"
         },
         {
           "query": "Mercedes-Benz rebuilt",
-          "at": "2027-01-01T19:29:38Z",
+          "at": "2027-01-02T07:32:23Z",
           "raw": 2,
           "status": "checked"
         },
         {
           "query": "Mercedes-Benz engine problem",
-          "at": "2027-01-01T19:29:40Z",
+          "at": "2027-01-02T07:32:25Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "Mercedes-Benz not running",
-          "at": "2027-01-01T19:29:42Z",
+          "at": "2027-01-02T07:32:26Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "Toyota Corolla wrecked",
-          "at": "2027-01-01T19:29:44Z",
+          "at": "2027-01-02T07:32:28Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "Toyota Corolla salvage",
-          "at": "2027-01-01T19:29:46Z",
+          "at": "2027-01-02T07:32:30Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "Toyota Corolla rebuilt",
-          "at": "2027-01-01T19:29:48Z",
+          "at": "2027-01-02T07:32:32Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "Toyota Corolla engine problem",
-          "at": "2027-01-01T19:29:50Z",
+          "at": "2027-01-02T07:32:34Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "Toyota Corolla not running",
-          "at": "2027-01-01T19:29:52Z",
+          "at": "2027-01-02T07:32:36Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "Corolla Cross wrecked",
-          "at": "2027-01-01T19:29:53Z",
+          "at": "2027-01-02T07:32:37Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "Corolla Cross salvage",
-          "at": "2027-01-01T19:29:55Z",
+          "at": "2027-01-02T07:32:40Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "Corolla Cross rebuilt",
-          "at": "2027-01-01T19:29:57Z",
+          "at": "2027-01-02T07:32:41Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "Corolla Cross engine problem",
-          "at": "2027-01-01T19:29:59Z",
+          "at": "2027-01-02T07:32:43Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "Corolla Cross not running",
-          "at": "2027-01-01T19:30:02Z",
+          "at": "2027-01-02T07:32:45Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "lexus ct 200h",
-          "at": "2027-01-01T19:30:03Z",
+          "at": "2027-01-02T07:32:47Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "lexus ct200h salvage",
-          "at": "2027-01-01T19:30:05Z",
+          "at": "2027-01-02T07:32:49Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "ct 200h hybrid needs work",
-          "at": "2027-01-01T19:30:07Z",
+          "at": "2027-01-02T07:32:51Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "pruis needs work",
-          "at": "2027-01-01T19:30:09Z",
+          "at": "2027-01-02T07:32:52Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "pirus salvage",
-          "at": "2027-01-01T19:30:11Z",
+          "at": "2027-01-02T07:32:54Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "piruis",
-          "at": "2027-01-01T19:30:13Z",
+          "at": "2027-01-02T07:32:56Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prious",
-          "at": "2027-01-01T19:30:14Z",
+          "at": "2027-01-02T07:32:58Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "four runner 4x4",
-          "at": "2027-01-01T19:30:16Z",
+          "at": "2027-01-02T07:32:59Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius no arranca",
-          "at": "2027-01-01T19:30:18Z",
+          "at": "2027-01-02T07:33:01Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius motor da\u00f1ado",
-          "at": "2027-01-01T19:30:20Z",
+          "at": "2027-01-02T07:33:03Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius mechanic special",
-          "at": "2027-01-01T19:30:21Z",
+          "at": "2027-01-02T07:33:05Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius head gasket",
-          "at": "2027-01-01T19:30:23Z",
+          "at": "2027-01-02T07:33:07Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius hybrid battery",
-          "at": "2027-01-01T19:30:25Z",
+          "at": "2027-01-02T07:33:08Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius wrecked",
-          "at": "2027-01-01T19:30:27Z",
+          "at": "2027-01-02T07:33:10Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius accident",
-          "at": "2027-01-01T19:30:29Z",
+          "at": "2027-01-02T07:33:12Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "prius no title",
-          "at": "2027-01-01T19:30:31Z",
+          "at": "2027-01-02T07:33:13Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "prius salvage atlanta",
-          "at": "2027-01-01T19:30:33Z",
+          "at": "2027-01-02T07:33:15Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius salvage miami",
-          "at": "2027-01-01T19:30:34Z",
+          "at": "2027-01-02T07:33:17Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius salvage orlando",
-          "at": "2027-01-01T19:30:36Z",
+          "at": "2027-01-02T07:33:19Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "4runner wrecked",
-          "at": "2027-01-01T19:30:38Z",
+          "at": "2027-01-02T07:33:21Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "4runner mechanic special",
-          "at": "2027-01-01T19:30:40Z",
+          "at": "2027-01-02T07:33:23Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "4runner 4x4 atlanta",
-          "at": "2027-01-01T19:30:42Z",
+          "at": "2027-01-02T07:33:25Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "lx 570 wrecked",
-          "at": "2027-01-01T19:30:44Z",
+          "at": "2027-01-02T07:33:27Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius prime advanced atlanta",
-          "at": "2027-01-01T19:30:46Z",
+          "at": "2027-01-02T07:33:29Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "lexus ct 200h salvage",
-          "at": "2027-01-01T19:30:48Z",
+          "at": "2027-01-02T07:33:31Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "ct 200h hybrid battery",
-          "at": "2027-01-01T19:30:50Z",
+          "at": "2027-01-02T07:33:32Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "lexus ct200h atlanta",
-          "at": "2027-01-01T19:30:52Z",
+          "at": "2027-01-02T07:33:35Z",
           "raw": 0,
           "status": "checked"
         }
       ],
       "pagesLoaded": 77,
       "note": "Searched automatically; unknown-distance cars and cars outside 800 miles of ZIP 30168 are dropped",
-      "checkedAt": "2027-01-01T19:30:53Z"
+      "checkedAt": "2027-01-02T07:33:36Z"
     },
     {
       "source": "eBay Motors",
@@ -1938,7 +1938,7 @@
       "queries": [],
       "pagesLoaded": 0,
       "note": "eBay Browse API token needed (developer account); HTML search not parseable into located listings",
-      "checkedAt": "2027-01-01T19:30:53Z"
+      "checkedAt": "2027-01-02T07:33:36Z"
     },
     {
       "source": "GovDeals",
@@ -1949,18 +1949,18 @@
       "queries": [],
       "pagesLoaded": 0,
       "note": "GovDeals public search key not readable from site bundle; use tap-to-search / saved search",
-      "checkedAt": "2027-01-01T19:30:53Z"
+      "checkedAt": "2027-01-02T07:33:36Z"
     },
     {
       "source": "IAA",
       "status": "blocked",
       "listingsKept": 24,
-      "rawFound": 88,
+      "rawFound": 87,
       "queriesRun": 6,
       "queries": [],
       "pagesLoaded": 5,
       "note": "IAA direct blocked (Incapsula); indexed/mirror rows kept, verify on IAA",
-      "checkedAt": "2027-01-01T19:30:53Z"
+      "checkedAt": "2027-01-02T07:33:36Z"
     },
     {
       "source": "Copart",
@@ -1971,7 +1971,7 @@
       "queries": [],
       "pagesLoaded": 0,
       "note": "Site blocks automatic search",
-      "checkedAt": "2027-01-01T19:30:53Z"
+      "checkedAt": "2027-01-02T07:33:36Z"
     },
     {
       "source": "Cars.com",
@@ -1982,7 +1982,7 @@
       "queries": [],
       "pagesLoaded": 0,
       "note": "Site blocks automatic search",
-      "checkedAt": "2027-01-01T19:30:53Z"
+      "checkedAt": "2027-01-02T07:33:36Z"
     },
     {
       "source": "Autotrader",
@@ -1993,7 +1993,7 @@
       "queries": [],
       "pagesLoaded": 0,
       "note": "Site blocks automatic search",
-      "checkedAt": "2027-01-01T19:30:53Z"
+      "checkedAt": "2027-01-02T07:33:36Z"
     },
     {
       "source": "CarGurus",
@@ -2004,7 +2004,7 @@
       "queries": [],
       "pagesLoaded": 0,
       "note": "Site blocks automatic search",
-      "checkedAt": "2027-01-01T19:30:53Z"
+      "checkedAt": "2027-01-02T07:33:36Z"
     },
     {
       "source": "Facebook Marketplace",
@@ -2014,7 +2014,7 @@
       "queriesRun": 0,
       "pagesLoaded": 0,
       "note": "Needs your own Facebook login, so Facebook ads and any phone numbers in them cannot be fetched automatically. Use the blue Facebook buttons and open the ad.",
-      "checkedAt": "2027-01-01T19:30:53Z"
+      "checkedAt": "2027-01-02T07:33:36Z"
     }
   ],
   "facebookLinks": [
@@ -2074,8 +2074,8 @@
       "queries": [],
       "pagesLoaded": 0,
       "note": "Site blocks automatic search; Use the tap-to-search buttons on the dashboard",
-      "checkedAt": "2027-01-01T19:30:53Z",
-      "lastAttempt": "2027-01-01T19:30:53Z",
+      "checkedAt": "2027-01-02T07:33:36Z",
+      "lastAttempt": "2027-01-02T07:33:36Z",
       "lastSuccessfulSync": null
     },
     "OfferUp": {
@@ -2087,472 +2087,472 @@
       "queries": [
         {
           "query": "toyota prius",
-          "at": "2027-01-01T19:28:24Z",
+          "at": "2027-01-02T07:31:14Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "toyota prius salvage",
-          "at": "2027-01-01T19:28:26Z",
+          "at": "2027-01-02T07:31:16Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "toyota prius needs work",
-          "at": "2027-01-01T19:28:28Z",
+          "at": "2027-01-02T07:31:18Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius v salvage",
-          "at": "2027-01-01T19:28:30Z",
+          "at": "2027-01-02T07:31:20Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius c salvage",
-          "at": "2027-01-01T19:28:32Z",
+          "at": "2027-01-02T07:31:22Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "toyota prius salvage 2018",
-          "at": "2027-01-01T19:28:34Z",
+          "at": "2027-01-02T07:31:24Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius prime salvage",
-          "at": "2027-01-01T19:28:36Z",
+          "at": "2027-01-02T07:31:25Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius prime advanced",
-          "at": "2027-01-01T19:28:38Z",
+          "at": "2027-01-02T07:31:27Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius prime limited",
-          "at": "2027-01-01T19:28:40Z",
+          "at": "2027-01-02T07:31:29Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius prime xle",
-          "at": "2027-01-01T19:28:41Z",
+          "at": "2027-01-02T07:31:31Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius prime xse",
-          "at": "2027-01-01T19:28:43Z",
+          "at": "2027-01-02T07:31:33Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "prius four touring",
-          "at": "2027-01-01T19:28:45Z",
+          "at": "2027-01-02T07:31:35Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius four",
-          "at": "2027-01-01T19:28:47Z",
+          "at": "2027-01-02T07:31:36Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius xle",
-          "at": "2027-01-01T19:28:48Z",
+          "at": "2027-01-02T07:31:38Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius limited",
-          "at": "2027-01-01T19:28:50Z",
+          "at": "2027-01-02T07:31:40Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "toyota 4runner",
-          "at": "2027-01-01T19:28:52Z",
+          "at": "2027-01-02T07:31:41Z",
           "raw": 6,
           "status": "checked"
         },
         {
           "query": "4 runner v6 4x4",
-          "at": "2027-01-01T19:28:54Z",
+          "at": "2027-01-02T07:31:44Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "4runner trd",
-          "at": "2027-01-01T19:28:56Z",
+          "at": "2027-01-02T07:31:45Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "4runner sr5 limited",
-          "at": "2027-01-01T19:28:59Z",
+          "at": "2027-01-02T07:31:47Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "toyota 4runner 4x4",
-          "at": "2027-01-01T19:29:01Z",
+          "at": "2027-01-02T07:31:49Z",
           "raw": 3,
           "status": "checked"
         },
         {
           "query": "4runner salvage",
-          "at": "2027-01-01T19:29:03Z",
+          "at": "2027-01-02T07:31:51Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "lexus lx 570 salvage",
-          "at": "2027-01-01T19:29:05Z",
+          "at": "2027-01-02T07:31:52Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "lx570 accident",
-          "at": "2027-01-01T19:29:08Z",
+          "at": "2027-01-02T07:31:54Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "lx570 mechanical problem",
-          "at": "2027-01-01T19:29:10Z",
+          "at": "2027-01-02T07:31:56Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "lx 570 rebuilt",
-          "at": "2027-01-01T19:29:12Z",
+          "at": "2027-01-02T07:31:58Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "BMW wrecked",
-          "at": "2027-01-01T19:29:14Z",
+          "at": "2027-01-02T07:32:00Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "BMW salvage",
-          "at": "2027-01-01T19:29:16Z",
+          "at": "2027-01-02T07:32:02Z",
           "raw": 5,
           "status": "checked"
         },
         {
           "query": "BMW rebuilt",
-          "at": "2027-01-01T19:29:18Z",
+          "at": "2027-01-02T07:32:04Z",
           "raw": 2,
           "status": "checked"
         },
         {
           "query": "BMW engine problem",
-          "at": "2027-01-01T19:29:21Z",
+          "at": "2027-01-02T07:32:06Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "BMW not running",
-          "at": "2027-01-01T19:29:23Z",
+          "at": "2027-01-02T07:32:07Z",
           "raw": 17,
           "status": "checked"
         },
         {
           "query": "Lexus wrecked",
-          "at": "2027-01-01T19:29:24Z",
+          "at": "2027-01-02T07:32:09Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "Lexus salvage",
-          "at": "2027-01-01T19:29:26Z",
+          "at": "2027-01-02T07:32:11Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "Lexus rebuilt",
-          "at": "2027-01-01T19:29:28Z",
+          "at": "2027-01-02T07:32:13Z",
           "raw": 2,
           "status": "checked"
         },
         {
           "query": "Lexus engine problem",
-          "at": "2027-01-01T19:29:30Z",
+          "at": "2027-01-02T07:32:15Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "Lexus not running",
-          "at": "2027-01-01T19:29:32Z",
+          "at": "2027-01-02T07:32:17Z",
           "raw": 8,
           "status": "checked"
         },
         {
           "query": "Mercedes-Benz wrecked",
-          "at": "2027-01-01T19:29:34Z",
+          "at": "2027-01-02T07:32:19Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "Mercedes-Benz salvage",
-          "at": "2027-01-01T19:29:36Z",
+          "at": "2027-01-02T07:32:21Z",
           "raw": 2,
           "status": "checked"
         },
         {
           "query": "Mercedes-Benz rebuilt",
-          "at": "2027-01-01T19:29:38Z",
+          "at": "2027-01-02T07:32:23Z",
           "raw": 2,
           "status": "checked"
         },
         {
           "query": "Mercedes-Benz engine problem",
-          "at": "2027-01-01T19:29:40Z",
+          "at": "2027-01-02T07:32:25Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "Mercedes-Benz not running",
-          "at": "2027-01-01T19:29:42Z",
+          "at": "2027-01-02T07:32:26Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "Toyota Corolla wrecked",
-          "at": "2027-01-01T19:29:44Z",
+          "at": "2027-01-02T07:32:28Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "Toyota Corolla salvage",
-          "at": "2027-01-01T19:29:46Z",
+          "at": "2027-01-02T07:32:30Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "Toyota Corolla rebuilt",
-          "at": "2027-01-01T19:29:48Z",
+          "at": "2027-01-02T07:32:32Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "Toyota Corolla engine problem",
-          "at": "2027-01-01T19:29:50Z",
+          "at": "2027-01-02T07:32:34Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "Toyota Corolla not running",
-          "at": "2027-01-01T19:29:52Z",
+          "at": "2027-01-02T07:32:36Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "Corolla Cross wrecked",
-          "at": "2027-01-01T19:29:53Z",
+          "at": "2027-01-02T07:32:37Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "Corolla Cross salvage",
-          "at": "2027-01-01T19:29:55Z",
+          "at": "2027-01-02T07:32:40Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "Corolla Cross rebuilt",
-          "at": "2027-01-01T19:29:57Z",
+          "at": "2027-01-02T07:32:41Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "Corolla Cross engine problem",
-          "at": "2027-01-01T19:29:59Z",
+          "at": "2027-01-02T07:32:43Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "Corolla Cross not running",
-          "at": "2027-01-01T19:30:02Z",
+          "at": "2027-01-02T07:32:45Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "lexus ct 200h",
-          "at": "2027-01-01T19:30:03Z",
+          "at": "2027-01-02T07:32:47Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "lexus ct200h salvage",
-          "at": "2027-01-01T19:30:05Z",
+          "at": "2027-01-02T07:32:49Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "ct 200h hybrid needs work",
-          "at": "2027-01-01T19:30:07Z",
+          "at": "2027-01-02T07:32:51Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "pruis needs work",
-          "at": "2027-01-01T19:30:09Z",
+          "at": "2027-01-02T07:32:52Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "pirus salvage",
-          "at": "2027-01-01T19:30:11Z",
+          "at": "2027-01-02T07:32:54Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "piruis",
-          "at": "2027-01-01T19:30:13Z",
+          "at": "2027-01-02T07:32:56Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prious",
-          "at": "2027-01-01T19:30:14Z",
+          "at": "2027-01-02T07:32:58Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "four runner 4x4",
-          "at": "2027-01-01T19:30:16Z",
+          "at": "2027-01-02T07:32:59Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius no arranca",
-          "at": "2027-01-01T19:30:18Z",
+          "at": "2027-01-02T07:33:01Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius motor da\u00f1ado",
-          "at": "2027-01-01T19:30:20Z",
+          "at": "2027-01-02T07:33:03Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius mechanic special",
-          "at": "2027-01-01T19:30:21Z",
+          "at": "2027-01-02T07:33:05Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius head gasket",
-          "at": "2027-01-01T19:30:23Z",
+          "at": "2027-01-02T07:33:07Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius hybrid battery",
-          "at": "2027-01-01T19:30:25Z",
+          "at": "2027-01-02T07:33:08Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius wrecked",
-          "at": "2027-01-01T19:30:27Z",
+          "at": "2027-01-02T07:33:10Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius accident",
-          "at": "2027-01-01T19:30:29Z",
+          "at": "2027-01-02T07:33:12Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "prius no title",
-          "at": "2027-01-01T19:30:31Z",
+          "at": "2027-01-02T07:33:13Z",
           "raw": 1,
           "status": "checked"
         },
         {
           "query": "prius salvage atlanta",
-          "at": "2027-01-01T19:30:33Z",
+          "at": "2027-01-02T07:33:15Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius salvage miami",
-          "at": "2027-01-01T19:30:34Z",
+          "at": "2027-01-02T07:33:17Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius salvage orlando",
-          "at": "2027-01-01T19:30:36Z",
+          "at": "2027-01-02T07:33:19Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "4runner wrecked",
-          "at": "2027-01-01T19:30:38Z",
+          "at": "2027-01-02T07:33:21Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "4runner mechanic special",
-          "at": "2027-01-01T19:30:40Z",
+          "at": "2027-01-02T07:33:23Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "4runner 4x4 atlanta",
-          "at": "2027-01-01T19:30:42Z",
+          "at": "2027-01-02T07:33:25Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "lx 570 wrecked",
-          "at": "2027-01-01T19:30:44Z",
+          "at": "2027-01-02T07:33:27Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "prius prime advanced atlanta",
-          "at": "2027-01-01T19:30:46Z",
+          "at": "2027-01-02T07:33:29Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "lexus ct 200h salvage",
-          "at": "2027-01-01T19:30:48Z",
+          "at": "2027-01-02T07:33:31Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "ct 200h hybrid battery",
-          "at": "2027-01-01T19:30:50Z",
+          "at": "2027-01-02T07:33:32Z",
           "raw": 0,
           "status": "checked"
         },
         {
           "query": "lexus ct200h atlanta",
-          "at": "2027-01-01T19:30:52Z",
+          "at": "2027-01-02T07:33:35Z",
           "raw": 0,
           "status": "checked"
         }
       ],
       "pagesLoaded": 77,
       "note": "Searched automatically; unknown-distance cars and cars outside 800 miles of ZIP 30168 are dropped",
-      "checkedAt": "2027-01-01T19:30:53Z",
-      "lastAttempt": "2027-01-01T19:30:53Z",
-      "lastSuccessfulSync": "2027-01-01T19:30:53Z"
+      "checkedAt": "2027-01-02T07:33:36Z",
+      "lastAttempt": "2027-01-02T07:33:36Z",
+      "lastSuccessfulSync": "2027-01-02T07:33:36Z"
     },
     "eBay Motors": {
       "source": "eBay Motors",
@@ -2563,8 +2563,8 @@
       "queries": [],
       "pagesLoaded": 0,
       "note": "eBay Browse API token needed (developer account); HTML search not parseable into located listings",
-      "checkedAt": "2027-01-01T19:30:53Z",
-      "lastAttempt": "2027-01-01T19:30:53Z",
+      "checkedAt": "2027-01-02T07:33:36Z",
+      "lastAttempt": "2027-01-02T07:33:36Z",
       "lastSuccessfulSync": null
     },
     "GovDeals": {
@@ -2576,21 +2576,21 @@
       "queries": [],
       "pagesLoaded": 0,
       "note": "GovDeals public search key not readable from site bundle; use tap-to-search / saved search",
-      "checkedAt": "2027-01-01T19:30:53Z",
-      "lastAttempt": "2027-01-01T19:30:53Z",
+      "checkedAt": "2027-01-02T07:33:36Z",
+      "lastAttempt": "2027-01-02T07:33:36Z",
       "lastSuccessfulSync": null
     },
     "IAA": {
       "source": "IAA",
       "status": "blocked",
       "listingsKept": 24,
-      "rawFound": 88,
+      "rawFound": 87,
       "queriesRun": 6,
       "queries": [],
       "pagesLoaded": 5,
       "note": "IAA direct blocked (Incapsula); indexed/mirror rows kept, verify on IAA",
-      "checkedAt": "2027-01-01T19:30:53Z",
-      "lastAttempt": "2027-01-01T19:30:53Z",
+      "checkedAt": "2027-01-02T07:33:36Z",
+      "lastAttempt": "2027-01-02T07:33:36Z",
       "lastSuccessfulSync": null
     },
     "Copart": {
@@ -2602,8 +2602,8 @@
       "queries": [],
       "pagesLoaded": 0,
       "note": "Site blocks automatic search",
-      "checkedAt": "2027-01-01T19:30:53Z",
-      "lastAttempt": "2027-01-01T19:30:53Z",
+      "checkedAt": "2027-01-02T07:33:36Z",
+      "lastAttempt": "2027-01-02T07:33:36Z",
       "lastSuccessfulSync": null
     },
     "Cars.com": {
@@ -2615,8 +2615,8 @@
       "queries": [],
       "pagesLoaded": 0,
       "note": "Site blocks automatic search",
-      "checkedAt": "2027-01-01T19:30:53Z",
-      "lastAttempt": "2027-01-01T19:30:53Z",
+      "checkedAt": "2027-01-02T07:33:36Z",
+      "lastAttempt": "2027-01-02T07:33:36Z",
       "lastSuccessfulSync": null
     },
     "Autotrader": {
@@ -2628,8 +2628,8 @@
       "queries": [],
       "pagesLoaded": 0,
       "note": "Site blocks automatic search",
-      "checkedAt": "2027-01-01T19:30:53Z",
-      "lastAttempt": "2027-01-01T19:30:53Z",
+      "checkedAt": "2027-01-02T07:33:36Z",
+      "lastAttempt": "2027-01-02T07:33:36Z",
       "lastSuccessfulSync": null
     },
     "CarGurus": {
@@ -2641,8 +2641,8 @@
       "queries": [],
       "pagesLoaded": 0,
       "note": "Site blocks automatic search",
-      "checkedAt": "2027-01-01T19:30:53Z",
-      "lastAttempt": "2027-01-01T19:30:53Z",
+      "checkedAt": "2027-01-02T07:33:36Z",
+      "lastAttempt": "2027-01-02T07:33:36Z",
       "lastSuccessfulSync": null
     }
   }
